@@ -1,0 +1,9 @@
+.worktree/
+.lake/
+*.olean
+*.ilean
+*.c
+*.ir
+*.trace
+.DS_Store
+.worktree/
