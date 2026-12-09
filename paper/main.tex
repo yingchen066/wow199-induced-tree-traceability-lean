@@ -1,0 +1,548 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\DeclareMathOperator{\tree}{tree}
+\DeclareMathOperator{\vconn}{\kappa}
+\DeclareMathOperator{\indep}{\alpha}
+\DeclareMathOperator{\hasHamPath}{Traceable}
+
+\setlength{\emergencystretch}{2.5em}
+
+\title[Induced Trees, Connectivity, and Traceability]{Induced Trees, Vertex Connectivity, and Traceability:\\
+Resolution of WOWII Conjecture 199 for $\kappa(G) \le 2$ and General-$\kappa$ Toughness}
+
+\ifdefined\ANONYMOUS
+\author{Anonymous Author}
+\else
+\author{Ying Chen}
+\address{Independent Researcher, Wuhan, Hubei 430000, China}
+\email{yingchen066@gmail.com}
+\urladdr{https://orcid.org/0009-0006-1483-7524}
+\fi
+
+\subjclass[2020]{Primary 05C45, 05C40; Secondary 05C75, 05C05, 68V20}
+\keywords{Hamiltonian path, traceable graph, vertex connectivity, largest induced tree, forbidden subgraphs, Ryj\'a\v{c}ek closure, Chv\'atal--Erd\H{o}s theorem, Lean 4.}
+
+\begin{document}
+
+\begin{abstract}
+Written on the Wall~II Conjecture~199 (Graffiti.pc, 2006) posits that every finite simple connected graph $G$ on $n > 1$ vertices satisfying $\tree(G) - 2 \le \kappa(G)$ has a Hamiltonian path, where $\tree(G)$ is the maximum order of an induced tree and $\kappa(G)$ is the vertex connectivity. Prior partial formalizations covered only $\kappa(G) \le 1$ (equivalently $\tree(G) \le 3$) and small orders $n \le 11$. While the general conjecture for $\kappa(G) \ge 3$ remains open, we resolve the entire $\kappa(G) \le 2$ regime and establish general-$\kappa$ structural, toughness, and sharpness results, fully formalized in Lean~4 / Mathlib (\texttt{v4.36.0}) across $8{,}867$ lines without \texttt{sorry} or custom axioms.
+
+Specifically, we prove that every $2$-connected graph with $\tree(G) \le 4$---equivalently every $2$-connected $\{P_5, K_{1,4}, \text{fork}\}$-free graph---is traceable, yielding an exact boundary extension of the forbidden-pair classification of Wang and Xiong (\textit{Electron.\ J.\ Combin.}, 2025), for whom $\{P_5, K_{1,4}\}$-freeness fails. Our proof splits cleanly at an induced claw $K_{1,3}$: in the claw-free branch, we give a self-contained proof via Ryj\'a\v{c}ek local-completion closure (with a strictly decreasing Type-P potential) and triangle-free $P_6$-free root-graph classification that every $2$-connected $\{K_{1,3}, P_5\}$-free graph ($n \ge 3$) is Hamiltonian; in the induced-claw branch, an $11$-bucket neighborhood classification around a claw together with a Distance-$2$ Module Theorem on $R = V(G) \setminus N[K]$ constructs explicit spanning paths or reduces by modular contraction. For arbitrary $\kappa(G) \ge 1$, we prove universal-vertex stability, a Menger-free Chv\'atal--Erd\H{o}s traceability theorem ($\alpha \le \kappa + 1$), and exact clique-separator toughness bounds $c(G - S) \le |S| + 1$ and $2\,c(G - S) \le |S| + 2\kappa(G) + 1$ for every clique $S$. Finally, we construct an explicit infinite split-graph family $M_m$ ($3m + 2$ vertices) achieving tight equality $\kappa(M_m) = 2$, $\tree(M_m) = 4$, and $\alpha(M_m) \ge m + 2$, showing that $\alpha(G)$ is unbounded under the conjecture's hypothesis even at $\kappa = 2$.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+
+Relating induced tree bounds, connectivity, and Hamiltonian structure is a classical theme in structural graph theory. A simple graph $G$ is \emph{traceable} if it admits a Hamiltonian path, and \emph{Hamiltonian} if it admits a spanning cycle. In 2006, DeLaVi\~na's \emph{Written on the Wall~II} (WOWII) collection of Graffiti.pc conjectures~\cite{DeLaVina2006} posed Conjecture~199: if $G$ is a finite simple connected graph on $n > 1$ vertices satisfying
+\begin{equation}\label{eq:wow199}
+  \tree(G) - 2 \le \kappa(G),
+\end{equation}
+where $\tree(G)$ denotes the maximum number of vertices in an induced tree of $G$ and $\kappa(G)$ denotes the vertex connectivity of $G$, then $G$ is traceable.
+
+In~\cite{FormalConjectures2026}, Google DeepMind's \texttt{formal-conjectures} benchmark formalized Conjecture~199 in Lean~4 (\nolinkurl{WrittenOnTheWallII.GraphConjecture199}). Prior to the present work, known verified results toward~\eqref{eq:wow199} were restricted to small vertex connectivity $\kappa(G) \le 1$ (equivalently $\tree(G) \le 3$, \nolinkurl{formal-conjectures} PR~\#8949) and finite exhaustive checks on $n \le 11$ vertices (Issue~\#8744). At the same time, the $2$-connected case $\tree(G) \le 4$ sits directly on a subtle boundary in the forbidden-subgraph theory of traceability: Wang and Xiong~\cite{WangXiong2025} classified all forbidden pairs $\{R, S\}$ forcing traceability in $2$-connected graphs, showing in particular that $\{K_{1,4}, P_5\}$-freeness does \emph{not} suffice (e.g.\ the $10$-vertex split graph $K_4 + \binom{4}{2}$ contains an induced $5$-vertex \emph{fork}, obtained by subdividing one edge of $K_{1,3}$, yet is non-traceable). Since the connected trees on $5$ vertices are precisely $P_5$, $K_{1,4}$, and the fork, the condition $\tree(G) \le 4$ is equivalent to $\{P_5, K_{1,4}, \text{fork}\}$-freeness.
+
+\subsection*{Scope Disclosure and Main Theorems}
+The general conjecture for $\kappa(G) \ge 3$ remains open. In this paper, we completely resolve the $\kappa(G) \le 2$ regime of WOWII Conjecture~199, establish the exact $\{P_5, K_{1,4}, \text{fork}\}$-free boundary extension of Wang--Xiong~\cite{WangXiong2025} with a self-contained Lean~4 proof of $\{K_{1,3}, P_5\}$-free Hamiltonicity, and derive general-$\kappa$ toughness, universal-vertex stability, and extremal sharpness results. All seven headline theorems are machine-checked in Lean~4 (\texttt{v4.36.0}) with Mathlib4 without \texttt{sorry}, custom axioms, or \texttt{native\_decide}.
+
+\begin{theorem}[WOWII Conjecture 199 for $\kappa(G) \le 2$]\label{thm:wow199-k2}
+Every finite simple connected graph $G$ on $n > 1$ vertices satisfying $\kappa(G) \le 2$ and $\tree(G) - 2 \le \kappa(G)$ has a Hamiltonian path.
+\end{theorem}
+
+Theorem~\ref{thm:wow199-k2} splits into $\kappa(G) = 1$ (hence $\tree(G) \le 3$) and $\kappa(G) \ge 2$ (hence $\tree(G) \le 4$ when $\kappa(G) = 2$). The heart of the proof is the following general $2$-connected traceability theorem, which works without assuming $\kappa(G) = 2$.
+
+\begin{theorem}[$2$-Connected $\{P_5, K_{1,4}, \text{fork}\}$-Free Traceability]\label{thm:tree-le-4}
+Every finite simple $2$-connected graph $G$ satisfying $\tree(G) \le 4$ (equivalently, every $2$-connected $\{P_5, K_{1,4}, \text{fork}\}$-free graph) has a Hamiltonian path.
+\end{theorem}
+
+Our proof of Theorem~\ref{thm:tree-le-4} bifurcates according to whether $G$ contains an induced claw $K_{1,3}$. In the claw-free branch, we prove a stronger Hamiltonicity result via Ryj\'a\v{c}ek local completion~\cite{Ryjacek1997}, establishing a completely self-contained Lean~4 proof (avoiding any appeal to external literature) tailored to $\{K_{1,3}, P_5\}$-free graphs.
+
+\begin{theorem}[Claw-Free $P_5$-Free Hamiltonicity]\label{thm:claw-p5}
+Every finite simple $2$-connected $\{K_{1,3}, P_5\}$-free graph on at least $3$ vertices is Hamiltonian.
+\end{theorem}
+
+Beyond $\kappa(G) \le 2$, we establish three structural results valid for \emph{all} $\kappa(G) \ge 1$. Recall that a graph $G$ is $1$-tough if $c(G - S) \le |S|$ for every vertex cutset $S$, and satisfies the traceability toughness condition if $c(G - S) \le |S| + 1$ for every $S \subseteq V(G)$, where $c(G - S)$ counts the connected components of $G - S$. By combining star and double-star induced-tree bounds at cliques, we prove that every WOWII~\#199 graph satisfies traceability toughness at every clique separator---and in fact satisfies $1$-toughness at all cliques of size at least $2\kappa(G)$.
+
+\begin{theorem}[General-$\kappa$ Clique-Separator Toughness]\label{thm:toughness}
+Let $G$ be a finite simple connected graph on $n > 1$ vertices satisfying $\tree(G) - 2 \le \kappa(G)$. For every clique $S \subseteq V(G)$, the number $c(G - S)$ of connected components of $G - S$ satisfies both
+\[
+  c(G - S) \le |S| + 1
+  \qquad\text{and}\qquad
+  2\,c(G - S) \le |S| + 2\kappa(G) + 1.
+\]
+In particular, $c(G - S) \le |S|$ whenever $|S| \ge 2\kappa(G)$.
+\end{theorem}
+
+Next, any graph containing a universal vertex satisfies WOWII~\#199 unconditionally; equivalently, joining a clique $K_\ell$ ($\ell \ge 1$) to any graph $F$ can never produce a counterexample.
+
+\begin{theorem}[Universal-Vertex / Complete-Join Stability]\label{thm:universal}
+Let $G$ be a finite simple graph on $n > 1$ vertices containing a vertex $u$ adjacent to every other vertex in $V(G) \setminus \{u\}$. If $\tree(G) - 2 \le \kappa(G)$, then $G$ has a Hamiltonian path.
+\end{theorem}
+
+Finally, one might ask whether WOWII~\#199 reduces directly to the classical Chv\'atal--Erd\H{o}s theorem ($\alpha(G) \le \kappa(G) + 1 \implies \text{traceable}$; Theorem~\ref{thm:chvatal-erdos}). We prove that this fails dramatically: even at tight equality $\kappa(G) = 2$, $\tree(G) = 4$, the independence number $\alpha(G)$ can be arbitrarily large.
+
+\begin{theorem}[Unbounded Independence Number at Sharp Equality]\label{thm:extremal-family}
+For every integer $m \ge 1$, there exists an explicit connected split graph $M_m$ on $3m + 2$ vertices satisfying
+\[
+  \kappa(M_m) = 2,
+  \qquad
+  \tree(M_m) = 4,
+  \qquad\text{and}\qquad
+  \alpha(M_m) \ge m + 2.
+\]
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=gray!70,rounded corners=3pt,fill=gray!5,align=center,inner sep=6pt,font=\small},
+  thm/.style={draw=blue!60!black,rounded corners=3pt,fill=blue!6,align=center,inner sep=6pt,font=\small},
+  arrow/.style={->,>=Latex,thick,gray!70!black}
+]
+  \node[thm] (top) at (0,3.2) {\textbf{WOWII \#199 ($\kappa \le 2$)}\\$\tree(G)-2 \le \kappa(G) \le 2$ (Thm.~\ref{thm:wow199-k2})};
+  \node[box] (k1) at (-4.3,1.5) {$\kappa = 1 \implies \tree \le 3$\\$\alpha \le 2 \implies$ Thm.~\ref{thm:chvatal-erdos}};
+  \node[thm] (k2) at (2.8,1.5) {$\kappa \ge 2,\; \tree(G) \le 4$\\(Thm.~\ref{thm:tree-le-4}: $\{P_5, K_{1,4}, \text{fork}\}$-free)};
+  \node[thm] (cf) at (-1.5,-0.5) {\textbf{Claw-free branch}\\Ryj\'a\v{c}ek closure + root graph\\Hamiltonian (Thm.~\ref{thm:claw-p5})};
+  \node[box] (ic) at (5.4,-0.5) {\textbf{Induced-claw branch}\\$11$-bucket table + $R$-module\\($B_1$, $B_2$, $B_{3a}$, $B_{3b}$)};
+
+  \draw[arrow] (top) -- (k1);
+  \draw[arrow] (top) -- (k2);
+  \draw[arrow] (k2) -- (cf);
+  \draw[arrow] (k2) -- (ic);
+\end{tikzpicture}
+\caption{Global proof architecture for Theorems~\ref{thm:wow199-k2}--\ref{thm:claw-p5}.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} fixes notation matching \texttt{google-deepmind/formal-conjectures}, proves our Menger-free Chv\'atal--Erd\H{o}s traceability theorem (Theorem~\ref{thm:chvatal-erdos}), and establishes the $\alpha \le 2$ decomposition and $\tree(G) \le 3$ lemmas. Section~\ref{sec:claw-free} proves Theorem~\ref{thm:claw-p5} in full via local completion and root-graph classification. Section~\ref{sec:induced-claw} develops the $11$-bucket claw structure and Distance-$2$ Module Theorem to complete Theorem~\ref{thm:tree-le-4} and Theorem~\ref{thm:wow199-k2}. Section~\ref{sec:general-k} proves Theorems~\ref{thm:toughness}, \ref{thm:universal}, and~\ref{thm:extremal-family}. Section~\ref{sec:lean} documents the Lean~4 artifact and discusses residual open constraints for $\kappa(G) \ge 3$.
+
+%======================================================================
+\section{Preliminaries and Menger-Free Chv\'atal--Erd\H{o}s Traceability}\label{sec:prelim}
+
+Throughout, $G = (V, E)$ is a finite simple undirected graph on $n = |V|$ vertices. For $S \subseteq V$, we write $G[S]$ for the induced subgraph on $S$ and $G - S := G[V \setminus S]$. We denote adjacency by $u \sim v$, the open neighborhood of $v$ by $N_G(v)$, and the closed neighborhood of a subset $K \subseteq V$ by $N[K] := K \cup \bigcup_{v \in K} N_G(v)$.
+
+\begin{definition}[Vertex Connectivity and Largest Induced Tree]\label{def:invariants}
+Matching \texttt{google-deepmind/\allowbreak formal-conjectures} verbatim, the \emph{vertex connectivity} of $G$ is
+\[
+  \kappa(G) :=
+  \begin{cases}
+    0 & \text{if } |V| \le 1,\\
+    \min\bigl\{\, |S| \;\big|\; S \subseteq V,\; \text{$G - S$ disconn.\ or } |S| = |V| - 1 \,\bigr\} & \text{if } |V| > 1.
+  \end{cases}
+\]
+The \emph{largest induced tree size} is $\tree(G) := \max\{\, |S| \mid S \subseteq V,\; G[S] \text{ is a tree}\,\}$.
+\end{definition}
+
+Note immediately that if $|V| \ge 2$ and $\kappa(G) \ge 2$, then $|V| \ge 3$ (since removing $|S| = 1 < \kappa(G)$ vertex leaves a connected graph, which cannot be trivial unless $|V| \le 2$ violates the $|S| = |V| - 1$ clause). Moreover, for any center $c$ and independent neighbor set $I \subseteq N_G(c)$, $G[\{c\} \cup I]$ is an induced star $K_{1,|I|}$, giving $|I| + 1 \le \tree(G)$. Likewise, for any edge $x \sim y$ and disjoint independent sets $A \subseteq N_G(x) \setminus N_G(y)$ and $B \subseteq N_G(y) \setminus N_G(x)$ with no edges between $A$ and $B$, $G[\{x, y\} \cup A \cup B]$ is an induced double-star tree, giving $|A| + |B| + 2 \le \tree(G)$. In particular, if $\tree(G) \le 4$, then $G$ contains no induced $P_5$, no $K_{1,4}$, and no $5$-vertex fork (double-star with $|A| = 1, |B| = 2$).
+
+To make the entire formalization self-contained without needing Menger's theorem in Mathlib4, we begin with a direct longest-path proof of Chv\'atal--Erd\H{o}s traceability~\cite{ChvatalErdos1972}.
+
+\begin{theorem}[Menger-Free Chv\'atal--Erd\H{o}s Traceability]\label{thm:chvatal-erdos}
+Let $G$ be a finite simple connected graph on $n > 1$ vertices. If every independent set $I \subseteq V(G)$ satisfies $|I| \le \kappa(G) + 1$, then $G$ has a Hamiltonian path.
+\end{theorem}
+
+\begin{proof}
+Let $L = (v_0, v_1, \dots, v_{m-1})$ be a simple path in $G$ of maximum length $m \ge 1$. If $m = |V|$, $L$ is a Hamiltonian path and we are done. Suppose for contradiction that there exists $w \in V \setminus V(L)$, and let $H$ be the connected component of $w$ in $G - V(L)$. Define the attachment set
+\[
+  N_L := \{\, v \in V(L) \mid \exists h \in H,\; v \sim h \,\}.
+\]
+Because $L$ cannot be extended at either endpoint, $v_0 \notin N_L$ and $v_{m-1} \notin N_L$. Let $I_{\mathrm{idx}} := \{ i \in \{0, \dots, m-1\} \mid v_i \in N_L \}$. Note that removing $N_L$ disconnects $w \in H$ from $v_0 \in V(L) \setminus N_L$: indeed, any walk in $G - N_L$ starting in $H$ cannot enter $V(L)$ without using an edge between $H$ and $V(L) \setminus N_L$ or staying inside $H$. Since $G$ is connected and $n > 1$, we obtain
+\begin{equation}\label{eq:NL-ge-kappa}
+  |I_{\mathrm{idx}}| = |N_L| \ge \kappa(G).
+\end{equation}
+
+Since $v_{m-1} \notin N_L$, every $i \in I_{\mathrm{idx}}$ satisfies $i + 1 < m$. Define the successor set
+\[
+  S_{\mathrm{succ}} := \{\, v_{i+1} \mid i \in I_{\mathrm{idx}} \,\},
+  \qquad
+  J := \{w, v_0\} \cup S_{\mathrm{succ}}.
+\]
+If $v_{i+1} \in N_L$ for some $i \in I_{\mathrm{idx}}$, take $h \in H$ with $v_{i+1} \sim h$ and $h' \in H$ with $v_i \sim h'$; splicing a simple path $Q$ in $G[H]$ from $h'$ to $h$ between $v_i$ and $v_{i+1}$ produces a simple path strictly longer than $L$, impossible. Similarly $w \notin S_{\mathrm{succ}}$ and $v_0 \notin S_{\mathrm{succ}}$ (as $i \ge 1$ for $v_0 \notin N_L$). Thus $w, v_0 \notin S_{\mathrm{succ}}$ and $|J| = |I_{\mathrm{idx}}| + 2 \ge \kappa(G) + 2$ by~\eqref{eq:NL-ge-kappa}.
+
+We claim $J$ is an independent set, contradicting $|J| \le \kappa(G) + 1$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item $w \not\sim v_0$ because $v_0 \notin N_L$, and $w \not\sim v_{i+1}$ because $v_{i+1} \notin N_L$.
+  \item $v_0 \not\sim v_{i+1}$ for $i \in I_{\mathrm{idx}}$: otherwise, choosing $h \in H$ with $h \sim v_i$, the path
+  \[
+    (h, v_i, v_{i-1}, \dots, v_0, v_{i+1}, \dots, v_{m-1})
+  \]
+  has length $m + 1$, contradicting maximality of $L$.
+  \item $v_{i+1} \not\sim v_{j+1}$ for $i < j$ in $I_{\mathrm{idx}}$: otherwise, picking $h_1, h_2 \in H$ adjacent to $v_i, v_j$ respectively and a simple path $Q$ in $G[H]$ from $h_1$ to $h_2$, the concatenation
+  \[
+    (v_0, \dots, v_i) \mathbin{+\!\!+} Q \mathbin{+\!\!+} (v_j, v_{j-1}, \dots, v_{i+1}, v_{j+1}, \dots, v_{m-1})
+  \]
+  is a simple path of length $m + |Q| > m$, contradicting maximality of $L$. \qedhere
+\end{enumerate}
+\end{proof}
+
+Two helper decompositions from \nolinkurl{WOW199/ChvatalErdos.lean} and \nolinkurl{WOW199/ClawTraceable.lean} are used repeatedly in Section~\ref{sec:induced-claw}.
+
+\begin{lemma}[$\alpha \le 2$ Partition and Clique-Bridge Builders]\label{lem:alpha2-bridge}
+Let $G$ be a finite graph and $S \subseteq V(G)$ be nonempty with $\alpha(G[S]) \le 2$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item (\texttt{alpha\_le\_two\_partition}) Either $G[S]$ admits a Hamiltonian path, or $S$ partitions into two nonempty disjoint cliques $S = S_1 \sqcup S_2$.
+  \item (\texttt{bridge\_alpha2\_with\_clique}) Let $A, Q \subseteq V(G)$ be disjoint with $|A| \ge 2$, $\alpha(G[A]) \le 2$, $Q$ a nonempty clique, and $a \sim q$ for all $a \in A, q \in Q$. Then $G[A \cup Q]$ has a Hamiltonian path whose both endpoints lie in $A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+For (i), let $P$ be a maximal simple path in a component $S_1$ of $G[S]$. If $P$ fails to span $S$, let $S_2 := S \setminus V(S_1)$ when $G[S]$ is disconnected, or analyze the non-adjacent boundary when $G[S]$ is connected: using a longest path $P = (p_0,\dots,p_{r-1})$ in a connected graph with $\alpha \le 2$ either merges an external vertex $u$ at an endpoint or creates an independent triple $\{u, p_0, p_{i+1}\}$ unless $S \setminus V(P)$ cannot exist (\nolinkurl{alpha_le_two_connected_chain}), forcing $G[S]$ disconnected into two cliques $S_1, S_2$. For (ii), pick any spanning path $L_Q$ of the clique $Q$. If $G[A]$ has a spanning path $L_A = (a_1, a_2, \dots)$, inserting $L_Q$ after $a_1$ gives $(a_1) \mathbin{+\!\!+} L_Q \mathbin{+\!\!+} (a_2, \dots)$, whose both endpoints lie in $A$. Otherwise (i) splits $A = A_1 \sqcup A_2$ into two nonempty cliques; taking spanning paths $L_1, L_2$ of $A_1, A_2$, the concatenation $L_1 \mathbin{+\!\!+} L_Q \mathbin{+\!\!+} L_2$ spans $A \cup Q$ with head in $A_1$ and last vertex in $A_2$.
+\end{proof}
+
+\begin{lemma}[Base Case $\tree(G) \le 3$]\label{lem:tree-le-3}
+Every connected graph $G$ on $n > 1$ vertices with $\tree(G) \le 3$ satisfies $\alpha(G) \le 2$, and hence has a Hamiltonian path by Theorem~\ref{thm:chvatal-erdos}.
+\end{lemma}
+
+\begin{proof}
+Because $\tree(G) \le 3$, $G$ contains neither an induced $P_4$ nor an induced claw $K_{1,3}$. Hence every pair of non-adjacent vertices $u, v$ has distance $2$ and shares a common neighbor (\texttt{exists\_common\_neighbor\_of\_tree\_le\_three}). If $\{a, b, c\}$ were an independent triple, choose common neighbors $x$ of $a, b$ and $y$ of $a, c$. Neither $x \sim c$ nor $y \sim b$ may hold (otherwise $\{x; a,b,c\}$ or $\{y; a,b,c\}$ is a claw), so $x \ne y$; then $(b, x, y, c)$ is an induced $P_4$ if $x \sim y$, and $(b, x, a, y)$ is an induced $P_4$ if $x \not\sim y$. Thus $\alpha(G) \le 2 \le \kappa(G) + 1$.
+\end{proof}
+
+%======================================================================
+\section{Self-Contained $\{K_{1,3}, P_5\}$-Free Hamiltonicity via Ryj\'a\v{c}ek Closure}\label{sec:claw-free}
+
+In this section we prove Theorem~\ref{thm:claw-p5} completely from first principles in a form directly matching \texttt{WOW199/ClawFreeP5Free.lean}.
+
+\subsection{Local Completion and Type-P Pullback}
+A vertex $v \in V(G)$ is \emph{eligible} in $G$ if its open neighborhood $N_G(v)$ induces a connected subgraph $G[N_G(v)]$ that is not a clique. The \emph{local completion} $G * v$ adds all missing edges inside $N_G(v)$, making $N_G(v)$ a clique while strictly decreasing the number of non-adjacent vertex pairs $\mathrm{missingPairs}(G)$. Clearly $\kappa(G * v) \ge \kappa(G) \ge 2$.
+
+\begin{lemma}[Closure Invariance]\label{lem:closure-pres}
+If $G$ is $\{K_{1,3}, P_5\}$-free and $v$ is eligible in $G$, then $G * v$ is $\{K_{1,3}, P_5\}$-free.
+\end{lemma}
+
+\begin{proof}
+Claw-freeness preservation (\nolinkurl{isClawFree_localComplete}) is Ryj\'a\v{c}ek's fundamental lemma~\cite{Ryjacek1997}: any newly created claw center in $G * v$ uses an edge inside $N_G(v)$, and connectivity of $G[N_G(v)]$ together with claw-freeness in $G$ prevents three independent neighbors of the same vertex. For $P_5$-freeness (\nolinkurl{isP5Free_localComplete}), suppose $(v_0, v_1, v_2, v_3, v_4)$ is an induced $P_5$ in $G * v$. Not all four path edges can belong to $G$, so consider the first edge $(v_k, v_{k+1})$ ($k \in \{0,1,2,3\}$) absent from $G$; then $v_k, v_{k+1} \in N_G(v)$. Because $(G * v)[N_G(v) \cup \{v\}]$ is a clique, every path vertex $v_j$ non-adjacent to $v_k$ or $v_{k+1}$ in $G * v$ must satisfy $v_j \ne v$ and $v_j \notin N_G(v)$ (\texttt{hno\_closed}), which also forces every remaining path edge outside $N_G(v)$ to be a true edge of $G$ (\nolinkurl{hreal_of_not_adj_right}). Inserting $v$ directly between $v_k$ and $v_{k+1}$ and omitting the opposite extreme vertex therefore produces an induced $P_5$ in $G$---specifically $(v_0, v, v_1, v_2, v_3)$ for $k=0$, $(v_0, v_1, v, v_2, v_3)$ for $k=1$, $(v_0, v_1, v_2, v, v_3)$ for $k=2$, and $(v_1, v_2, v_3, v, v_4)$ for $k=3$---contradicting $P_5$-freeness of $G$.
+\end{proof}
+
+\begin{lemma}[Hamiltonian Pullback via Type-P Potential]\label{lem:pullback}
+Let $G$ be claw-free on $n \ge 3$ vertices and let $v$ be eligible in $G$. If $G * v$ is Hamiltonian, then $G$ is Hamiltonian.
+\end{lemma}
+
+\begin{proof}
+Let $C$ be a Hamiltonian cycle of $G * v$, and remove $v$ to obtain a cycle or path spanning $V(G) \setminus \{v\}$ in $G * v$. Splitting at every edge of $G * v$ absent from $G$ (both endpoints of which lie in $N_G(v)$) decomposes $V(G) \setminus \{v\}$ into $k \ge 1$ vertex-disjoint simple $G$-paths $[P_1, \dots, P_k]$ (\texttt{ChainDecomp G v}) whose endpoints all lie in $N_G(v)$. Because $G$ is claw-free and all endpoints of $P_1, P_2, P_3$ lie in $N_G(v)$, among any three endpoints of three distinct paths at least one pair is adjacent in $G$ (\texttt{reduce\_chainDecomp}), so iterating merges reduces to $k \in \{1, 2\}$.
+
+If $k = 1$, closing $[v] \mathbin{+\!\!+} P_1$ gives a Hamiltonian cycle of $G$. Suppose $k = 2$, with paths $P_1, P_2$ whose endpoints are $a_1, b_1$ and $a_2, b_2$. If any endpoint of $P_1$ is $G$-adjacent to any endpoint of $P_2$, we merge into one path and finish. Otherwise, no edge joins $\{a_1, b_1\}$ to $\{a_2, b_2\}$. Since $G$ is claw-free at $v$, whenever $|P_r| \ge 2$ we have $a_r \sim b_r$ in $G$.
+
+Define an index $i$ in a path $P$ ($0 < i < |P|-1$) to be \emph{Type-P} with respect to $v$ (\texttt{IsTypeP}) if $P[i] \in N_G(v)$ while both $P[i-1] \notin N_G(v)$ and $P[i+1] \notin N_G(v)$. Define the potential
+\[
+  \Phi(P_1, P_2) := \mathrm{typePCount}_G(v, P_1) + \mathrm{typePCount}_G(v, P_2).
+\]
+Because $G[N_G(v)]$ is connected and $a_1 \in P_1 \cap N_G(v)$, $a_2 \in P_2 \cap N_G(v)$, there exists a $G$-edge $x \sim y$ with $x \in P_1 \cap N_G(v)$ and $y \in P_2 \cap N_G(v)$. By \texttt{reroute\_or\_strict\_typeP}, at each vertex $x = P_r[i] \in N_G(v)$, claw-freeness implies either that $P_r$ can be re-routed into a $G$-path $Q_r$ spanning $V(P_r)$ starting at $x$ and ending in $N_G(v)$ (using $a_r \sim b_r$ and testing neighbors of $x$ adjacent to $P_r[i \pm 1]$), or else $x$ is strictly Type-P in $P_r$ and $P_r[i-1] \sim P_r[i+1]$ bridges across $x$ (\texttt{pop\_typeP\_step}). If both $x \in P_1$ and $y \in P_2$ re-route, then $Q_1^{\mathrm{rev}} \mathbin{+\!\!+} Q_2$ merges the two paths along $x \sim y$. Otherwise, say $x$ is Type-P in $P_1$; claw-freeness at $\{v; x, a_1, a_2\}$ forces $x \sim a_2$, so popping $x$ out of $P_1$ (closing $P_1[i-1] \sim P_1[i+1]$) and prepending $x$ to $P_2$ strictly decreases $\mathrm{typePCount}(v, P_1)$ while not increasing $\mathrm{typePCount}(v, P_2)$ (\texttt{typePCount\_cons\_le}). Strong induction on $\Phi(P_1, P_2)$ finishes the proof.
+\end{proof}
+
+\subsection{Closed $2$-Connected $\{K_{1,3}, P_5\}$-Free Graphs via the Root Graph}
+By strong induction on $\mathrm{missingPairs}(G)$ using Lemmas~\ref{lem:closure-pres} and~\ref{lem:pullback}, Theorem~\ref{thm:claw-p5} reduces to a \emph{closed} $2$-connected $\{K_{1,3}, P_5\}$-free graph $H$ (having no eligible vertices).
+
+In a closed claw-free graph $H$, two distinct maximal cliques share at most one vertex (\nolinkurl{maxClique_inter_le_one}), and every vertex $v \in V(H)$ obeys a dichotomy (\nolinkurl{neighborhood_dichotomy}): either $N_H(v)$ is a clique (so $v$ lies in a unique maximal clique $Q_0$), or $N_H(v)$ partitions into two disjoint nonempty cliques whose closed extensions $Q_1, Q_2$ are the exact two maximal cliques containing $v$ and admit no cross-edges outside $v$.
+
+We construct the \emph{root graph} $F = \mathrm{rootGraph}(H)$ on the disjoint sum vertex set $\mathcal{Q}(H) \sqcup V(H)$ (formalized over \texttt{Finset $\alpha$ $\oplus$ $\alpha$}), where each $H$-vertex $v$ is incident (\texttt{rootInc H v}) to exactly two distinct endpoints in $F$: either $(Q_0, \mathrm{inr}(v))$ when $N_H(v)$ is a clique, or $(Q_1, Q_2)$ when $v$ lies in two maximal cliques. Two vertices $w_1 \ne w_2$ are adjacent in $F$ iff some $v \in V(H)$ is incident to both. Thus $H$ is the line graph of the active edges of $F$ (\texttt{adj\_iff\_exists\_rootInc}), every pendant $\mathrm{inr}(u)$ has degree at most $1$ in $F$, and 2-connectivity of $H$ implies that removing any $H$-vertex $v$ leaves all remaining endpoints reachable in $F - e_v$ (\texttt{rootGraphWithout\_reachable}).
+
+\begin{lemma}[Structural Properties of $F = \mathrm{rootGraph}(H)$]\label{lem:root-props}
+For every closed $2$-connected $\{K_{1,3}, P_5\}$-free graph $H$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $F$ is triangle-free (\texttt{rootGraph\_triangle\_free});
+  \item $F$ contains no simple path on $6$ vertices (\texttt{rootGraph\_no\_P6}), because the $5$ active edges of any $P_6$ in $F$ induce a $P_5$ in $H$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:claw-p5} for Closed $H$]
+Since $F$ is $P_6$-free and triangle-free, any shortest cycle in $F$ (if $F$ is not acyclic) must have length $4$ or $5$. This yields three exhaustive cases:
+\begin{enumerate}[label=\textbf{Case~\arabic*:},leftmargin=2em]
+  \item \textbf{$F$ is acyclic.} By $2$-connectivity transfer (\texttt{rootGraphWithout\_reachable}), $F$ has no $P_4$, and by Lemma~\ref{lem:root-props}(i) it is triangle-free; hence all active $H$-edges share a common root endpoint $w^* \in V(F)$, so $H$ is complete ($K_n$, $n \ge 3$) and Hamiltonian.
+  \item \textbf{$F$ contains a $5$-cycle $(w_0,w_1,w_2,w_3,w_4)$.} No $H$-vertex $u$ can be incident to a $w_i$ outside the five cycle edges without either creating a triangle in $F$ or extending the cycle into a $P_6$ in $F$. Connectedness of $H$ forces $V(H) = \{v_0,v_1,v_2,v_3,v_4\}$, so $H \cong C_5$ is Hamiltonian.
+  \item \textbf{$F$ contains a $4$-cycle $(w_0,w_1,w_2,w_3)$ with cycle edges $a_0,a_1,a_2,a_3 \in V(H)$.} Again by Lemma~\ref{lem:root-props}(i)--(ii), every $u \in V(H)$ must be incident to at least one vertex in $\{w_0,w_1,w_2,w_3\}$ (\texttt{hdom}), and in fact any $u \notin \{a_0,a_1,a_2,a_3\}$ has its \emph{other} endpoint either outside the $4$-cycle (a pendant leaf clique $L_i$ attached at $w_i$) or on a diagonal $w_0 w_2$ or $w_1 w_3$. Threading every vertex of each $w_i$-clique ($L_i$) between the incident cycle vertices yields an explicit Hamiltonian cycle $[a_0] \mathbin{+\!\!+} L_1 \mathbin{+\!\!+} [a_1] \mathbin{+\!\!+} L_2 \mathbin{+\!\!+} [a_2] \mathbin{+\!\!+} L_3 \mathbin{+\!\!+} [a_3] \mathbin{+\!\!+} L_0$ of $H$ (\texttt{isHamiltonian\_of\_rootGraph\_C4}).
+\end{enumerate}
+Tracing back along Lemma~\ref{lem:pullback} establishes Theorem~\ref{thm:claw-p5}.
+\end{proof}
+
+%======================================================================
+\section{Induced-Claw Bucket Decomposition and Traceability for $\tree(G) \le 4$}\label{sec:induced-claw}
+
+To complete Theorem~\ref{thm:tree-le-4} (and hence Theorem~\ref{thm:wow199-k2}), it remains to prove that every $2$-connected graph $G$ with $\tree(G) \le 4$ containing an induced claw $K = (c; x, y, z)$ has a Hamiltonian path (\texttt{inducedClaw\_traceable}).
+
+\subsection{The $13$-Class Partition Around a Claw and Forced Adjacencies}
+Fix an induced claw $K = (c; x, y, z)$ in $G$, where $x, y, z \in N_G(c)$ are pairwise non-adjacent. Partition $V(G)$ into $\{c, x, y, z\}$, the non-neighborhood $R := V(G) \setminus N[K]$, and the $11$ neighbor buckets inside $N(K) \setminus K$:
+\begin{itemize}[leftmargin=2em]
+  \item $A_{xy}, A_{xz}, A_{yz}$: adjacent to two leaves and \emph{not} to $c$;
+  \item $C_x, C_y, C_z$: adjacent to $c$ and \emph{one} leaf;
+  \item $B_{xy}, B_{xz}, B_{yz}$: adjacent to $c$ and \emph{two} leaves;
+  \item $T$: adjacent to $\{x, y, z\}$ and \emph{not} to $c$;
+  \item $U$: adjacent to all of $\{c, x, y, z\}$.
+\end{itemize}
+Because $G$ has no $K_{1,4}$ at $c$ (forbidding \texttt{c}-only neighbors) and no $K_{1,4}$ at $x, y, z$ or $P_5$ through $c$ (forbidding leaf-only neighbors: if $u \sim x$ and $u \not\sim c, y, z$, then $(u, x, c, y)$ and $(u, x, c, z)$ fail, while $u \sim y$ puts $u \in A_{xy}$, formalized in \texttt{Claw.no\_only\_c} and \texttt{Claw.no\_only\_x}), these $13$ classes exhaust $V(G)$ (\texttt{Claw.classify}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm,
+  bucket/.style={draw=black!75,rounded corners=2pt,minimum width=1.45cm,minimum height=0.58cm,font=\footnotesize,align=center},
+  claw/.style={circle,draw=blue!70!black,fill=blue!8,minimum size=0.65cm,font=\footnotesize\bfseries}
+]
+  \node[claw] (c) at (0,0) {$c$};
+  \node[claw] (x) at (-3.2,1.5) {$x$};
+  \node[claw] (y) at (0,1.5) {$y$};
+  \node[claw] (z) at (3.2,1.5) {$z$};
+  \draw[thick] (c)--(x) (c)--(y) (c)--(z);
+
+  \node[bucket,fill=green!8] (A) at (-3.4,3.1) {$A_{xy}, A_{xz}, A_{yz}$\\clique ($\not\sim c$)};
+  \node[bucket,fill=yellow!12] (TU) at (0,3.1) {$T \cup U$\\($\sim x,y,z$)};
+  \node[bucket,fill=orange!10] (B) at (3.4,3.1) {$B_{xy}, B_{xz}, B_{yz}$\\$\alpha(B_{\bullet\bullet}) \le 2$};
+  \node[bucket,fill=cyan!8] (C) at (-3.4,-1.3) {$C_x, C_y, C_z$\\each a clique};
+  \node[bucket,fill=red!10] (R) at (3.4,-1.3) {$R = V \setminus N[K]$\\clique modules};
+
+  \draw[dashed,gray] (A) -- (x) (A) -- (y);
+  \draw[dashed,gray] (TU) -- (y);
+  \draw[dashed,gray] (B) -- (z) (B) -- (c);
+  \draw[dashed,gray] (C) -- (c) (C) -- (x);
+  \draw[very thick,red!65!black] (B.south east) to[bend left=25] node[right,font=\scriptsize]{only gateway from $R$} (R.north east);
+\end{tikzpicture}
+\caption{The $13$-class partition around an induced claw $K = (c; x, y, z)$. Only $B = B_{xy} \cup B_{xz} \cup B_{yz}$ can touch $R$ (\texttt{neighbor\_of\_R\_in\_B}).}
+\label{fig:claw-buckets}
+\end{figure}
+
+Systematic $P_5$, $K_{1,4}$, and $\mathrm{fork}$ elimination in \texttt{WOW199/ClawStructure.lean} forces the following structural table:
+\begin{lemma}[Claw Bucket Structure Table]\label{lem:bucket-table}
+Under $\tree(G) \le 4$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Cliques and joins}: $A := A_{xy} \cup A_{xz} \cup A_{yz}$ is a clique (\texttt{adj\_A\_A}); each $C_x, C_y, C_z$ is a clique (\texttt{adj\_Cx\_Cx}); $A_{xy}$ is completely joined to $C_x, C_y, B_{xz}, B_{yz}$ and completely non-adjacent to $C_z$; each $C_\bullet$ is completely joined to $T \cup U$; and each pair among $B_{xy}, B_{xz}, B_{yz}$ is completely joined (\texttt{adj\_Bxy\_Bxz}, etc.).
+  \item \emph{Bounded independence inside $B_{\bullet\bullet}$}: $\alpha(B_{xy}) \le 2$, $\alpha(B_{xz}) \le 2$, and $\alpha(B_{yz}) \le 2$ (\nolinkurl{alpha_le_two_Bxy}: three independent vertices in $B_{xy}$ plus $c, x$ yield a $K_{1,4}$ or break $P_5$ through $z$).
+  \item \emph{$R$-gateway isolation}: No edge joins $R$ to $K \cup A \cup C \cup T \cup U$; thus every neighbor of $R$ outside $R$ lies in $B$ (\texttt{neighbor\_of\_R\_in\_B}).
+\end{enumerate}
+\end{lemma}
+
+\subsection{Distance-$2$ Module Theorem and Constructive Case Split}
+When $R \ne \emptyset$, the interaction between $R$ and $B$ collapses into rigid cliques and modules:
+
+\begin{lemma}[Distance-$2$ Module Theorem, \texttt{exists\_R\_component}]\label{lem:r-module}
+Let $\kappa(G) \ge 2$ and $\tree(G) \le 4$. For every $r_0 \in R$, let $R_1$ be the connected component of $r_0$ in $G[R]$, and let $N_1 := N(R_1) \setminus R$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $N_1 \subseteq B$ and $|N_1| \ge 2$ (otherwise $N_1$ would separate $R_1$ from $c$, contradicting $\kappa(G) \ge 2$);
+  \item $R_1$ is completely joined to $N_1$ (\texttt{r\_module\_B}: if $u \in B_{xy}$ sees $r_1 \sim r_2 \in R$ then $u \sim r_2$, else $(z, c, u, r_1, r_2)$ is an induced $P_5$);
+  \item $R_1$ is a clique (\texttt{r\_common\_neighbor\_B}: distinct $r_1, r_2 \in R_1$ sharing $u \in B_{xy}$ must satisfy $r_1 \sim r_2$, else $(u; c{-}z, r_1, r_2)$ forms a fork), and $N_1$ has no edges to $R \setminus R_1$.
+\end{enumerate}
+\end{lemma}
+
+We now prove \texttt{inducedClaw\_traceable} by strong induction on $|V(G)|$ across four cases:
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+  \item \textbf{Subcase B1 ($R = \emptyset$ and $\alpha(G) \le 3$):} Immediate from Theorem~\ref{thm:chvatal-erdos} since $\alpha(G) \le 3 \le 2 + 1 \le \kappa(G) + 1$.
+
+  \item \textbf{Subcase B2 ($R = \emptyset$ and $\alpha(G) \ge 4$):} By double-counting incidences with $\{x, y, z\}$ and $c$ (\nolinkurl{indep_four_in_NK}), any independent $4$-set $I$ inside $N[K]$ misses $T \cup U \cup \{c\}$, intersects $A$, and---up to permuting $(x, y, z)$---forces an independent triple $\{a \in A_{xy}, b_1, b_2 \in B_{xy}\}$ ($b_1 \ne b_2$). This triple eliminates $A_{xz}, A_{yz}, B_{xz}, B_{yz}$ (\nolinkurl{B2_no_Axz}, \nolinkurl{B2_no_Bxz}) and shows every $s \in T \cup U$ misses \emph{exactly one} vertex of $\{a, b_1, b_2\}$ (\nolinkurl{B2_T_pattern}, \nolinkurl{B2_U_pattern}). Whenever $s_1, s_2 \in T \cup U$ miss distinct $p \ne q \in \{a, b_1, b_2\}$, $(q, s_1, z, s_2, p)$ forces $s_1 \sim s_2$, yielding $\alpha(T \cup U) \le 2$ (\nolinkurl{B2_alpha_le_two_TU}, else three vertices missing the same $p$ give a $K_{1,4}$ at $x$). Also $T \cup U \ne \emptyset$ because $2$-connectivity prevents $\{c\}$ from separating $\{z\} \cup C_z$ from $\{x, y\}$. Letting $Z := \{z\} \cup C_z$, $S := T \cup U$, and $\mathrm{Mid} := C_x \cup A_{xy} \cup C_y$ (a bridged chain between $x$ and $y$), Lemma~\ref{lem:alpha2-bridge}(ii) gives a spanning path $P_{Bx}$ of $B_{xy} \cup \{x\}$ whose endpoints both lie in $B_{xy}$ (hence adjacent to $c$) when $|S| = 1$, assembling $\mathrm{Mid} \mathbin{+\!\!+} [y] \mathbin{+\!\!+} [s_1] \mathbin{+\!\!+} Z \mathbin{+\!\!+} [c] \mathbin{+\!\!+} P_{Bx}$; and when $|S| \ge 2$, Lemma~\ref{lem:alpha2-bridge}(ii) gives spanning paths $P_{Bc}$ of $B_{xy} \cup \{c\}$ (endpoints in $B_{xy}$, adjacent to $x$) and $P_{SZ}$ of $S \cup Z$ (endpoints in $S$, adjacent to $y$), assembling $P_{Bc} \mathbin{+\!\!+} [x] \mathbin{+\!\!+} \mathrm{Mid} \mathbin{+\!\!+} [y] \mathbin{+\!\!+} P_{SZ}$.
+
+  \item \textbf{Subcase B3b ($R \ne \emptyset$ and $R$-attachment spans multiple $B$-buckets):} WLOG $u_1 \in B_{xy}$ sees $r_0 \in R$ and some $u_2 \in B_{xz}$ exists. Forced fork/$P_5$ rules (\nolinkurl{Bxy_R_forces_Bxz_adj_R}, \nolinkurl{Bxy_R_forces_Byz_adj_R}) propagate adjacency to $r_0$ across all of $B$, collapsing $R$ to a single clique completely joined to $B$, eliminating $A = A_{xy} \cup A_{xz} \cup A_{yz}$, and proving $\alpha(T \cup U) \le 2$ in one stroke via $K_{1,4}$ at $u_1$ (\nolinkurl{Bxy_R_alpha_le_two_TU}). Using our four-bucket join builder (\nolinkurl{join4_chain}), we span $B_{xy} \cup B_{xz} \cup B_{yz} \cup R$ from $B_{xy}$ to $B_{xz}$, embed it into $Y \mathbin{+\!\!+} P_{BR} \mathbin{+\!\!+} Z \mathbin{+\!\!+} [c] \mathbin{+\!\!+} X$ (where $X = \{x\} \cup C_x$, $Y = \{y\} \cup C_y$, $Z = \{z\} \cup C_z$), and absorb $S = T \cup U$ at the two ends using Lemma~\ref{lem:alpha2-bridge}(i).
+
+  \item \textbf{Subcase B3a ($R \ne \emptyset$ and $B_{xz} = B_{yz} = \emptyset$, so $N_1 \subseteq B_{xy}$):} Checking all $11$ buckets in \nolinkurl{WOW199/ClawTraceable.lean} proves that every $u \in N_1$ has the exact same adjacency to $V(G) \setminus (N_1 \cup R_1)$ (\texttt{hmod}: $N_1$ is an exact module outside $D_1 := N_1 \cup R_1$). Because $|N_1| \ge 2$, $\alpha(N_1) \le 2$, and $R_1$ is a nonempty clique completely joined to $N_1$, Lemma~\ref{lem:alpha2-bridge}(ii) gives a spanning path $c_D$ of $G[D_1]$ whose \emph{both} endpoints---head $d \in N_1$ and last vertex $q \in N_1$---lie inside the module $N_1$. Contracting $D_1$ to the single representative $d \in N_1$ produces an induced subgraph $G' := G[\{d\} \cup (V \setminus D_1)]$ with $|V(G')| < |V(G)|$ (since $|N_1| \ge 2$ and $R_1 \ne \emptyset$), preserving $\kappa(G') \ge 2$, $\tree(G') \le 4$, and the claw $K' = K$. By the induction hypothesis, $G'$ admits a Hamiltonian path $M$; substituting $c_D$ for $d$ inside $M$ joins $M$'s predecessor of $d$ directly to $d = \mathrm{head}(c_D)$, and joins $q = \mathrm{last}(c_D) \in N_1$ to $M$'s successor of $d$ via the module equivalence \texttt{hmod}!
+\end{enumerate}
+
+\begin{proof}[Proof of Theorems~\ref{thm:tree-le-4} and~\ref{thm:wow199-k2}]
+Combining Theorem~\ref{thm:claw-p5} (when $G$ is claw-free) with Subcases~B1--B3b above (when $G$ contains an induced claw) proves Theorem~\ref{thm:tree-le-4}. For Theorem~\ref{thm:wow199-k2}, if $\kappa(G) \le 1$ then $\tree(G) \le 3$ and Lemma~\ref{lem:tree-le-3} applies; if $\kappa(G) = 2$ then $\tree(G) \le 4$ and Theorem~\ref{thm:tree-le-4} applies.
+\end{proof}
+
+%======================================================================
+\section{General-$\kappa$ Toughness, Universal Vertices, and the Family $M_m$}\label{sec:general-k}
+
+In this section we prove Theorems~\ref{thm:toughness}, \ref{thm:universal}, and~\ref{thm:extremal-family} from \nolinkurl{WOW199/ToughnessAndExtremal.lean} and \nolinkurl{WOW199/ChvatalErdos.lean}.
+
+\subsection{Proof of Theorem~\ref{thm:toughness} (Clique-Separator Toughness)}
+\begin{proof}
+Write $k := \kappa(G) \ge 1$, $s := |S|$, let $C_1, \dots, C_u$ be the connected components of $G - S$, and set $u := c(G - S)$. Since $\tree(G) \le k + 2$, if $u \le 1$ both bounds are trivial, so assume $u \ge 2$. For each component $C$ and each $x \in S$, write $x \sim C$ if $x$ has a neighbor in $C$. Let $d_C := |\{x \in S \mid x \sim C\}|$ and $M(x) := \{C \mid x \sim C\}$.
+
+First, $k \le d_C \le s$ for every component $C$: removing the set $N_S(C) := \{x \in S \mid x \sim C\}$ disconnects $C$ from every other component $C' \ne C$, so $|N_S(C)| = d_C \ge k$; also $s \ge k \ge 1$.
+
+Second, for every $x \in S$, picking one neighbor $v_C \in C$ of $x$ for each $C \in M(x)$ gives an independent set of size $|M(x)|$ inside $N_G(x)$ (distinct components have no cross-edges), so the star $K_{1,|M(x)|}$ centered at $x$ yields $|M(x)| + 1 \le \tree(G) \le k + 2$, i.e., $|M(x)| \le k + 1$. Summing over $x \in S$ gives
+\begin{equation}\label{eq:sum-star}
+  \sum_{C} d_C = \sum_{x \in S} |M(x)| \le s(k + 1).
+\end{equation}
+
+Third, for every ordered pair $x \ne y$ in $S$, since $S$ is a clique we have $x \sim y$. Picking one witness $a_C \in C$ with $x \sim a_C$ (so $y \not\sim a_C$) for each $C \in M(x) \setminus M(y)$, and $b_C \in C$ with $y \sim b_C$ (so $x \not\sim b_C$) for each $C \in M(y) \setminus M(x)$, forms an induced double-star on $\{x, y\} \cup A \cup B$. Hence $|M(x) \setminus M(y)| + |M(y) \setminus M(x)| + 2 \le \tree(G) \le k + 2$, or
+\[
+  |M(x) \setminus M(y)| + |M(y) \setminus M(x)| \le k.
+\]
+Double-counting this inequality over all $s(s-1)$ ordered pairs $(x, y)$ with $x \ne y$ in $S$ produces
+\begin{equation}\label{eq:sum-dstar}
+  2 \sum_C d_C(s - d_C) = \sum_{x \in S} \sum_{y \in S \setminus \{x\}} \bigl(|M(x) \setminus M(y)| + |M(y) \setminus M(x)|\bigr) \le s(s - 1)k.
+\end{equation}
+
+Fourth, since $k \le d_C \le s$ for every component $C$, the nonnegative inequality $(d_C - k)(s - d_C) \ge 0$ rearranges to $ks \le d_C(s - d_C) + k d_C$. Summing over all $u$ components, doubling, and substituting~\eqref{eq:sum-star} and~\eqref{eq:sum-dstar} yields
+\[
+  2u \cdot ks \le 2\sum_C d_C(s - d_C) + 2k \sum_C d_C \le s(s - 1)k + 2ks(k + 1) = (s + 2k + 1) \cdot ks.
+\]
+Since $ks \ge 1$, dividing by $ks$ proves $2u \le s + 2k + 1$. Finally, if $s \ge 2k$, this immediately implies $2u \le 2s + 1$, so $u \le s$; whereas if $s < 2k$, then $u k \le \sum_C d_C \le s(k + 1) = sk + s < sk + 2k = (s + 2)k$, giving $u < s + 2$, i.e., $u \le s + 1$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:universal} (Universal-Vertex Stability)}
+\begin{proof}
+Let $u \in V(G)$ satisfy $u \sim v$ for all $v \in V(G) \setminus \{u\}$. Then $G$ is connected, and for any independent set $I \subseteq V(G)$: if $u \in I$, then $I = \{u\}$ has $|I| = 1 \le \kappa(G) + 1$; if $u \notin I$, then $I \subseteq N_G(u)$ forms a star $K_{1,|I|}$ centered at $u$, so $|I| + 1 \le \tree(G) \le \kappa(G) + 2$, i.e., $|I| \le \kappa(G) + 1$. Hence $G$ satisfies the Chv\'atal--Erd\H{o}s hypothesis and has a Hamiltonian path by Theorem~\ref{thm:chvatal-erdos}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:extremal-family} (The Extremal Family $M_m$)}
+For each integer $m \ge 1$, define the split graph $M_m$ on vertex set $[3m+2] = \{0, 1, \dots, 3m+1\}$ partitioned into three bands (Figure~\ref{fig:Mm}):
+\begin{itemize}[leftmargin=2em]
+  \item bottom independent pair $B_0 = \{0, 1\}$, completely joined to the middle clique;
+  \item middle clique $K = \{2, 3, \dots, 2m+1\} \cong K_{2m}$;
+  \item top independent band $U = \{u_0, u_1, \dots, u_{m-1}\}$ where $u_i := 2m + 2 + i$, with each $u_i$ adjacent solely to its private pair $P_i := \{2 + 2i, 3 + 2i\} \subseteq K$.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  v/.style={circle,draw=black!80,fill=white,minimum size=0.45cm,inner sep=1pt,font=\scriptsize}
+]
+  \draw[rounded corners=4pt,fill=blue!6,draw=blue!50!black] (-3.1,1.05) rectangle (3.1,2.25);
+  \node[font=\footnotesize,blue!60!black] at (4.1,1.65) {$K \cong K_{2m}$};
+  \node[v] (k0) at (-2.4,1.75) {};
+  \node[v] (k1) at (-1.5,1.75) {};
+  \node[v] (k2) at (-0.4,1.75) {};
+  \node[v] (k3) at (0.5,1.75) {};
+  \node[font=\small] at (1.15,1.75) {$\cdots$};
+  \node[v] (k4) at (1.8,1.75) {};
+  \node[v] (k5) at (2.6,1.75) {};
+  \node[font=\scriptsize] at (-2.4,1.30) {$2$};
+  \node[font=\scriptsize] at (-1.5,1.30) {$3$};
+  \node[font=\scriptsize] at (-0.4,1.30) {$4$};
+  \node[font=\scriptsize] at (0.5,1.30) {$5$};
+  \node[font=\scriptsize] at (1.78,1.30) {$2m$};
+  \node[font=\scriptsize] at (2.62,1.30) {$2m{+}1$};
+
+  \node[v,fill=teal!12] (a0) at (-0.8,0) {$0$};
+  \node[v,fill=teal!12] (a1) at (0.8,0) {$1$};
+  \node[font=\footnotesize,teal!60!black] at (4.1,0) {$B_0 = \{0,1\}$};
+
+  \node[v,fill=orange!15] (u0) at (-1.95,3.2) {$u_0$};
+  \node[v,fill=orange!15] (u1) at (0.05,3.2) {$u_1$};
+  \node[font=\small] at (1.15,3.2) {$\cdots$};
+  \node[v,fill=orange!15] (um) at (2.2,3.2) {$u_{m-1}$};
+  \node[font=\footnotesize,orange!60!black] at (4.1,3.2) {$U$ ($m$ vertices)};
+
+  \draw (u0)--(k0) (u0)--(k1) (u1)--(k2) (u1)--(k3) (um)--(k4) (um)--(k5);
+  \foreach \k in {k0,k1,k2,k3,k4,k5} {
+    \draw[gray!65] (a0)--(\k) (a1)--(\k);
+  }
+\end{tikzpicture}
+\caption{The split graph $M_m$ ($3m + 2$ vertices) achieving $\kappa(M_m) = 2$, $\tree(M_m) = 4$, and $\alpha(M_m) \ge m + 2$.}
+\label{fig:Mm}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:extremal-family}]
+Clearly $M_m$ is connected (every vertex reaches $K$ in one step) and $I := B_0 \cup U$ is an independent set of size $m + 2$.
+
+\emph{Connectivity $\kappa(M_m) = 2$:} Removing $P_0 = \{2, 3\}$ isolates $u_0$ from $0$, so $\kappa(M_m) \le 2$. Conversely, for any set $S$ with $|S| \le 1$, at least one vertex $b \in \{2, 3\} \setminus S$ survives in $K \setminus S$; $b$ is adjacent to all surviving vertices of $B_0 \cup (K \setminus \{b\})$, and every surviving $u_i$ retains at least one neighbor in $P_i \setminus S$ because $|P_i| = 2 > |S|$, keeping $M_m - S$ connected. Hence $\kappa(M_m) = 2$.
+
+\emph{Largest induced tree $\tree(M_m) = 4$:} The star centered at $2 \in K$ with leaves $\{0, 1, u_0\}$ shows $\tree(M_m) \ge 4$. Conversely, let $T \subseteq [3m+2]$ induce a tree, and split $T = T_K \sqcup T_I$ with $T_K := T \cap K$ and $T_I := T \cap (B_0 \cup U)$. Because $K$ is a clique and a tree is triangle-free, $|T_K| \le 2$:
+\begin{itemize}[leftmargin=2em]
+  \item If $|T_K| = 0$, $T$ has no edges so $|T| \le 1$.
+  \item If $T_K = \{x\}$, every $v \in T_I$ (when $|T| \ge 2$) must be adjacent to $x$, which restricts $T_I \subseteq \{0, 1, u_{\lfloor (x-2)/2 \rfloor}\}$ of size at most $3$, so $|T| \le 1 + 3 = 4$.
+  \item If $T_K = \{x, y\}$ ($x \ne y$), no $v \in T_I$ can be adjacent to both $x$ and $y$ (else $\{v, x, y\}$ forms a triangle); in particular $0, 1 \notin T_I$, leaving $T_I \subseteq \{u_{\lfloor (x-2)/2 \rfloor}, u_{\lfloor (y-2)/2 \rfloor}\}$ of size at most $2$, so $|T| \le 2 + 2 = 4$.
+\end{itemize}
+Thus $\tree(M_m) = 4$, achieving exact WOWII~\#199 equality with $\alpha(M_m) \ge m + 2$. (Notice also that $M_m$ is traceable via $(0, 2, u_0, 3, 4, u_1, 5, \dots, 2m, u_{m-1}, 2m+1, 1)$, consistent with Theorem~\ref{thm:wow199-k2}.)
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean~4 and Open Directions}\label{sec:lean}
+
+Every theorem and lemma in this paper has been formalized and verified against Lean~4's kernel (\texttt{v4.36.0} with Mathlib4 commit \texttt{fc4f59e5}). Table~\ref{tab:lean-modules} summarizes the module inventory across $8{,}867$ lines and $866$ declarations. The specification file \texttt{Challenge.lean} contains only Mathlib imports and verbatim copies of \nolinkurl{vertexConnectivity} and \nolinkurl{largestInducedTreeSize} from \nolinkurl{google-deepmind/formal-conjectures}~\cite{FormalConjectures2026}. Both \texttt{lake --wfail build WOW199 Solution} and \texttt{lake env lean -DwarningAsError=true AxiomAudit.lean} pass with zero errors, zero warnings, zero \texttt{sorryAx}, zero \texttt{native\_decide} (\nolinkurl{Lean.ofReduceBool}), and dependencies strictly confined to Lean's three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[t]
+\centering
+\caption{Module inventory of the Lean~4 formalization ($8{,}867$ lines total).}
+\label{tab:lean-modules}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Module & Lines & Contents verified \\
+\midrule
+\texttt{Challenge.lean} & $150$ & Self-contained Mathlib-only Palomar specification (Theorems~\ref{thm:wow199-k2}--\ref{thm:extremal-family}, \ref{thm:chvatal-erdos}) \\
+\texttt{Solution.lean} & $128$ & Axiom-clean proof discharge from \texttt{WOW199} \\
+\texttt{AxiomAudit.lean} & $32$ & Kernel \texttt{\#print axioms} check across all exported theorems \\
+\texttt{WOW199.lean} & $62$ & Top-level assembly combining claw-free and induced-claw branches \\
+\texttt{WOW199/Defs.lean} & $576$ & Connectivity, induced-tree builders ($K_{1,m}$, double-star, $P_5$, $K_{1,4}$, fork) \\
+\texttt{WOW199/ChvatalErdos.lean} & $1{,}101$ & $\alpha \le 2$ partition, Menger-free Thm.~\ref{thm:chvatal-erdos}, $\tree \le 3$, Thm.~\ref{thm:universal} \\
+\texttt{WOW199/ToughnessAndExtremal.lean} & $812$ & General-$\kappa$ clique-separator toughness (Thm.~\ref{thm:toughness}) and family $M_m$ (Thm.~\ref{thm:extremal-family}) \\
+\texttt{WOW199/ClawFreeP5Free.lean} & $2{,}439$ & Ryj\'a\v{c}ek closure, Type-P potential, root-graph $C_4/C_5$ proof (Thm.~\ref{thm:claw-p5}) \\
+\texttt{WOW199/ClawStructure.lean} & $1{,}517$ & $13$-class partition, forced joins, $B_2$ $\alpha(T \cup U) \le 2$ reduction \\
+\texttt{WOW199/ClawTraceable.lean} & $2{,}050$ & Distance-$2$ module theorem and Subcases $B_1, B_2, B_{3a}, B_{3b}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Open Directions for $\kappa(G) \ge 3$}
+Our results sharply constrain any minimal counterexample $G$ to WOWII Conjecture~199 at $\kappa(G) \ge 3$: by Theorem~\ref{thm:wow199-k2} we must have $\kappa(G) \ge 3$ and $\tree(G) \ge 5$; by Theorem~\ref{thm:universal}, $G$ has no universal vertex; by Theorem~\ref{thm:toughness}, every clique separator $S$ already obeys traceability toughness $c(G - S) \le |S| + 1$ (and $1$-toughness when $|S| \ge 2\kappa(G)$); and by Theorem~\ref{thm:extremal-family}, any attack via Chv\'atal--Erd\H{o}s fails because $\alpha(G)$ cannot be bounded solely in terms of $\kappa(G)$. Investigating whether a refined closure or modular contraction resolves $\kappa(G) = 3$ ($\tree(G) \le 5$)---or whether a higher-connectivity extremal construction yields a counterexample---remains a compelling open problem.
+
+\ifdefined\ANONYMOUS
+\else
+\section*{Declarations}
+
+\subsection*{Acknowledgements}
+The author used \texttt{Antigravity} powered by Gemini models (Google DeepMind) to assist with proof structuring, Lean~4 formalization, and manuscript preparation. All mathematical arguments, formal Lean~4 proofs, and bibliographic citations were verified by the author, who takes full responsibility for the accuracy and integrity of the work.
+
+\subsection*{Data and Code Availability}
+The complete Lean~4 formalization, Palomar comparator configuration, and axiom audit log are openly available at \href{https://github.com/yingchen066/wow199-induced-tree-traceability-lean}{\texttt{https://github.com/yingchen066/\allowbreak wow199-induced-tree-traceability-lean}}.
+
+\subsection*{Competing Interests}
+The author declares no competing financial or non-financial interests, and received no external funding for this research.
+\fi
+
+\begin{thebibliography}{99}
+
+\bibitem{ChvatalErdos1972}
+V.~Chv\'atal and P.~Erd\H{o}s,
+\emph{A note on Hamiltonian circuits},
+Discrete Math.\ \textbf{2} (1972), no.~2, 111--113,
+\url{https://doi.org/10.1016/0012-365X(72)90068-4}.
+
+\bibitem{DeLaVina2006}
+E.~DeLaVi\~na,
+\emph{Written on the Wall~II: Conjectures of Graffiti.pc (Conjecture~199)},
+2006, \url{http://cms.uhd.edu/faculty/delavinae/research/wowII/all.html#conj199}.
+
+\bibitem{FormalConjectures2026}
+Google DeepMind,
+\emph{Formal Conjectures: \texttt{WrittenOnTheWallII/GraphConjecture199.lean}},
+GitHub repository, 2025--2026,
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{Mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020, pp.~367--381.
+
+\bibitem{MouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction---CADE 28, Lecture Notes in Comput.\ Sci., vol.~12699, Springer, Cham, 2021, pp.~625--635.
+
+\bibitem{Ryjacek1997}
+Z.~Ryj\'a\v{c}ek,
+\emph{On a closure concept in claw-free graphs},
+J.\ Combin.\ Theory Ser.\ B \textbf{70} (1997), no.~2, 217--224,
+\url{https://doi.org/10.1006/jctb.1996.1732}.
+
+\bibitem{WangXiong2025}
+S.~Wang and L.~Xiong,
+\emph{Forbidden pairs for traceability of $2$-connected graphs},
+Electron.\ J.\ Combin.\ \textbf{32} (2025), no.~3, \#P3.5,
+\url{https://doi.org/10.37236/12175}.
+
+\end{thebibliography}
+
+\end{document}

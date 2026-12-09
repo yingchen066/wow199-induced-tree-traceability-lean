@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "WOW199Challenge.conjecture199_of_vertexConnectivity_le_two",
+    "WOW199Challenge.largestInducedTreeSize_le_four_traceable",
+    "WOW199Challenge.clawFree_p5Free_isHamiltonian",
+    "WOW199Challenge.chvatal_erdos_traceable",
+    "WOW199Challenge.cliqueSeparator_toughness",
+    "WOW199Challenge.conjecture199_of_universal_vertex",
+    "WOW199Challenge.unbounded_alpha_family"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
