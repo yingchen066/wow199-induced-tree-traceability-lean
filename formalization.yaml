@@ -56,7 +56,7 @@ sources:
     id: "https://github.com/yingchen066/wow199-induced-tree-traceability-lean/blob/main/paper/main.pdf"
     type: "original-proof"
     location: "Manuscript paper/main.tex (paper/main.pdf) in this repository (December 2026)"
-    relationship: "formalizes"
+    relationship: "other"
     author_endorsement: "endorsed"
     note: >-
       Original mathematical proofs of all seven theorems in Challenge.lean:
