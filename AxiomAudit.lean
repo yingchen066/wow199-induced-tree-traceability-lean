@@ -11,9 +11,9 @@ public import Solution
 /-!
 # Axiom Audit for `WOW199` and `Solution`
 
-Verifies that all seven headline theorems in `WOW199Challenge` and their underlying
-theorems in `WOW199` depend solely on standard Lean 4 logical axioms
-(`[propext, Classical.choice, Quot.sound]`):
+Verifies that all seven headline theorems in `WOW199Challenge` and all underlying
+`WOW199` theorems (both `κ ≤ 2` baseline and Routes A/B/C general-`κ` / `κ = 3` extensions)
+depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 - `0 sorryAx`
 - `0 Lean.ofReduceBool` / `0 Lean.trustCompiler` (`0 native_decide`)
 - `0` custom axioms
@@ -30,3 +30,42 @@ theorems in `WOW199` depend solely on standard Lean 4 logical axioms
 #print axioms WOW199Challenge.unbounded_alpha_family
 #print axioms WOW199.inducedClaw_traceable
 #print axioms WOW199.largestInducedTreeSize_le_three_traceable
+-- Route A: Universal Toughness & Odd-κ Parity Toughness (all κ ≥ 1)
+#print axioms WOW199.componentNeighborhood_bounds
+#print axioms WOW199.universal_toughness
+#print axioms WOW199.universal_toughness_odd_kappa
+-- Route B: Split-Graph Traceability (all κ ≥ 1 for |K| < 2κ or |I| = |K|; all connected split graphs for κ ≤ 3)
+#print axioms WOW199.bipartite_chvatal_hamiltonian
+#print axioms WOW199.split_wow199_of_card_clique_lt_two_mul
+#print axioms WOW199.split_high_deg_reinsertion
+#print axioms WOW199.split_clique_vertex_reinsertion_of_adj_indep
+#print axioms WOW199.split_clique_vertex_reinsertion_of_card_lt
+#print axioms WOW199.split_plotkin_sum
+#print axioms WOW199.split_wow199_of_card_indep_eq_card_clique
+#print axioms WOW199.split_wow199_of_vertexConnectivity_le_three
+-- Route C1: Claw-Free P₆-Free (Broersma–Veldman 1990) & κ = 3 Claw-Free WOWII #199
+#print axioms WOW199.isP6Free_of_tree_le_five
+#print axioms WOW199.clawFree_p6Free_isHamiltonian
+#print axioms WOW199.clawFree_p6Free_hasHamiltonianPath
+#print axioms WOW199.wow199_k3_clawFree_isHamiltonian
+#print axioms WOW199.wow199_k3_clawFree_hasHamiltonianPath
+-- Route C2/C3: κ = 3 Structural, Hopping & Assembly Theorems
+#print axioms WOW199.joinK1_one_tough
+#print axioms WOW199.joinK1_vertexConnectivity
+#print axioms WOW199.joinK1_isHamiltonian_iff_hasHamiltonianPath
+#print axioms WOW199.joinK1_indepSet_proj
+#print axioms WOW199.sharp_toughness_k3
+#print axioms WOW199.m1_extHub_isClique
+#print axioms WOW199.k3_m1_isHamiltonian
+#print axioms WOW199.k3_m1_hasHamiltonianPath
+#print axioms WOW199.k3_fiveCore_elimination
+#print axioms WOW199.k3_twoCluster_crossBlock
+#print axioms WOW199.k3_fourCore_collapse
+#print axioms WOW199.k3_k14_distance2_module
+#print axioms WOW199.woodall_hopping_levels
+#print axioms WOW199.woodall_hopping_lemma
+#print axioms WOW199.woodall_hopping_one_tough
+#print axioms WOW199.chvatal_erdos_hamiltonian
+#print axioms WOW199.k3_module_fan_reduction
+#print axioms WOW199.k3_threeCore_propagation
+#print axioms WOW199.goodEndpoint_hamiltonianPath_of_twoConnected

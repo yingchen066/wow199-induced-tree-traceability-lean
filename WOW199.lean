@@ -11,6 +11,13 @@ public import WOW199.ToughnessAndExtremal
 public import WOW199.ClawStructure
 public import WOW199.ClawFreeP5Free
 public import WOW199.ClawTraceable
+public import WOW199.UniversalToughness
+public import WOW199.SplitTraceable
+public import WOW199.SplitGeneral
+public import WOW199.ClawFreeP6Free
+public import WOW199.K3Structure
+public import WOW199.WoodallHopping
+public import WOW199.K3Assembly
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -24,6 +31,18 @@ with `WOW199.ChvatalErdos` and `WOW199.ToughnessAndExtremal` to prove:
    Wang–Xiong (*Electron. J. Combin.* 32(3), #P3.5, 2025).
 2. `conjecture199_of_vertexConnectivity_le_two`: Full resolution of WOWII Conjecture 199
    for every graph with `κ(G) ≤ 2` — strictly advancing PR `#8949` (`κ ≤ 1`) to `κ ≤ 2`.
+3. General-`κ` and `κ = 3` extensions across Routes A, B, and C:
+   - `WOW199.UniversalToughness`: Universal Toughness (`c(G - S) ≤ |S| + 1` for all `κ ≥ 1`,
+     plus sharp odd-`κ` parity toughness).
+   - `WOW199.SplitTraceable` & `WOW199.SplitGeneral`: Split-graph WOWII #199 for all `κ ≥ 1`
+     when `|K| < 2κ` or `|I| = |K|`, and for ALL connected split graphs with `κ(G) ≤ 3`.
+   - `WOW199.ClawFreeP6Free`: Broersma–Veldman (1990) Hamiltonicity of `2`-connected
+     `{K_{1,3}, P₆}`-free graphs and full claw-free WOWII #199 for `κ = 3`.
+   - `WOW199.K3Structure`, `WOW199.WoodallHopping`, `WOW199.K3Assembly`: Woodall's Hopping
+     Lemma (1973), Chvátal–Erdős Hamiltonicity (1972), `G ∨ K₁` `1`-toughness bridge, `m = 1`
+     Hamiltonicity, Layer-3 five-core/four-core/two-cluster/distance-2/arbitrary-distance
+     structural theorems, 2-vertex inductive module-fan reduction, and 2-connected good-endpoint
+     Hamiltonian path theorem.
 -/
 
 @[expose] public section
