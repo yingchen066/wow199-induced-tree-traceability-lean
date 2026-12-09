@@ -1,0 +1,266 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Induced Trees, Vertex Connectivity, and Traceability: Resolution of WOWII Conjecture 199 for κ(G) ≤ 2 and General-κ Toughness"
+  description: >-
+    Self-contained Lean 4 (v4.36.0) + Mathlib formalization of original
+    structural traceability theorems toward Written on the Wall II Conjecture
+    199 (Graffiti.pc, January 12, 2006), which asserts that every finite simple
+    connected graph G on n > 1 vertices with tree(G) - 2 <= kappa(G) has a
+    Hamiltonian path. Scope disclosure: the general conjecture for kappa(G) >= 3
+    remains open. This repository completely resolves the kappa(G) <= 2 regime
+    and establishes general-kappa toughness, universal-vertex stability, and
+    sharpness results across seven Palomar-compared theorems without sorry
+    outside Challenge.lean, native_decide, or custom axioms:
+    (1) WOWII #199 for all graphs with vertexConnectivity G <= 2
+    (conjecture199_of_vertexConnectivity_le_two), advancing formal-conjectures
+    PR #8949 (kappa <= 1) to kappa <= 2;
+    (2) traceability of every 2-connected graph with largestInducedTreeSize G <= 4,
+    equivalently every 2-connected {P_5, K_{1,4}, fork}-free graph
+    (largestInducedTreeSize_le_four_traceable), directly extending the forbidden-pair
+    classification of Wang and Xiong (Electron. J. Combin. 32(3), #P3.5, 2025);
+    (3) a self-contained proof via Ryjacek local-completion closure (with a
+    strictly decreasing Type-P potential) and triangle-free P_6-free root graph
+    classification that every 2-connected {K_{1,3}, P_5}-free graph on >= 3
+    vertices is Hamiltonian (clawFree_p5Free_isHamiltonian);
+    (4) a Menger-free proof of Chvatal-Erdos traceability for all kappa >= 1
+    (chvatal_erdos_traceable);
+    (5) general-kappa clique-separator toughness c(G - S) <= |S| + 1 and the
+    quadratic double-star bound 2 * c(G - S) <= |S| + 2 * kappa(G) + 1 for every
+    clique S in any WOWII #199 graph (cliqueSeparator_toughness);
+    (6) universal-vertex / complete-join stability for all kappa >= 1
+    (conjecture199_of_universal_vertex); and
+    (7) an explicit infinite split-graph family M_m on 3m + 2 vertices (m >= 1)
+    achieving tight equality kappa(M_m) = 2, tree(M_m) = 4 with alpha(M_m) >= m + 2,
+    showing Chvatal-Erdos fails by an arbitrarily large margin even at kappa = 2
+    (unbounded_alpha_family).
+  authors:
+    - name: "Ying Chen"
+      orcid: "0009-0006-1483-7524"
+      github: "yingchen066"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Ying Chen"
+      orcid: "0009-0006-1483-7524"
+      github: "yingchen066"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C45", "05C40", "05C75", "05C05", "68V20"]
+
+sources:
+  - title: "Induced Trees, Vertex Connectivity, and Traceability: Resolution of WOWII Conjecture 199 for κ(G) ≤ 2 and General-κ Toughness"
+    authors:
+      - "Ying Chen"
+    id: "https://github.com/yingchen066/wow199-induced-tree-traceability-lean/blob/main/paper/main.pdf"
+    type: "original-proof"
+    location: "Manuscript paper/main.tex (paper/main.pdf) in this repository (December 2026)"
+    relationship: "formalizes"
+    author_endorsement: "endorsed"
+    note: >-
+      Original mathematical proofs of all seven theorems in Challenge.lean:
+      2-connected {P_5, K_{1,4}, fork}-free traceability via self-contained
+      Ryjacek closure (claw-free branch) and 11-bucket / distance-2 module
+      contraction (induced-claw branch), general-kappa clique-separator
+      toughness, universal-vertex stability, and the unbounded-alpha extremal
+      family M_m.
+  - title: "Written on the Wall II: Conjectures of Graffiti.pc (Conjecture 199)"
+    authors:
+      - "Ermelinda DeLaViña"
+    id: "http://cms.uhd.edu/faculty/delavinae/research/wowII/all.html#conj199"
+    type: "other"
+    location: "Written on the Wall II, Conjecture 199 (generated January 12, 2006)"
+    relationship: "background"
+    note: >-
+      Original source of Conjecture 199: if G is a simple connected graph with
+      n > 1 and tree(G) - 2 <= kappa(G), then G has a Hamiltonian path.
+  - title: "Forbidden Pairs for Traceability of 2-Connected Graphs"
+    authors:
+      - "Shipeng Wang"
+      - "Liming Xiong"
+    id: "https://doi.org/10.37236/12175"
+    type: "paper"
+    location: "The Electronic Journal of Combinatorics 32(3) (2025), #P3.5"
+    relationship: "background"
+    note: >-
+      Characterizes all forbidden pairs {R, S} forcing traceability in 2-connected
+      graphs; {K_{1,4}, P_5}-free fails (e.g. K_4 + C(4,2) contains a fork), while
+      our Theorem 2 proves {P_5, K_{1,4}, fork}-free (tree(G) <= 4) suffices.
+  - title: "On a Closure Concept in Claw-Free Graphs"
+    authors:
+      - "Zdeněk Ryjáček"
+    id: "https://doi.org/10.1006/jctb.1996.1732"
+    type: "paper"
+    location: "Journal of Combinatorial Theory, Series B 70(2) (1997), 217-224"
+    relationship: "background"
+    note: >-
+      Introduces local completion closure in claw-free graphs; WOW199/ClawFreeP5Free.lean
+      provides a self-contained Lean 4 proof tailored to {K_{1,3}, P_5}-free graphs
+      using a strictly decreasing Type-P potential function.
+  - title: "A Note on Hamiltonian Circuits"
+    authors:
+      - "Václav Chvátal"
+      - "Paul Erdős"
+    id: "https://doi.org/10.1016/0012-365X(72)90068-4"
+    type: "paper"
+    location: "Discrete Mathematics 2(2) (1972), 111-113"
+    relationship: "background"
+    note: >-
+      Classic connectivity-independence theorem; WOW199/ChvatalErdos.lean gives a
+      self-contained Menger-free proof of the traceability version alpha <= kappa + 1.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "adapts"
+    note: >-
+      The definitions vertexConnectivity and largestInducedTreeSize and the
+      traceability statement in Challenge.lean and Solution.lean are adapted
+      verbatim from FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Connectivity.lean,
+      FormalConjecturesForMathlib/Combinatorics/SimpleGraph/LargestInducedTree.lean,
+      and FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean (Apache-2.0).
+  - id: "https://github.com/google-deepmind/formal-conjectures/pull/8949"
+    relationship: "extends"
+    note: >-
+      PR #8949 proved the kappa(G) <= 1 (tree(G) <= 3) special case of WOWII #199.
+      This repository independently proves the kappa(G) <= 1 case and resolves the
+      substantially deeper kappa(G) = 2 (tree(G) <= 4) regime along with general-kappa
+      clique-separator toughness and extremal constructions.
+
+status:
+  scope: >-
+    Complete, standalone formalization without sorry (outside Challenge.lean),
+    native_decide, or custom axioms resolving WOWII Conjecture 199 for all graphs
+    with vertexConnectivity G <= 2 (and all 2-connected {P_5, K_{1,4}, fork}-free
+    graphs), together with self-contained {K_{1,3}, P_5}-free Hamiltonicity,
+    Chvatal-Erdos traceability, general-kappa clique-separator toughness,
+    universal-vertex stability, and the unbounded-alpha family M_m. The general
+    conjecture for vertexConnectivity G >= 3 remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "WOW199Challenge.conjecture199_of_vertexConnectivity_le_two"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "WOW199Challenge.largestInducedTreeSize_le_four_traceable"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "WOW199Challenge.clawFree_p5Free_isHamiltonian"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "WOW199Challenge.chvatal_erdos_traceable"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "WOW199Challenge.cliqueSeparator_toughness"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "WOW199Challenge.conjecture199_of_universal_vertex"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "WOW199Challenge.unbounded_alpha_family"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["gemini-3.1-pro"]
+      framework: "Antigravity + Lean 4.36.0 + Mathlib"
+      tool_setup: >-
+        Mathematical discovery, Python exhaustive/adversarial verification of
+        claw-bucket decompositions and Ryjacek closure, and Lean 4.36.0 + Mathlib
+        formalization under author direction, verified with lake --wfail build,
+        AxiomAudit.lean, and kernel Challenge/Solution declaration comparison.
+      cost:
+        wall_time: "single session"
+        spend_usd: "subscription-based"
+        hardware: "Apple Silicon macOS workstation"
+      prompting_notes: >-
+        Self-contained modular Lean 4 formalization across 10 Lean files
+        (8,867 lines total) with zero external black-box axioms or native_decide.
+  spend_usd: "subscription-based"
+  notes: >-
+    Challenge.lean holds deliberate sorry placeholders solely for Palomar's
+    comparator. All proof modules (WOW199/*.lean, WOW199.lean, Solution.lean,
+    and AxiomAudit.lean) compile under lake --wfail build with zero warnings and
+    depend exclusively on [propext, Classical.choice, Quot.sound].
+
+fidelity:
+  divergences: >-
+    vertexConnectivity and largestInducedTreeSize match the RHS bodies of
+    google-deepmind/formal-conjectures verbatim; the only binder difference is
+    that largestInducedTreeSize in Challenge.lean carries explicit [Fintype α]
+    [DecidableEq α] binders (matching the section variable list in
+    LargestInducedTree.lean), so the applied term largestInducedTreeSize G is
+    definitionally equal (rfl) on every finite graph. The main conjecture for
+    vertexConnectivity G >= 3 remains open and is explicitly scoped out.
+
+review:
+  status: "author-verified"
+  reviewers:
+    - "Ying Chen"
+  notes: >-
+    Verified 866 compiled declarations across all 8 modules against Lean 4.36.0's
+    kernel (0 sorryAx, 0 custom axioms, 0 Lean.ofReduceBool) and verified
+    syntactically identical kernel Expr types and definitions between
+    Challenge.olean and Solution.olean.
+
+alignment:
+  namespace: "WOW199Challenge"
+  statements:
+    - source: "paper/main.tex, Theorem 1.1 (WOWII #199 for κ(G) ≤ 2)"
+      lean: "WOW199Challenge.conjecture199_of_vertexConnectivity_le_two"
+      module: "Challenge"
+      status: "proved"
+    - source: "paper/main.tex, Theorem 1.2 (2-connected {P_5, K_{1,4}, fork}-free traceability)"
+      lean: "WOW199Challenge.largestInducedTreeSize_le_four_traceable"
+      module: "Challenge"
+      status: "proved"
+    - source: "paper/main.tex, Theorem 1.3 (2-connected {K_{1,3}, P_5}-free Hamiltonicity)"
+      lean: "WOW199Challenge.clawFree_p5Free_isHamiltonian"
+      module: "Challenge"
+      status: "proved"
+    - source: "paper/main.tex, Theorem 2.1 (Menger-free Chvátal–Erdős traceability)"
+      lean: "WOW199Challenge.chvatal_erdos_traceable"
+      module: "Challenge"
+      status: "proved"
+    - source: "paper/main.tex, Theorem 1.4 (General-κ clique-separator toughness)"
+      lean: "WOW199Challenge.cliqueSeparator_toughness"
+      module: "Challenge"
+      status: "proved"
+    - source: "paper/main.tex, Theorem 1.5 (Universal-vertex / complete-join stability)"
+      lean: "WOW199Challenge.conjecture199_of_universal_vertex"
+      module: "Challenge"
+      status: "proved"
+    - source: "paper/main.tex, Theorem 1.6 (Unbounded independence number family M_m)"
+      lean: "WOW199Challenge.unbounded_alpha_family"
+      module: "Challenge"
+      status: "proved"
+
+acknowledgements: >-
+  Built atop Mathlib4 by the mathlib Community, aligned with Google DeepMind's
+  formal-conjectures, and motivated by Ermelinda DeLaViña's Written on the Wall II
+  collection of Graffiti.pc conjectures and the 2025 forbidden-pair classification of
+  Shipeng Wang and Liming Xiong.
