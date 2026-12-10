@@ -34,6 +34,11 @@ public import WOW199.SplitAllKappa
 public import WOW199.SplitNonHamiltonian
 public import WOW199.SplitLinearForest
 public import WOW199.SplitComplete
+public import WOW199.BipartiteAndChordal
+public import WOW199.UniversalPlotkinAndBlowup
+public import WOW199.GeneralOrderAndTightScattering
+public import WOW199.IntervalAndCograph
+public import WOW199.NonCliquePlotkinSharpness
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -76,6 +81,34 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
      `WOW199.K3CoreSplice`, `WOW199.K3M2`, `WOW199.K3ModuleCases`, `WOW199.K3Case4`,
      `WOW199.K3Case7`, `WOW199.K3Main`: complete `|I| ≥ 6` 8-case structural closure for
      `3`-connected `tree(G) ≤ 5` graphs.
+5. Stage 4 — All-`κ` General Non-Split Theory, Complete Non-Split Class Resolutions, and
+   Asymptotic Toughness Sharpness:
+   - `WOW199.BipartiteAndChordal`: Complete all-`κ` Bipartite resolution (`bipartite_wow199_complete`,
+     plus Hamiltonicity `bipartite_wow199_hamiltonian`), Universal Clique-Separator Quotient
+     Traceability & Heredity (`cliqueSeparator_quotient_traceable`, `cliqueSeparator_piece_wow199`),
+     and complete all-`κ` Uniform Clique-Star Chordal resolution (`uniformCliqueStar_wow199_complete`).
+   - `WOW199.UniversalPlotkinAndBlowup`: Universal General-Separator Plotkin Defect Inequality
+     (`generalSeparator_plotkin_bound`, `generalSeparator_plotkin_nonEdge_bound`,
+     `scattering_one_cut_missing_edges`), Clique-Separator Asymptotic 2-Toughness
+     (`cliqueSeparator_plotkin_bound`), exact induced-tree invariance under clique blow-ups
+     (`cliqueBlowup_tree_eq`), and complete all-`κ` Arbitrary-Diameter Tree Clique-Blowup
+     Chordal resolution (`tree_cliqueBlowup_wow199_complete`).
+   - `WOW199.GeneralOrderAndTightScattering`: All-`κ` Tight Scattering-1 General-Graph
+     Traceability (`wow199_traceable_of_tight_scattering_one`: `2|I| = |V| + 1, |I| ≤ 2κ` with
+     arbitrary `G[V \ I]`) and the sharp all-`κ` Jung Order Threshold
+     (`wow199_traceable_of_card_le_two_kappa_add_five`: `|V| ≤ 2κ + 5`).
+   - `WOW199.IntervalAndCograph`: Complete all-`κ` Interval-Graph resolution
+     (`interval_scattering_le_one_traceable`, `interval_wow199_complete` via self-contained Keil
+     greedy path construction), complete all-`κ` Cograph / `P₄`-free resolution
+     (`p4Free_disconnected_or_compl_disconnected`, `cograph_pathCover_of_scattering`,
+     `cograph_scattering_le_one_traceable`, `cograph_wow199_complete` via Seinsche + Jung duality),
+     and Complete-Multipartite resolution (`completeMultipartite_wow199_complete`).
+   - `WOW199.NonCliquePlotkinSharpness`: Universal Non-Clique Component Branch Bound
+     (`nonClique_component_nbhd_bound`), All-Non-Clique-Components 1-Toughness
+     (`one_tough_of_all_nonClique_components`), Small Scattering-1 Cut All-Cliques Theorem
+     (`scattering_one_small_cut_all_cliques`), and the infinite Cycle-Blowup Refutation Family
+     `C_L(t; m)` (`not_universal_cliquePlotkin_general_sep`, `not_universal_sublinear_toughness`)
+     proving that Universal Toughness slope `1` is asymptotically sharp for general separators.
 -/
 
 @[expose] public section

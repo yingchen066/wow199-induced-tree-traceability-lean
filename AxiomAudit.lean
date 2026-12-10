@@ -11,9 +11,11 @@ public import Solution
 /-!
 # Axiom Audit for `WOW199` and `Solution`
 
-Verifies that all seven headline theorems in `WOW199Challenge` and all underlying
-`WOW199` theorems (both `κ ≤ 2` baseline and Routes A/B/C general-`κ` / `κ = 3` extensions)
-depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
+Verifies that all seven headline theorems in `WOW199Challenge` and all underlying `WOW199`
+theorems (the `κ ≤ 2` baseline, Routes A/B/C general-`κ` and `κ = 3` closure, Stages 2–3
+all-`κ` split-graph resolution, and Stage 4 all-`κ` general non-split theory, non-split class
+resolutions, and asymptotic toughness sharpness) depend solely on standard Lean 4 logical axioms
+(`[propext, Classical.choice, Quot.sound]`):
 - `0 sorryAx`
 - `0 Lean.ofReduceBool` / `0 Lean.trustCompiler` (`0 native_decide`)
 - `0` custom axioms
@@ -115,3 +117,43 @@ depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Qu
 #print axioms WOW199.split_phi_r_bound
 #print axioms WOW199.split_cross_concave_chord_bound
 #print axioms WOW199.split_wow199_complete
+-- Stage 4A: All-κ Bipartite, Clique-Separator Quotient/Heredity, and Uniform Clique-Star Chordal
+#print axioms WOW199.bipartite_wow199_hamiltonian
+#print axioms WOW199.bipartite_wow199_complete
+#print axioms WOW199.cliqueQuotGraph_tree_le
+#print axioms WOW199.cliqueQuotGraph_kappa_ge
+#print axioms WOW199.cliqueSeparator_quotient_traceable
+#print axioms WOW199.cliqueSeparator_piece_wow199
+#print axioms WOW199.uniformCliqueStar_wow199_complete
+-- Stage 4B: Universal General-Separator Plotkin Defect Inequality & Arbitrary-Diameter Tree Clique-Blowup Chordal
+#print axioms WOW199.generalSeparator_plotkin_bound
+#print axioms WOW199.cliqueSeparator_plotkin_bound
+#print axioms WOW199.generalSeparator_plotkin_nonEdge_bound
+#print axioms WOW199.scattering_one_cut_missing_edges
+#print axioms WOW199.cliqueBlowup_tree_eq
+#print axioms WOW199.cliqueBlowup_hasHamiltonianPath_of_base
+#print axioms WOW199.tree_cliqueBlowup_wow199_complete
+-- Stage 4C: All-κ Tight Scattering-1 Traceability & Sharp |V| ≤ 2κ + 5 Jung Order Threshold
+#print axioms WOW199.wow199_traceable_of_tight_scattering_one
+#print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_five
+-- Stage 4D: Complete All-κ Interval, Cograph (P₄-Free), and Complete-Multipartite Resolutions
+#print axioms WOW199.interval_scattering_le_one_traceable
+#print axioms WOW199.interval_wow199_complete
+#print axioms WOW199.isP4Free_compl_iff
+#print axioms WOW199.p4Free_disconnected_or_compl_disconnected
+#print axioms WOW199.cograph_pathCover_of_scattering
+#print axioms WOW199.cograph_scattering_le_one_traceable
+#print axioms WOW199.cograph_wow199_complete
+#print axioms WOW199.isP4Free_of_completeMultipartite
+#print axioms WOW199.completeMultipartite_wow199_complete
+-- Stage 4E: Universal Non-Clique Component Branch Bound, Small-Cut All-Cliques, and Cycle-Blowup Toughness Sharpness
+#print axioms WOW199.nonClique_component_nbhd_bound
+#print axioms WOW199.one_tough_of_all_nonClique_components
+#print axioms WOW199.scattering_one_small_cut_all_cliques
+#print axioms WOW199.cycleBlowupTrap_kappa_eq
+#print axioms WOW199.cycleBlowupTrap_connected
+#print axioms WOW199.cycleBlowupTrap_tree_le
+#print axioms WOW199.cycleBlowupTrap_wow199
+#print axioms WOW199.cycleBlowupTrap_sep_comps
+#print axioms WOW199.not_universal_cliquePlotkin_general_sep
+#print axioms WOW199.not_universal_sublinear_toughness
