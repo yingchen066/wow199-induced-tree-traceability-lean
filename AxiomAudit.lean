@@ -90,3 +90,20 @@ depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Qu
 #print axioms WOW199.k3_case7_hasHamiltonianPath
 #print axioms WOW199.largestInducedTreeSize_le_five_traceable
 #print axioms WOW199.conjecture199_of_vertexConnectivity_le_three
+-- Stage 2: All-κ Split-Graph Structural Theory, Linear-Factor & α ≤ κ + 3 Traceability, and Non-Hamiltonian Sharpness
+#print axioms WOW199.split_wow199_universal_toughness
+#print axioms WOW199.split_wow199_flow_condition
+#print axioms WOW199.split_wow199_strong_flow_condition
+#print axioms WOW199.split_wow199_twoLine_cancellation
+#print axioms WOW199.split_wow199_plotkin_three_halves_threshold
+#print axioms WOW199.split_stitch_of_twoHall
+#print axioms WOW199.split_twoHall_reduction
+#print axioms WOW199.split_woodall_segment_bound
+#print axioms WOW199.split_minimal_obstruction
+#print axioms WOW199.split_wow199_of_card_indep_le_five_fourths
+#print axioms WOW199.split_wow199_of_card_indep_le_kappa_add_three
+#print axioms WOW199.openNonHamSplitGraph_connected_and_kappa
+#print axioms WOW199.openNonHamSplitGraph_tree
+#print axioms WOW199.openNonHamSplitGraph_traceable
+#print axioms WOW199.openNonHamSplitGraph_not_hamiltonian
+#print axioms WOW199.openNonHamSplitGraph_spec

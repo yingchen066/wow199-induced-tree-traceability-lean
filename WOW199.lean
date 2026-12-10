@@ -30,6 +30,8 @@ public import WOW199.K3ModuleCases
 public import WOW199.K3Case4
 public import WOW199.K3Case7
 public import WOW199.K3Main
+public import WOW199.SplitAllKappa
+public import WOW199.SplitNonHamiltonian
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -54,8 +56,15 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
    - `WOW199.BigalkeJungContraction` & `WOW199.BigalkeJung`: Universal-Vertex Bigalke–Jung
      Hamiltonicity (`1`-tough with `α(H) ≤ κ(H) + 1` and a universal vertex) and the all-`κ`
      WOWII #199 traceability theorem for `α(G) ≤ κ(G) + 2`.
-   - `WOW199.SplitTraceable` & `WOW199.SplitGeneral`: Split-graph WOWII #199 for all `κ ≥ 1`
-     when `|K| < 2κ` or `|I| = |K|`, and for ALL connected split graphs with `κ(G) ≤ 3`.
+   - `WOW199.SplitTraceable`, `WOW199.SplitGeneral`, `WOW199.SplitAllKappa`, and
+     `WOW199.SplitNonHamiltonian`: Split-graph WOWII #199 across ALL `κ ≥ 1` — including
+     `|K| < 2κ`, `|I| = |K|`, ALL connected split graphs with `κ(G) ≤ 3`, Universal Flow /
+     Obstacle-A elimination, Two-Line Cancellation & `3/2`-Plotkin threshold, 2-Hall Reduction +
+     Woodall `(n - 1)`-cycle segment bound, the all-`κ` linear-factor theorem
+     `4 * |I| ≤ 5 * κ(G) + 4 → HasHamiltonianPath G`, unconditional all-`κ` `|I| ≤ κ(G) + 3`
+     traceability, and the infinite open-regime non-Hamiltonian sharpness family
+     `openNonHamSplitGraph k` (`k ≥ 4`, `|K| = 2k`, `|I| = k + 3`, `κ = k`, `tree = k + 2`,
+     traceable yet non-Hamiltonian).
    - `WOW199.ClawFreeP6Free`: Broersma–Veldman (1990) Hamiltonicity of `2`-connected
      `{K_{1,3}, P₆}`-free graphs and full claw-free WOWII #199 for `κ = 3`.
    - `WOW199.K3Structure`, `WOW199.WoodallHopping`, `WOW199.K3Assembly`, `WOW199.K3PathCover`,
