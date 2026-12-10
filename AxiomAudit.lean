@@ -69,3 +69,24 @@ depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Qu
 #print axioms WOW199.k3_module_fan_reduction
 #print axioms WOW199.k3_threeCore_propagation
 #print axioms WOW199.goodEndpoint_hamiltonianPath_of_twoConnected
+-- Universal-Vertex Bigalke–Jung & All-κ α ≤ κ + 2 Traceability
+#print axioms WOW199.exists_reduced_linear_setup
+#print axioms WOW199.bigalke_jung_universal_hamiltonian
+#print axioms WOW199.traceable_of_scattering_le_one_alpha_le_kappa_add_two
+#print axioms WOW199.wow199_traceable_of_alpha_le_kappa_add_two
+-- κ = 3 (tree(G) ≤ 5) Full 8-Case Closure & Headline General-Graph Theorems
+#print axioms WOW199.goodEndpoint_pathCover
+#print axioms WOW199.k3_maxNbhd_classification
+#print axioms WOW199.k3_twoPureS1_reduction
+#print axioms WOW199.k3_no_disjoint_multiLeaf
+#print axioms WOW199.k3_m2_hasHamiltonianPath
+#print axioms WOW199.k3_fan_kill_of_anchored_leaves
+#print axioms WOW199.k3_case5_hasHamiltonianPath
+#print axioms WOW199.k3_case6_hasHamiltonianPath
+#print axioms WOW199.k3_case8_hasHamiltonianPath
+#print axioms WOW199.k3_case9_hasHamiltonianPath
+#print axioms WOW199.k3_case4_exception_hasHamiltonianPath
+#print axioms WOW199.k3_case4_noException_hasHamiltonianPath
+#print axioms WOW199.k3_case7_hasHamiltonianPath
+#print axioms WOW199.largestInducedTreeSize_le_five_traceable
+#print axioms WOW199.conjecture199_of_vertexConnectivity_le_three
