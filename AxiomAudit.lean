@@ -107,3 +107,11 @@ depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Qu
 #print axioms WOW199.openNonHamSplitGraph_traceable
 #print axioms WOW199.openNonHamSplitGraph_not_hamiltonian
 #print axioms WOW199.openNonHamSplitGraph_spec
+-- Stage 3: Complete All-κ Split-Graph Resolution (Linear-Forest 1-Swap + Cross-Distance Concavity + Exact All-κ Closure)
+#print axioms WOW199.split_linearForest_oneSwap
+#print axioms WOW199.split_cross_sum_le
+#print axioms WOW199.split_phi_sum_le_int
+#print axioms WOW199.split_phi_k_bound
+#print axioms WOW199.split_phi_r_bound
+#print axioms WOW199.split_cross_concave_chord_bound
+#print axioms WOW199.split_wow199_complete
