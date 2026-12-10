@@ -30,7 +30,7 @@
 
 \title[Induced Trees, Connectivity, and Traceability]{Induced Trees, Vertex Connectivity, and Traceability:\\
 Resolution of WOWII Conjecture 199 for \texorpdfstring{$\kappa(G) \le 3$}{kappa(G) <= 3},\\
-Universal Toughness, and Bigalke--Jung Traceability}
+Universal Toughness, Bigalke--Jung, and All-\texorpdfstring{$\kappa$}{kappa} Split Graphs}
 
 \ifdefined\ANONYMOUS
 \author{Anonymous Author}
@@ -49,7 +49,7 @@ Universal Toughness, and Bigalke--Jung Traceability}
 \begin{abstract}
 Written on the Wall~II Conjecture~199 (DeLaVi\~na / Graffiti.pc, 2006) posits that every finite simple connected graph $G$ on $n > 1$ vertices satisfying $\tree(G) - 2 \le \kappa(G)$ has a Hamiltonian path, where $\tree(G)$ is the maximum order of an induced tree and $\kappa(G)$ is the vertex connectivity. While the general conjecture for $\kappa(G) \ge 4$ remains open, we completely resolve the entire $\kappa(G) \le 3$ regime and establish sharp structural and traceability theorems valid for all $\kappa(G) \ge 1$.
 
-Our main contributions are fourfold. First, we prove \emph{Universal Toughness} for arbitrary vertex separators: for every $\kappa(G) \ge 1$, any graph satisfying $\tree(G) - 2 \le \kappa(G)$ obeys $c(G - S) \le |S| + 1$ for every $S \subseteq V(G)$ (scattering number $\scat(G) \le 1$), with sharp $1$-toughness criteria including an odd-$\kappa$ parity upgrade. Second, combining Woodall's Hopping Lemma with a clique-contraction reduction $H^* = H / R$, we prove a self-contained \emph{Universal-Vertex Bigalke--Jung Theorem}: every $1$-tough graph $H$ with $\kappa(H) \ge 3$, $\alpha(H) \le \kappa(H) + 1$, and a universal vertex is Hamiltonian; via the join $G \vee K_1$, this resolves WOWII Conjecture~199 for \emph{all} $\kappa(G) \ge 2$ whenever $\alpha(G) \le \kappa(G) + 2$, alongside general-$\kappa$ traceability for split graphs with $|K| < 2\kappa(G)$ or $|I| = |K|$. Third, we prove that every $2$-connected graph with $\tree(G) \le 4$ ($\{P_5, K_{1,4}, \text{fork}\}$-free) and every $3$-connected graph with $\tree(G) \le 5$ (forbidding all six $6$-vertex trees) is traceable, thereby resolving WOWII Conjecture~199 for all graphs with $\kappa(G) \le 3$. For $\kappa = 3$ and $\alpha(G) \ge 6$, our proof partitions the maximal independent-set neighborhood family into eight exhaustive regimes and closes all eight via three unified combinatorial engines: a $k \le 3$ good-endpoint path cover theorem, a $2$-vertex inductive module-fan reduction, and a complete-multipartite core-block splicing engine. Fourth, an infinite split-graph family $M_m$ ($3m+2$ vertices) achieves $\kappa(M_m) = 2$, $\tree(M_m) = 4$, and $\alpha(M_m) \ge m + 2$, confirming that Chv\'atal--Erd\H{o}s and Bigalke--Jung bounds cannot alone settle the conjecture. Every theorem in this paper is machine-checked in Lean~4 / Mathlib (\texttt{v4.36.0}) across $56{,}608$ lines without \texttt{sorry}, \texttt{native\_decide}, or custom axioms.
+Our main contributions are fivefold. First, we prove \emph{Universal Toughness} for arbitrary vertex separators: for every $\kappa(G) \ge 1$, any graph satisfying $\tree(G) - 2 \le \kappa(G)$ obeys $c(G - S) \le |S| + 1$ for every $S \subseteq V(G)$ (scattering number $\scat(G) \le 1$), with sharp $1$-toughness criteria including an odd-$\kappa$ parity upgrade. Second, combining Woodall's Hopping Lemma with a clique-contraction reduction $H^* = H / R$, we prove a self-contained \emph{Universal-Vertex Bigalke--Jung Theorem}: every $1$-tough graph $H$ with $\kappa(H) \ge 3$, $\alpha(H) \le \kappa(H) + 1$, and a universal vertex is Hamiltonian; via the join $G \vee K_1$, this resolves WOWII Conjecture~199 for \emph{all} $\kappa(G) \ge 2$ whenever $\alpha(G) \le \kappa(G) + 2$. Third, we develop an all-$\kappa$ structural and traceability theory on split graphs $G = (K, I)$: we prove Universal Flow / Obstacle-A elimination ($2|W| \le |K_1(W)| + 2|K_2(W)| + 2$ for all $\kappa \ge 1$, sharpened to $+1$ for $\kappa \ge 3$, $|I| \le |K|$, $|W| \ge 2$), Two-Line Cancellation ($2|N_Y(y)| + |N_I(x')| \le 2\kappa + 1$), and a $\frac{3}{2}$-Plotkin threshold ($|W| \le 4\kappa + 1$, $|N_K(W)| \le 6\kappa + 1$); combining a vertex-minimal $2$-Hall reduction with Woodall's Hopping Lemma on $G \vee K_1$ yields \emph{all-$\kappa$ linear-factor traceability} ($4|I| \le 5\kappa(G) + 4$, breaking Chv\'atal--Erd\H{o}s and Bigalke--Jung by an unbounded linear margin $\frac{1}{4}\kappa$) together with unconditional all-$\kappa$ traceability for $|I| \le \kappa(G) + 3$, $|K| < 2\kappa(G)$, and $|I| = |K|$. Fourth, we prove that every $2$-connected graph with $\tree(G) \le 4$ ($\{P_5, K_{1,4}, \text{fork}\}$-free) and every $3$-connected graph with $\tree(G) \le 5$ (forbidding all six $6$-vertex trees) is traceable, thereby resolving WOWII Conjecture~199 for all graphs with $\kappa(G) \le 3$ via an exhaustive $8$-case neighborhood-family taxonomy and three unified combinatorial engines. Fifth, two explicit infinite split-graph families calibrate sharpness: $M_m$ ($3m+2$ vertices, $\kappa = 2$, $\tree = 4$, $\alpha \ge m+2$) shows that fixed-margin independence bounds cannot alone settle the conjecture, while $G_k$ ($3k+3$ vertices, $k \ge 4$, $|K| = 2k$, $|I| = k+3$, $\kappa = k$, $\tree = k+2$) is traceable yet \emph{non-Hamiltonian} inside the open regime, proving that Conjecture~199 cannot be strengthened to Hamiltonicity. Every theorem in this paper is machine-checked in Lean~4 / Mathlib (\texttt{v4.36.0}) across $31$ files and $60{,}190$ lines without \texttt{sorry}, \texttt{native\_decide}, or custom axioms.
 \end{abstract}
 
 \maketitle
@@ -68,7 +68,7 @@ Condition~\eqref{eq:wow199} links two classical traditions. On the one hand, for
 Conjecture~199 was recently included in Google DeepMind's \texttt{formal-conjectures} benchmark~\cite{FormalConjectures2026}. Prior verified work was limited to $\kappa(G) \le 1$ (equivalently $\tree(G) \le 3$) and exhaustive finite checks on $n \le 11$ vertices. In this paper, we completely resolve WOWII Conjecture~199 for all graphs with $\kappa(G) \le 3$, establish exact forbidden-tree traceability boundaries at $\kappa \ge 2$ ($\tree \le 4$) and $\kappa \ge 3$ ($\tree \le 5$), and prove general-$\kappa$ Universal Toughness, Bigalke--Jung traceability, and split-graph theorems valid for arbitrary $\kappa(G) \ge 1$.
 
 \subsection*{Scope Disclosure and Main Theorems}
-The general conjecture for $\kappa(G) \ge 4$ remains open. All results below are proved in pure mathematics and accompanied by a complete, machine-verified Lean~4 (\texttt{v4.36.0})~\cite{MouraUllrich2021} / Mathlib4~\cite{Mathlib2020} formalization ($56{,}608$ lines, $63$ kernel-audited headline theorems, zero \texttt{sorry} outside the Palomar specification stubs, zero \texttt{native\_decide}, and strictly standard logical axioms \texttt{[propext, Classical.choice, Quot.sound]}); the $\kappa \le 2$ baseline is additionally registered on the Palomar Registry.
+The general conjecture for $\kappa(G) \ge 4$ remains open. All results below are proved in pure mathematics and accompanied by a complete, machine-verified Lean~4 (\texttt{v4.36.0})~\cite{MouraUllrich2021} / Mathlib4~\cite{Mathlib2020} formalization ($31$ files, $60{,}190$ lines, $955$ declarations, $79$ kernel-audited headline theorems, zero \texttt{sorry} outside the Palomar specification stubs, zero \texttt{native\_decide}, and strictly standard logical axioms \texttt{[propext, Classical.choice, Quot.sound]}); the $\kappa \le 2$ baseline is additionally registered on the Palomar Registry.
 
 \begin{theorem}[WOWII Conjecture 199 for $\kappa(G) \le 3$]\label{thm:wow199-k3}
 Every finite simple connected graph $G$ on $n > 1$ vertices satisfying $\kappa(G) \le 3$ and $\tree(G) - 2 \le \kappa(G)$ has a Hamiltonian path.
@@ -111,24 +111,27 @@ The following Hamiltonicity and traceability bounds hold across all connectiviti
 \end{enumerate}
 \end{theorem}
 
-Notice that Theorem~\ref{thm:bigalke-jung}(iii) immediately closes the $\alpha(G) \le 5$ half of Theorem~\ref{thm:tree-le-5}, reducing the entire $\kappa = 3$ problem to $\alpha(G) \ge 6$. Beyond general graphs, split graphs $G = (K, I)$ (where $K$ is a clique and $I = V \setminus K$ is an independent set) form the primary extremal testbed for WOWII~\#199:
+Notice that Theorem~\ref{thm:bigalke-jung}(iii) immediately closes the $\alpha(G) \le 5$ half of Theorem~\ref{thm:tree-le-5}, reducing the entire $\kappa = 3$ problem to $\alpha(G) \ge 6$. Beyond general graphs, split graphs $G = (K, I)$ (where $K$ is a clique and $I = V \setminus K$ is an independent set) form the primary extremal testbed for WOWII~\#199; here we break the Bigalke--Jung $\kappa + 2$ barrier across \emph{all} $\kappa(G) \ge 1$ by an unbounded linear margin $\frac{1}{4}\kappa(G)$ and close every remaining small-$\kappa$ case of $|I| \le \kappa(G) + 3$:
 
-\begin{theorem}[General-$\kappa$ Split-Graph Traceability]\label{thm:split}
+\begin{theorem}[All-$\kappa$ Split-Graph Traceability and Linear-Factor Breakthrough]\label{thm:split}
 Let $G = (K, I)$ be a finite simple connected split graph on $n > 1$ vertices satisfying $\tree(G) - 2 \le \kappa(G)$. Then $G$ has a Hamiltonian path whenever any of the following holds:
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
-  \item $|K| < 2\kappa(G)$ (for all $\kappa(G) \ge 1$);
-  \item $|I| = |K|$ (the balanced boundary, for all $\kappa(G) \ge 1$);
+  \item $|K| < 2\kappa(G)$ (dense clique, for all $\kappa(G) \ge 1$);
+  \item $|I| = |K|$ (balanced boundary, for all $\kappa(G) \ge 1$);
+  \item $4|I| \le 5\kappa(G) + 4$ (all-$\kappa$ linear-factor traceability, since $\lfloor (5\kappa + 4)/4 \rfloor = \kappa + 1 + \lfloor \kappa/4 \rfloor > \kappa + 2$ for all $\kappa(G) \ge 8$);
+  \item $|I| \le \kappa(G) + 3$ (unconditional all-$\kappa$ resolution one step past Bigalke--Jung, including $\kappa \in \{4, 5, 6, 7\}$);
   \item $\kappa(G) \le 3$ (unconditionally, for all $|K|$ and $|I|$).
 \end{enumerate}
 \end{theorem}
 
-Finally, we record universal-vertex stability and an explicit infinite family demonstrating why neither Chv\'atal--Erd\H{o}s nor Theorem~\ref{thm:bigalke-jung} suffices on its own:
+Theorem~\ref{thm:split}(iii)--(iv) is powered by a general-$\kappa$ split-graph structural package---Universal Flow / Obstacle-A elimination, Two-Line Cancellation, $\frac{3}{2}$-Plotkin expansion, $2$-Hall reduction, and a Woodall $(n - 1)$-cycle segment bound---proved in Section~\ref{sec:general-k} (Theorem~\ref{thm:split-flow} and Lemma~\ref{lem:split-twohall-woodall}). Finally, we record universal-vertex stability together with two explicit infinite split-graph families establishing sharpness:
 
-\begin{theorem}[Universal-Vertex Stability and Unbounded-$\alpha$ Extremal Family]\label{thm:universal-extremal}
-Both stability under universal vertices and unboundedness of $\alpha(G)$ hold under~\eqref{eq:wow199}:
+\begin{theorem}[Universal-Vertex Stability, Unbounded-$\alpha$, and Open-Regime Non-Hamiltonicity]\label{thm:universal-extremal}
+The following stability and sharpness results hold under~\eqref{eq:wow199}:
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
   \item Every finite graph $G$ ($n > 1$) containing a universal vertex and satisfying $\tree(G) - 2 \le \kappa(G)$ has a Hamiltonian path.
   \item For every $m \ge 1$, there exists an explicit connected split graph $M_m$ on $3m + 2$ vertices with $\kappa(M_m) = 2$, $\tree(M_m) = 4$, and $\alpha(M_m) \ge m + 2$.
+  \item For every $k \ge 4$, there exists an explicit connected split graph $G_k = (K_k, I_k)$ on $3k + 3$ vertices with $|K_k| = 2k$, $|I_k| = k + 3$, $\kappa(G_k) = k$, and $\tree(G_k) = k + 2$ (exact equality in~\eqref{eq:wow199}) such that $G_k$ is traceable yet \emph{not Hamiltonian}.
 \end{enumerate}
 \end{theorem}
 
@@ -169,7 +172,7 @@ Both stability under universal vertices and unboundedness of $\alpha(G)$ hold un
 \end{figure}
 
 \subsection*{Organization}
-Figure~\ref{fig:architecture} depicts the global proof architecture. Section~\ref{sec:prelim} establishes conventions and our Menger-free Chv\'atal--Erd\H{o}s traceability and Hamiltonicity theorems. Section~\ref{sec:claw-free} proves Theorem~\ref{thm:tree-le-4}(ii) via Ryj\'a\v{c}ek closure and dominating root cycles (both $P_5$-free and Broersma--Veldman $P_6$-free). Section~\ref{sec:induced-claw} completes the $\kappa \le 2$ induced-claw proof (Theorem~\ref{thm:tree-le-4}(i)). Section~\ref{sec:general-k} proves Universal Toughness (Theorem~\ref{thm:universal-toughness}), general-$\kappa$ split-graph traceability (Theorem~\ref{thm:split}), and Theorem~\ref{thm:universal-extremal}. Section~\ref{sec:bigalke-jung} proves Woodall's Hopping Lemma, the clique-contraction reduction, and Theorem~\ref{thm:bigalke-jung}. Section~\ref{sec:k3-closure} develops the $8$-case taxonomy, universal path-cover / module-fan / core-splicing engines, and full strong-induction closure of Theorem~\ref{thm:tree-le-5} and Theorem~\ref{thm:wow199-k3}. Section~\ref{sec:lean} summarizes the Lean~4 verification certificate and outlines the $\kappa(G) \ge 4$ frontier.
+Figure~\ref{fig:architecture} depicts the global proof architecture. Section~\ref{sec:prelim} establishes conventions and our Menger-free Chv\'atal--Erd\H{o}s traceability and Hamiltonicity theorems. Section~\ref{sec:claw-free} proves Theorem~\ref{thm:tree-le-4}(ii) via Ryj\'a\v{c}ek closure and dominating root cycles (both $P_5$-free and Broersma--Veldman $P_6$-free). Section~\ref{sec:induced-claw} completes the $\kappa \le 2$ induced-claw proof (Theorem~\ref{thm:tree-le-4}(i)). Section~\ref{sec:general-k} proves Universal Toughness (Theorem~\ref{thm:universal-toughness}), the all-$\kappa$ split-graph structural and linear-factor traceability theorems (Theorems~\ref{thm:split-flow} and~\ref{thm:split}, Lemma~\ref{lem:split-twohall-woodall}), and both extremal families in Theorem~\ref{thm:universal-extremal}. Section~\ref{sec:bigalke-jung} proves Woodall's Hopping Lemma, the clique-contraction reduction, and Theorem~\ref{thm:bigalke-jung}. Section~\ref{sec:k3-closure} develops the $8$-case taxonomy, universal path-cover / module-fan / core-splicing engines, and full strong-induction closure of Theorem~\ref{thm:tree-le-5} and Theorem~\ref{thm:wow199-k3}. Section~\ref{sec:lean} summarizes the Lean~4 verification certificate and outlines the $\kappa(G) \ge 4$ frontier.
 
 %======================================================================
 \section{Preliminaries and Menger-Free Chv\'atal--Erd\H{o}s Theorems}\label{sec:prelim}
@@ -387,22 +390,106 @@ Dividing by $s_+ > 0$:
 
 At $\kappa = 3$, Theorem~\ref{thm:universal-toughness}(iii) requires $4 s_+ > 16$, i.e.\ $s_+ \ge 5$, so only $s_+ \in \{3, 4\}$ can achieve $c(G - S) = |S| + 1$. Both are sharp: $K_{3,4}$ has $s_+ = 3, c = 4$, and $B_{4,5} := K_{4,5} - M_4$ (deleting a $4$-matching from $K_{4,5}$) has $\kappa = 3$, $\tree = 5$, $s_+ = 4$, and $c(G - S) = 5 = |S| + 1$.
 
-\subsection{General-\texorpdfstring{$\kappa$}{kappa} Split-Graph Traceability (Theorem~\ref{thm:split})}
-For a connected split graph $G = (K, I)$ with $\tree(G) \le \kappa(G) + 2$, let $k := \kappa(G)$, $s := |K|$, $r := |I|$. Every $u \in I$ has $d_K(u) \ge k$ (when $r \ge 2$), every $x \in K$ has $d_I(x) \le k + 1$, and distinct $x, y \in K$ obey $|N_I(x) \setminus N_I(y)| + |N_I(y) \setminus N_I(x)| \le k$. By Theorem~\ref{thm:universal-toughness}(iv), $r \le s + 1$, and $r \le s$ whenever $s \ge 2k$.
+\subsection{All-\texorpdfstring{$\kappa$}{kappa} Split-Graph Structural Theory and Linear-Factor Traceability (Theorem~\ref{thm:split})}
+For a connected split graph $G = (K, I)$ with $\tree(G) \le \kappa(G) + 2$, let $k := \kappa(G)$, $s := |K|$, $r := |I|$, and for any $W \subseteq I$ let $N_K(W) := \{x \in K : \exists u \in W,\; xu \in E(G)\}$, $K_1(W) := \{x \in K : |N_W(x)| = 1\}$, and $K_2(W) := \{x \in K : |N_W(x)| \ge 2\}$. Every $u \in I$ has $d_K(u) \ge k$ (when $r \ge 2$), every $x \in K$ has $d_I(x) \le k + 1$, and distinct $x, y \in K$ obey the Plotkin symmetric-difference bound $|N_I(x) \setminus N_I(y)| + |N_I(y) \setminus N_I(x)| \le k$. By Theorem~\ref{thm:universal-toughness}(iv), $r \le s + 1$ (and $r \le s$ whenever $s \ge 2k$); moreover, applying Theorem~\ref{thm:universal-toughness}(i) to $S = N_K(W)$ immediately gives split-graph universal toughness (\nolinkurl{split_wow199_universal_toughness}): $|W| \le |N_K(W)| + 1$ for all $W \subseteq I$, and $|W| \le |N_K(W)|$ whenever $N_K(W) \subsetneq K$ (since $K \setminus N_K(W)$ forms an additional connected component of $G - N_K(W)$).
 
-\begin{proof}[Proof sketch of Theorem~\ref{thm:split}]
-\emph{(i) Dense clique ($s < 2k$, all $k \ge 1$):} Adding $s + 1 - r \ge 0$ dummy vertices completely joined to $K$ (or pairing directly when $r = s + 1$) reduces traceability of $G$ to Hamiltonicity of an auxiliary balanced bipartite graph $B = (K, I')$ of part size $s$, where every vertex in $I$ has degree at least $k > s/2$. Applying an unsorted degree-count version of the Bondy--Chv\'atal bipartite closure theorem~\cite{BondyChvatal1976} (\texttt{bipartite\_chvatal\_hamiltonian}) forces $B$ to be Hamiltonian, and removing the dummy vertices leaves a Hamiltonian path of $G$ (\texttt{split\_wow199\_of\_card\_clique\_lt\_two\_mul}).
+Before proving Theorem~\ref{thm:split}, we establish three all-$\kappa$ structural obstructions ruled out by~\eqref{eq:wow199} on split graphs (\nolinkurl{WOW199/SplitAllKappa.lean}). Recall that in Chv\'atal's $(1, 2)$-factor flow characterization for split-graph Hamiltonicity, a subset $W \subseteq I$ with $|K_1(W)| + 2|K_2(W)| < 2|W|$ (equivalently $< 2|W| - 2$ for traceability via $G \vee K_1$) forms a primary flow obstruction (``Obstacle~A'').
 
-\emph{(ii) Balanced boundary ($r = s$, all $k \ge 1$):} If $s < 2k$, part~(i) applies. For $s \ge 2k$, Theorem~\ref{thm:universal-toughness}(iv) ($2r \le s + 2k + 1$) combined with $r = s$ collapses all remaining orders to the two exact values $s \in \{2k, 2k + 1\}$. In both cases, the Plotkin quadratic sum inequality $2 \sum_{u \in I} c(u)(s - c(u)) \le s(s - 1)k$ (where $c(u) = |N_K(u)|$, \nolinkurl{split_plotkin_sum}) tightly bounds the number of low-degree vertices in $I$, directly verifying Chv\'atal's degree-count condition (\nolinkurl{bipartite_chvatal_hamiltonian}) on the padded $(s + 1) \times (s + 1)$ bipartite graph (\nolinkurl{split_wow199_of_card_indep_eq_card_clique} in \nolinkurl{WOW199/SplitGeneral.lean}).
+\begin{theorem}[All-$\kappa$ Universal Flow, Two-Line Cancellation, and $\frac{3}{2}$-Plotkin Threshold]\label{thm:split-flow}
+Let $G = (K, I)$ be a finite simple connected split graph on $n > 1$ vertices with $k := \kappa(G) \ge 1$ and $\tree(G) \le k + 2$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{Universal Flow / Obstacle-A Elimination (\nolinkurl{split_wow199_flow_condition}):} For every $W \subseteq I$,
+  \[
+    2|W| \le |K_1(W)| + 2|K_2(W)| + 2.
+  \]
+  \item \emph{Strong Flow (\nolinkurl{split_wow199_strong_flow_condition}):} If $k \ge 3$, $|I| \le |K|$, and $W \subseteq I$ satisfies $|W| \ge 2$, then
+  \[
+    2|W| \le |K_1(W)| + 2|K_2(W)| + 1.
+  \]
+  \item \emph{Two-Line Cancellation (\nolinkurl{split_wow199_twoLine_cancellation}):} For every $Y \subseteq I$ with $X := N_K(Y) \subsetneq K$, every $y \in X$ and $x' \in K \setminus X$ satisfy
+  \[
+    2|N_Y(y)| + |N_I(x')| \le 2k + 1.
+  \]
+  \item \emph{$\frac{3}{2}$-Plotkin Threshold (\nolinkurl{split_wow199_plotkin_three_halves_threshold}):} Every $W \subseteq I$ violating $\frac{3}{2}$-expansion ($2|N_K(W)| < 3|W|$) satisfies $|W| \le 4k + 1$ and $|N_K(W)| \le 6k + 1$.
+\end{enumerate}
+\end{theorem}
 
-\emph{(iii) All connected split graphs with $\kappa(G) \le 3$:} Directly follows from Theorem~\ref{thm:wow199-k3}, and is also proved independently via Plotkin--Hall matching and clique reinsertion in \nolinkurl{WOW199/SplitGeneral.lean}.
+\begin{proof}
+Let $w := |W|$, $s_1 := |K_1(W)|$, $s_2 := |K_2(W)|$, so $|N_K(W)| = s_1 + s_2$. Applying the clique-separator Plotkin bound to the induced split graph $G[N_K(W) \cup W]$ gives $2w \le s_1 + s_2 + 2k + 1$.
+
+\emph{(i)} If $w \le 1$ or $s_1 = 0$, the inequality is immediate from $w \le s_1 + s_2 + 1$. Suppose $w \ge 2$, $s_1 \ge 1$, and $s_1 + 2s_2 + 3 \le 2w$. First, $w \le s_1 + s_2$: if $N_K(W) \subsetneq K$ this is split toughness; if $N_K(W) = K$, pick $x_1 \in K_1(W)$, let $W_{\mathrm{hit}} := \{u \in W : N(u) \cap K_1(W) \ne \emptyset\}$ (so $|W_{\mathrm{hit}}| \le s_1$), and delete $K_2(W)$: every vertex of $W \setminus W_{\mathrm{hit}}$ becomes isolated and distinct from the component containing $x_1$, so Theorem~\ref{thm:universal-toughness}(i) yields $|W \setminus W_{\mathrm{hit}}| + 1 \le s_2 + 1$, hence $w \le s_1 + s_2$. If $k = 1$, then $s_2 = 0$ and two distinct $u_1, u_2 \in W$ admit distinct $x_1, x_2 \in K_1(W)$ with $N_W(x_i) = \{u_i\}$, giving $|N_I(x_1) \triangle N_I(x_2)| \ge 2 > 1$, contradiction. For $k \ge 2$, double-counting edges between $W$ and $N_K(W)$ gives $wk \le s_1 + (k + 1)s_2$. Substituting $s_1 \le 2w - 2s_2 - 3$ yields $(k - 2)w + 3 \le (k - 1)s_2$. Combined with $s_2 \le w - 3$ (from $w \le s_1 + s_2$ and $s_1 + 2s_2 + 3 \le 2w$) this forces $w \ge 3k$; combined with $2w \le s_1 + s_2 + 2k + 1$ it gives $s_2 \le 2k - 2$. Thus $(k - 2)(3k) + 3 \le (k - 1)(2k - 2)$, i.e.\ $k^2 - 2k + 1 \le 0$, contradicting $k \ge 2$.
+
+\emph{(ii)} Assume $k \ge 3$, $|I| \le |K|$, $w \ge 2$, and (by part~(i)) exact equality $s_1 + 2s_2 + 2 = 2w$. Then $s_1 \ge 1$ (else $w = s_2 + 1 > |N_K(W)|$, forcing $N_K(W) = K$ and $|I| \ge w > |K|$), $w \le s_1 + s_2$, $s_2 \le w - 2$, and $s_2 \le 2k - 1$ by the Plotkin bound. Edge counting $wk \le s_1 + (k + 1)s_2$ gives $(k - 2)w + 2 \le (k - 1)s_2$, forcing $w \ge 2k$ and hence $s_2 \in \{2k - 2, 2k - 1\}$. Writing $\Delta := s_1 + (k + 1)s_2 - wk \ge 0$ for the total degree slack, the exact quadratic identities yield $\Delta = 0$ when $s_2 = 2k - 2$ and $\Delta \le 1$ when $s_2 = 2k - 1$; in both cases $2\Delta + k \le s_2$. Hence at least $s_2 - \Delta$ vertices $y \in K_2(W)$ are \emph{full} ($d_W(y) = k + 1$). Picking $x_1 \in K_1(W)$ with unique neighbor $u_1 \in W$, every full $y \in K_2(W)$ must be adjacent to $u_1$ (otherwise $|N_I(x_1) \triangle N_I(y)| \ge 1 + (k + 1) > k$), so $d_K(u_1) \ge 1 + (s_2 - \Delta) > k + \Delta$, contradicting $d_K(u_1) + (w - 1)k \le \sum_{u \in W} d_K(u) \le wk + \Delta$.
+
+\emph{(iii)} Since $x' \notin N_K(Y)$, we have $N_Y(y) \subseteq N_I(y) \setminus N_I(x')$, while $N_Y(y)$ and $N_I(y) \cap N_I(x')$ are disjoint subsets of $N_I(y)$. Summing $|N_I(y) \setminus N_I(x')| + |N_I(x') \setminus N_I(y)| \le k$ with $|N_Y(y)| + |N_I(y) \cap N_I(x')| \le |N_I(y)| \le k + 1$ immediately cancels the intersection and gives $2|N_Y(y)| + |N_I(x')| \le 2k + 1$.
+
+\emph{(iv)} Combining $2|N_K(W)| \le 3|W| - 1$ with $2|W| \le |N_K(W)| + 2k + 1$ yields $4|W| \le 3|W| - 1 + 4k + 2$, so $|W| \le 4k + 1$ and hence $2|N_K(W)| \le 3(4k + 1) - 1 = 12k + 2$, i.e.\ $|N_K(W)| \le 6k + 1$.
 \end{proof}
 
-\subsection{Universal-Vertex Stability and Extremal Family \texorpdfstring{$M_m$}{M\_m} (Theorem~\ref{thm:universal-extremal})}
+Next, we combine a vertex-minimal $2$-Hall reduction with Woodall's Hopping Lemma on $G \vee K_1$ to derive a closed-form obstruction inequality for any minimal non-traceable WOWII~\#199 split graph.
+
+\begin{lemma}[$2$-Hall Reduction, Woodall Segment Bound, and Minimal Split Obstruction]\label{lem:split-twohall-woodall}
+Let $G = (K, I)$ be a finite simple connected split graph on $n > 1$ vertices with $k := \kappa(G)$ and $\tree(G) - 2 \le k$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{$2$-Hall Stitching (\nolinkurl{split_stitch_of_twoHall}):} If $W_0 \subsetneq I$ has $K_0 := N_K(W_0)$ such that every $U \subseteq I \setminus W_0$ satisfies $|N_{K \setminus K_0}(U)| \ge 2|U|$ and (when $W_0 \ne \emptyset$) $|W_0| \le |K_0|$ with $G[K_0 \cup W_0]$ traceable, then $G$ is traceable.
+  \item \emph{$2$-Hall Reduction (\nolinkurl{split_twoHall_reduction}):} If $|I| \ge 2$, $|I| < |K|$, and $G$ is vertex-minimal (minimizing $|V(G)|$) among non-traceable connected WOWII~\#199 split graphs, then $N_K(I) = K$ and every proper $W \subsetneq I$ obeys $|K| - |N_K(W)| + 1 \le 2(|I| - |W|)$ (in particular $|K| + 1 \le 2|I|$).
+  \item \emph{Woodall $(n - 1)$-Cycle Segment Bound (\nolinkurl{split_woodall_segment_bound}):} If $|I| \ge 2$, $|I| < |K|$, $G$ is non-traceable, and $G - u_0$ is traceable for some $u_0 \in I$, then there exists $Y \subseteq I$ with $u_0 \in Y$, $|N_K(Y)| < |K|$, and
+  \[
+    2|N_K(Y)| + 2 \le |I| + |Y|.
+  \]
+  \item \emph{Master Minimal Split Obstruction (\nolinkurl{split_minimal_obstruction}):} In any vertex-minimal non-traceable connected WOWII~\#199 split graph $G = (K, I)$, we have $k \ge 4$, $|K| \ge 2k$, $k + 3 \le |I| < |K|$, $|K| + 1 \le 2|I|$, and there exists $Y \subseteq I$ with $X := N_K(Y)$ satisfying $1 \le |Y| \le |X| < |K|$, $k \le |X|$, $|K| - |X| + 1 \le 2(|I| - |Y|)$, $2|X| + 2 \le |I| + |Y|$,
+  \[
+    |K| + 3|X| + 5 \le 4|I|, \qquad\text{and}\qquad 5k + 5 \le 4|I|.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} Apply Hall's Marriage Theorem~\cite{Hall1935} to the doubled family $t : \{0, 1\} \times (I \setminus W_0) \to \mathcal{P}(K \setminus K_0)$, $t(b, u) := N_{K \setminus K_0}(u)$, obtaining an injective assignment $f$ giving two private clique neighbors $f(0, u), f(1, u) \in K \setminus K_0$ for each $u \in I \setminus W_0$. Concatenating the triples $(f(0, u), u, f(1, u))$ together with any leftover vertices of $K \setminus K_0$ produces a Hamiltonian path $M$ of $G[(K \setminus K_0) \cup (I \setminus W_0)]$ whose endpoints both lie in $K \setminus K_0$. If $W_0 = \emptyset$, $M$ covers $G$. Otherwise, take a Hamiltonian path $L_0$ of $G[K_0 \cup W_0]$: if either endpoint of $L_0$ lies in $K_0$, prepend or append $M$ across the clique $K$; if both endpoints of $L_0$ lie in $W_0$, then since $|W_0| \le |K_0|$ and $W_0$ is independent, $L_0$ must contain two consecutive vertices in $K_0$, and splicing $M$ between them yields a Hamiltonian path of $G$.
+
+\emph{(ii)} If some $x_0 \in K \setminus N_K(I)$ existed, then $G - x_0$ is a smaller connected split graph with $\kappa(G - x_0) \ge k$ (every $u \in I$ retains all $\ge k$ neighbors in $K \setminus \{x_0\}$, and $|K \setminus \{x_0\}| \ge \max(2k - 1, 2) > k$ since $|K| \ge 2k$ by Theorem~\ref{thm:split}(i) and $|K| > |I| \ge 2$), so minimality gives a Hamiltonian path of $G - x_0$, and clique-vertex reinsertion (\nolinkurl{split_clique_vertex_reinsertion_of_card_lt}) extends it to $G$, contradiction. Thus $N_K(I) = K$. Now if some proper $W \subsetneq I$ violated the bound, maximize $\varphi(U) := 2|U| + (|K| - |N_K(U)|)$ over all proper $U \subsetneq I$, attaining a maximizer $W_0$ with $\varphi(W_0) \ge \varphi(W) \ge 2|I| = \varphi(I)$. Maximality directly enforces $|N_{K \setminus K_0}(U)| \ge 2|U|$ for all $U \subseteq I \setminus W_0$. When $W_0 \ne \emptyset$, this forces $K_0 := N_K(W_0) \subsetneq K$, so $|W_0| \le |K_0|$ by split toughness; if $|K_0| = k$ then $G[K_0 \cup W_0]$ is a complete split graph (hence traceable), while if $|K_0| > k$ then $G[K_0 \cup W_0]$ is a smaller connected WOWII~\#199 split graph with $\kappa \ge k$ (hence traceable by minimality). Part~(i) then makes $G$ traceable, contradiction.
+
+\emph{(iii)} Form $H := G \vee K_1$ with apex vertex $w_0$ (\texttt{none}) and lift a Hamiltonian path of $G - u_0$ to a cycle $C$ of length $|V(G)| = |V(H)| - 1$ omitting only $u_0$. Since $G$ is non-traceable, $H$ is non-Hamiltonian, so $C$ is automatically a longest cycle with minimum component count $1$ in $H - V(C)$. Apply Woodall's Hopping Lemma (Lemma~\ref{lem:woodall}) to $(H, C, u_0)$ at the stabilized step $j = |C|$, yielding sets $X^+ := X_{|C|+1}$ and $Y^+ := Y_{|C|}$ with $N_H(\{u_0\} \cup Y^+) = X^+$, $X^+$ containing no consecutive vertices of $C$ (so $2|X^+| \le |C| = |K| + |I|$), and $\{u_0\} \cup L$ and $\{u_0\} \cup R$ independent where $L := \mathrm{succ}_C(X^+)$ and $R := \mathrm{pred}_C(X^+)$. Write $K^+ := \{w_0\} \cup K$. No vertex of $Y^+$ can lie in $K^+$: otherwise $K^+ \setminus \{y\} \subseteq X^+$ gives $|X^+| \ge |K|$, contradicting $2|X^+| \le |K| + |I| < 2|K|$. Thus $Y := \{u_0\} \cup Y^+ \subseteq I$ and $X^+ = \{w_0\} \cup X$ where $X := N_K(Y)$ satisfies $|X| = |X^+| - 1 < |K|$. Moreover, $L \cap R \subseteq Y^+$ by stabilization of $Y_j$, while $|L \cap K^+| \le 1$ and $|R \cap K^+| \le 1$ because $L$ and $R$ are independent and $K^+$ is a clique, and $(L \cup R) \setminus K^+ \subseteq I \setminus \{u_0\}$. Inclusion--exclusion immediately gives
+\[
+  2(|X| + 1) = |L| + |R| = |L \cup R| + |L \cap R| \le \bigl((|I| - 1) + 2\bigr) + (|Y| - 1) = |I| + |Y|.
+\]
+
+\emph{(iv)} By parts~(i), (ii), and~(v) of Theorem~\ref{thm:split}, $k \ge 4$, $|K| \ge 2k$, and $|I| < |K|$ (while $|I| \ge 2$ since $|I| \le 1 \implies \alpha(G) \le 2 \le k + 2$). Part~(ii) yields $N_K(I) = K$ (so $\alpha(G) \le |I|$, and hence $|I| \ge k + 3$ by Theorem~\ref{thm:bigalke-jung}(iii)) and $|K| - |N_K(W)| + 1 \le 2(|I| - |W|)$ for all $W \subsetneq I$. Deleting any $u_0 \in I$ leaves a smaller connected split graph with $\kappa \ge k$, hence traceable by minimality. Part~(iii) gives $Y \subseteq I$ with $X := N_K(Y)$ satisfying $1 \le |Y| \le |X| < |K|$, $k \le |X|$ (since $u_0 \in Y$), and $2|X| + 2 \le |I| + |Y|$. Adding $|K| - |X| + 1 \le 2(|I| - |Y|)$ to twice $2|X| + 2 \le |I| + |Y|$ cancels $2|Y|$ and yields $|K| + 3|X| + 5 \le 4|I|$; since $|K| \ge 2k$ and $|X| \ge k$, this gives $5k + 5 \le 4|I|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:split}]
+\emph{(i) Dense clique ($s < 2k$, all $k \ge 1$):} Adding $s + 1 - r \ge 0$ dummy vertices completely joined to $K$ (or pairing directly when $r = s + 1$) reduces traceability of $G$ to Hamiltonicity of an auxiliary balanced bipartite graph $B = (K, I')$ of part size $s$, where every vertex in $I$ has degree at least $k > s/2$. Applying an unsorted degree-count version of the Bondy--Chv\'atal bipartite closure theorem~\cite{BondyChvatal1976} (\nolinkurl{bipartite_chvatal_hamiltonian}) forces $B$ to be Hamiltonian, and removing the dummy vertices leaves a Hamiltonian path of $G$ (\nolinkurl{split_wow199_of_card_clique_lt_two_mul}).
+
+\emph{(ii) Balanced boundary ($r = s$, all $k \ge 1$):} If $s < 2k$, part~(i) applies. For $s \ge 2k$, Theorem~\ref{thm:universal-toughness}(iv) ($2r \le s + 2k + 1$) combined with $r = s$ collapses all remaining orders to $s \in \{2k, 2k + 1\}$. In both cases, the Plotkin quadratic sum inequality $2 \sum_{u \in I} c(u)(s - c(u)) \le s(s - 1)k$ (where $c(u) = |N_K(u)|$, \nolinkurl{split_plotkin_sum}) tightly bounds the number of low-degree vertices in $I$, verifying Chv\'atal's degree-count condition (\nolinkurl{bipartite_chvatal_hamiltonian}) on the padded $(s + 1) \times (s + 1)$ bipartite graph (\nolinkurl{split_wow199_of_card_indep_eq_card_clique} in \nolinkurl{WOW199/SplitGeneral.lean}).
+
+\emph{(iii) All-$\kappa$ linear-factor bound ($4|I| \le 5\kappa(G) + 4$):} Induct on $|V(G)|$. Note that the induced subgraphs $G - x_0$, $G - u_0$, and $G[K_0 \cup W_0]$ used in Lemma~\ref{lem:split-twohall-woodall}(iv) never increase $|I|$ and never decrease $\kappa$, so the hypothesis $4|I'| \le 5\kappa(H) + 4$ is inherited by every inductive call. Lemma~\ref{lem:split-twohall-woodall}(iv) would then force $5\kappa(G) + 5 \le 4|I|$, immediate contradiction (\nolinkurl{split_wow199_of_card_indep_le_five_fourths}).
+
+\emph{(iv) Unconditional all-$\kappa$ bound ($|I| \le \kappa(G) + 3$):} Again induct on $|V(G)|$ and take a vertex-minimal counterexample $G = (K, I)$ with $Y \subseteq I$, $X := N_K(Y)$, $Z := I \setminus Y$, and $P := K \setminus X$ from Lemma~\ref{lem:split-twohall-woodall}(iv). Then $|I| = k + 3$ and $5k + 5 \le 4(k + 3)$ forces $4 \le k \le 7$, while $|K| + 3|X| + 5 \le 4k + 12$ splits into two cases (\nolinkurl{split_wow199_of_card_indep_le_kappa_add_three}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case 1 ($|X| = k$):} Since $2k + 2 \le k + 3 + |Y|$ and $|Y| \le |X| = k$, we have $|Y| \in \{k - 1, k\}$ and every $y \in X$ is adjacent to all of $Y$. If $|Y| = k$, then $|Z| = 3$, $|K| \le k + 5$ (by $2$-Hall), every $y \in X$ has $d_Z(y) \le 1$, and Theorem~\ref{thm:split-flow}(iii) gives $d_I(x') \le 1$ for all $x' \in P$; thus $3k \le e(Z, K) \le |K| \le k + 5$, contradicting $k \ge 4$. If $|Y| = k - 1$, then $|Z| = 4$, $|P| \le 7 < 2k$, every $y \in X$ has $|N_Z(y)| \le 2$, and for every $y \in X$ and $x' \in P$, the symmetric-difference bound $|N_I(y) \triangle N_I(x')| \le k$ (of which $Y$ already accounts for $k - 1$) forces the Hamming distance $d_H(N_Z(y), N_Z(x')) \le 1$. If all $y \in X$ share the same $Z$-neighborhood $T_0$ ($|T_0| \le 2$), then two distinct vertices $u_1, u_2 \in Z \setminus T_0$ have all $\ge k$ neighbors inside $P$, and no $x' \in P$ can see both (else $|N_Z(x') \setminus T_0| \ge 2$), giving $|P| \ge 2k > 7$, contradiction. Otherwise, pick $y_0, y_2 \in X$ with distinct $T_1 := N_Z(y_0) \ne N_Z(y_2) =: T_2$. Any $u \in N_Z(x') \setminus (T_1 \cup T_2)$ for $x' \in P$ would force $T_1 = N_Z(x') \setminus \{u\} = T_2$, impossible; hence $N_Z(x') \subseteq T_1 \cup T_2$ for all $x' \in P$. Moreover, picking any $x'_0 \in P$ gives $d_H(T_1, T_2) \le d_H(T_1, N_Z(x'_0)) + d_H(N_Z(x'_0), T_2) \le 2$, whence $2|T_1 \cup T_2| = |T_1| + |T_2| + d_H(T_1, T_2) \le 6$, so $|T_1 \cup T_2| \le 3 < 4 = |Z|$. Any $u^* \in Z \setminus (T_1 \cup T_2)$ has $N_K(u^*) \subseteq X \setminus \{y_0\}$, giving $d_K(u^*) \le k - 1 < k$, contradiction.
+  \item \emph{Case 2 ($|X| \ge k + 1$):} From $|K| + 3|X| + 5 \le 4k + 12$, $|K| \ge 2k$, and $k \ge 4$, the unique solution is $k = 4$, $|K| = 8$, $|X| = |Y| = 5$, $|P| = 3$, $|Z| = 2$. Summing Theorem~\ref{thm:split-flow}(iii) over $y \in X$ gives $5\,d_I(x') \le 5 \cdot 9 - 2 \cdot (5 \cdot 4) = 5$, so $d_I(x') \le 1$ for every $x' \in P$. Total edge counting then forces exact zero slack: $28 = 7 \cdot 4 \le e(I, K) = \sum_{x \in X} d_I(x) + \sum_{x' \in P} d_I(x') \le 5 \cdot 5 + 3 \cdot 1 = 28$. Hence every $x' \in P$ has $d_I(x') = 1$ and every $y \in X$ has $d_I(y) = 5$. Picking $x'_0 \in P$ with unique neighbor $u_1 \in I$, every $y \in X$ must be adjacent to $u_1$ (else $|N_I(y) \setminus N_I(x'_0)| = 5 > 4$), forcing $d_K(u_1) \ge 6$ and $e(I, K) \ge 6 + 6 \cdot 4 = 30 > 28$, contradiction.
+\end{itemize}
+
+\emph{(v) All connected split graphs with $\kappa(G) \le 3$:} Directly follows from Theorem~\ref{thm:wow199-k3}, and is also proved independently via Plotkin--Hall matching and clique reinsertion in \nolinkurl{WOW199/SplitGeneral.lean}.
+\end{proof}
+
+\subsection{Universal-Vertex Stability and Sharp Extremal Families \texorpdfstring{$M_m$}{M\_m} and \texorpdfstring{$G_k$}{G\_k} (Theorem~\ref{thm:universal-extremal})}
 \begin{proof}[Proof of Theorem~\ref{thm:universal-extremal}]
 For (i), if $u$ is universal in $G$, then any independent set $I$ avoiding $u$ forms a star $K_{1,|I|}$ centered at $u$, so $|I| + 1 \le \tree(G) \le \kappa(G) + 2$, i.e.\ $\alpha(G) \le \kappa(G) + 1$, and Theorem~\ref{thm:chvatal-erdos}(i) applies.
 
 For (ii), for each $m \ge 1$ construct $M_m$ on $3m + 2$ vertices (Figure~\ref{fig:Mm}): a bottom independent pair $B_0 = \{0, 1\}$ completely joined to a middle clique $K = \{2, \dots, 2m+1\} \cong K_{2m}$, and a top independent band $U = \{u_0, \dots, u_{m-1}\}$ where each $u_i$ is adjacent solely to its private pair $P_i = \{2 + 2i, 3 + 2i\} \subseteq K$. Clearly $B_0 \cup U$ is independent of size $m + 2$, and $\kappa(M_m) = 2$ (removing $P_0$ isolates $u_0$, while any single vertex removal keeps $K$ connected to $B_0$ and leaves at least one neighbor in each $P_i$). Any induced tree $T$ meets the clique $K$ in at most $2$ vertices: $|T \cap K| = 0 \implies |T| \le 1$; $|T \cap K| = 1 \implies |T \setminus K| \le 3$ (at most $B_0$ plus one $u_i$); and $|T \cap K| = 2 \implies B_0$ is forbidden by triangles, leaving at most two $u_i$'s, so $|T| \le 4$. Since $\{2, 0, 1, u_0\} \cong K_{1,3}$, $\tree(M_m) = 4$.
+
+For (iii) (\nolinkurl{openNonHamSplitGraph_spec} in \nolinkurl{WOW199/SplitNonHamiltonian.lean}), fix any $k \ge 4$ and define $G_k = (K_k, I_k)$ on $3k + 3$ vertices with clique $K_k = X \sqcup P$ where $X = \{x_0, \dots, x_{k+1}\}$ ($|X| = k + 2$) and $P = \{p_0, \dots, p_{k-3}\}$ ($|P| = k - 2$, so $|K_k| = 2k$), and independent set $I_k = W \sqcup \{u^*\}$ where $W = \{w_0, \dots, w_{k+1}\}$ ($|W| = k + 2$, so $|I_k| = k + 3$). Connect $u^*$ to all of $K_k$, and connect $w_j \in W$ to $x_i \in X$ if and only if $j \notin \{i, (i + 1) \bmod (k + 2)\}$ (with no edges between $W$ and $P$). Then:
+\begin{itemize}[leftmargin=1.8em]
+  \item Every $w_j \in W$ has $d_{K_k}(w_j) = k$, while $d_{K_k}(u^*) = 2k$; deleting any $S$ with $|S| < k$ leaves at least one vertex in $K_k \setminus S$ and at least one neighbor in $K_k \setminus S$ for every vertex of $I_k \setminus S$, so $G_k$ is connected and $\kappa(G_k) = k$.
+  \item Every $x_i \in X$ has $d_{I_k}(x_i) = k + 1$ (giving a star $K_{1,k+1}$ of order $k + 2$), while every $p \in P$ has $N_{I_k}(p) = \{u^*\}$. Any induced tree $T$ satisfies $|T \cap K_k| \le 2$: if $|T \cap K_k| \le 1$ then $|T| \le k + 2$; if $T \cap K_k = \{a, b\}$, every $u \in T \cap I_k$ lies in $N_{I_k}(a) \triangle N_{I_k}(b)$, whose cardinality is at most $4 \le k$ when $a, b \in X$ (each misses only $2$ vertices of $I_k$), exactly $k$ when one lies in $X$ and one in $P$ (since $N_{I_k}(p) = \{u^*\} \subseteq N_{I_k}(x)$), and $0$ when $a, b \in P$, so $|T| \le k + 2$. Hence $\tree(G_k) = k + 2$.
+  \item The explicit vertex sequence
+  \[
+    (p_0,\, u^*,\, p_1, \dots, p_{k-3},\; x_0, w_3, x_1, w_4, \dots, x_{k+1}, w_2)
+  \]
+  (with indices of $w$ taken modulo $k + 2$) is a Hamiltonian path of $G_k$ (since $t + 3 \notin \{t, t + 1, t + 2\} \pmod{k + 2}$ for $k \ge 4$).
+  \item Yet $G_k$ is \emph{not Hamiltonian}: suppose $C$ were a Hamiltonian cycle of $G_k$. Every $w \in W$ has all its neighbors inside $X$, so $\mathrm{succ}_C(W) \subseteq X$ and $\mathrm{pred}_C(W) \subseteq X$. Because $|W| = k + 2 = |X|$ and $\mathrm{succ}_C, \mathrm{pred}_C$ are bijections on $V(G_k)$, we must have $\mathrm{succ}_C(W) = X = \mathrm{pred}_C(W)$, whence $\mathrm{succ}_C(X \cup W) \subseteq X \cup W$. Iterating $\mathrm{succ}_C$ from $x_0 \in X$ traverses the entire cycle $C$ inside $X \cup W$, contradicting $u^* \in V(C) \setminus (X \cup W)$.
+\end{itemize}
 \end{proof}
 
 \begin{figure}[t]
@@ -689,25 +776,25 @@ Let $L := I \setminus K$ ($|L| \ge 4$) and $L_3 := \{b \in L : K \cup \{b\} \in 
 \end{itemize}
 
 \begin{proof}[Proof of Theorems~\ref{thm:tree-le-5} and~\ref{thm:wow199-k3}]
-Strong induction on $|V(G)|$ combines Theorem~\ref{thm:bigalke-jung}(iii) (for $|I| \le 5$) with Proposition~\ref{prop:8-cases} and Cases~1--2 and~4--9 above (for $|I| \ge 6$), proving Theorem~\ref{thm:tree-le-5} (\texttt{WOW199/K3Main.lean}). For Theorem~\ref{thm:wow199-k3} (\texttt{WOW199.lean}): if $\kappa(G) \le 1$ then $\tree(G) \le 3$ and Lemma~\ref{lem:alpha2-base}(ii) applies; if $\kappa(G) = 2$ then $\tree(G) \le 4$ and Theorem~\ref{thm:tree-le-4}(i) applies; if $\kappa(G) = 3$ then $\tree(G) \le 5$ and Theorem~\ref{thm:tree-le-5} applies.
+Strong induction on $|V(G)|$ combines Theorem~\ref{thm:bigalke-jung}(iii) (for $|I| \le 5$) with Proposition~\ref{prop:8-cases} and Cases~1--2 and~4--9 above (for $|I| \ge 6$), proving Theorem~\ref{thm:tree-le-5} (\nolinkurl{WOW199/K3Main.lean}). For Theorem~\ref{thm:wow199-k3} (\nolinkurl{WOW199.lean}): if $\kappa(G) \le 1$ then $\tree(G) \le 3$ and Lemma~\ref{lem:alpha2-base}(ii) applies; if $\kappa(G) = 2$ then $\tree(G) \le 4$ and Theorem~\ref{thm:tree-le-4}(i) applies; if $\kappa(G) = 3$ then $\tree(G) \le 5$ and Theorem~\ref{thm:tree-le-5} applies.
 \end{proof}
 
 %======================================================================
 \section{Machine-Verified Lean~4 Certificate and Open Frontier (\texorpdfstring{$\kappa \ge 4$}{kappa >= 4})}\label{sec:lean}
 
-Every theorem and lemma in this paper has been formally verified against the Lean~4 kernel (\texttt{v4.36.0}~\cite{MouraUllrich2021} with Mathlib4 commit \texttt{fc4f59e5}~\cite{Mathlib2020}) across $29$ files, $56{,}608$ lines, and $912$ declarations (Table~\ref{tab:lean-modules}). Running \texttt{lake --wfail build} on \texttt{WOW199}, \texttt{Solution}, and \texttt{AxiomAudit} succeeds with zero errors and zero warnings. All $63$ headline theorems checked in \nolinkurl{AxiomAudit.lean} (recorded verbatim in \nolinkurl{AXIOM_AUDIT.log}) depend strictly on Lean's three foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx} (outside the seven intentional Palomar challenge stubs in \texttt{Challenge.lean}, all discharged in \texttt{Solution.lean}), zero \nolinkurl{native_decide} (\nolinkurl{Lean.ofReduceBool}), zero custom axioms, and zero heartbeat overrides. The $\kappa \le 2$ specification files \texttt{Challenge.lean} and \texttt{Solution.lean} remain aligned verbatim with \nolinkurl{google-deepmind/formal-conjectures}~\cite{FormalConjectures2026} and the Palomar Registry v0.4 baseline.
+Every theorem and lemma in this paper has been formally verified against the Lean~4 kernel (\texttt{v4.36.0}~\cite{MouraUllrich2021} with Mathlib4 commit \texttt{fc4f59e5}~\cite{Mathlib2020}) across $31$ files, $60{,}190$ lines, and $955$ declarations (Table~\ref{tab:lean-modules}). Running \texttt{lake --wfail build} on \texttt{WOW199}, \texttt{Solution}, and \texttt{AxiomAudit} succeeds with zero errors and zero warnings. All $79$ headline theorems checked in \nolinkurl{AxiomAudit.lean} (recorded verbatim in \nolinkurl{AXIOM_AUDIT.log}) depend strictly on Lean's three foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx} (outside the seven intentional Palomar challenge stubs in \texttt{Challenge.lean}, all discharged in \texttt{Solution.lean}), zero \nolinkurl{native_decide} (\nolinkurl{Lean.ofReduceBool}), zero custom axioms, and zero heartbeat overrides. The $\kappa \le 2$ specification files \texttt{Challenge.lean} and \texttt{Solution.lean} remain aligned verbatim with \nolinkurl{google-deepmind/formal-conjectures}~\cite{FormalConjectures2026} and the Palomar Registry v0.4 baseline.
 
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{Module inventory of the Lean~4 formalization ($29$ files, $56{,}608$ lines total).}
+\caption{Module inventory of the Lean~4 formalization ($31$ files, $60{,}190$ lines total).}
 \label{tab:lean-modules}
 \begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{8.7cm}@{}}
 \toprule
 Module & Lines & Principal machine-checked contents \\
 \midrule
 \texttt{Challenge.lean} / \texttt{Solution.lean} & $278$ & Mathlib-only Palomar v0.4 specification and proof discharge ($\kappa \le 2$ baseline) \\
-\texttt{AxiomAudit.lean} / \texttt{WOW199.lean} & $207$ & Kernel \texttt{\#print axioms} audit ($63$ theorems) \& top-level assembly (Thm.~\ref{thm:wow199-k3}) \\
+\texttt{AxiomAudit.lean} / \texttt{WOW199.lean} & $233$ & Kernel \texttt{\#print axioms} audit ($79$ theorems) \& top-level assembly (Thm.~\ref{thm:wow199-k3}) \\
 \texttt{WOW199/Defs.lean} & $576$ & \texttt{vertexConnectivity}, \texttt{largestInducedTreeSize}, induced-tree builders \\
 \texttt{WOW199/ChvatalErdos.lean} & $1{,}101$ & $\alpha \le 2$ partition, Menger-free Thm.~\ref{thm:chvatal-erdos}(i), $\tree \le 3$, Thm.~\ref{thm:universal-extremal}(i) \\
 \texttt{WOW199/ToughnessAndExtremal.lean} & $812$ & Clique-separator toughness (Thm.~\ref{thm:universal-toughness}(iv)) and family $M_m$ (Thm.~\ref{thm:universal-extremal}(ii)) \\
@@ -717,7 +804,9 @@ Module & Lines & Principal machine-checked contents \\
 \texttt{WOW199/ClawTraceable.lean} & $2{,}050$ & Distance-$2$ module theorem and $\kappa = 2$ induced-claw proof (Thm.~\ref{thm:tree-le-4}(i)) \\
 \texttt{WOW199/UniversalToughness.lean} & $1{,}618$ & Arbitrary-separator Universal Toughness \& odd-$\kappa$ parity upgrade (Thm.~\ref{thm:universal-toughness}) \\
 \texttt{WOW199/SplitTraceable.lean} & $3{,}024$ & Bondy--Chv\'atal bipartite Hamiltonicity \& $|K| < 2\kappa$ split traceability (Thm.~\ref{thm:split}(i)) \\
-\texttt{WOW199/SplitGeneral.lean} & $2{,}046$ & Plotkin sum, balanced $|I| = |K|$ (Thm.~\ref{thm:split}(ii)), and $\kappa \le 3$ split graphs (Thm.~\ref{thm:split}(iii)) \\
+\texttt{WOW199/SplitGeneral.lean} & $2{,}046$ & Plotkin sum, balanced $|I| = |K|$ (Thm.~\ref{thm:split}(ii)), and $\kappa \le 3$ split graphs (Thm.~\ref{thm:split}(v)) \\
+\texttt{WOW199/SplitAllKappa.lean} & $2{,}717$ & Universal/Strong Flow, Cancellation, $2$-Hall+Woodall, Thm.~\ref{thm:split}(iii)--(iv) \\
+\texttt{WOW199/SplitNonHamiltonian.lean} & $839$ & Open-regime non-Hamiltonian WOWII~\#199 split family $G_k$ ($k \ge 4$, Thm.~\ref{thm:universal-extremal}(iii)) \\
 \texttt{WOW199/WoodallHopping.lean} & $1{,}969$ & Self-contained Woodall Hopping Lemma \& $1$-toughness bound (Lemma~\ref{lem:woodall}) \\
 \texttt{WOW199/BigalkeJungContraction.lean} & $1{,}907$ & Clique contraction $H^* = H / R$ and frozen linear Woodall setup \\
 \texttt{WOW199/BigalkeJung.lean} & $3{,}402$ & Universal-Vertex Bigalke--Jung \& all-$\kappa$ $\alpha \le \kappa + 2$ traceability (Thm.~\ref{thm:bigalke-jung}) \\
@@ -740,10 +829,10 @@ Module & Lines & Principal machine-checked contents \\
 \subsection*{Open Frontier for \texorpdfstring{$\kappa(G) \ge 4$}{kappa(G) >= 4}}
 Our theorems sharply narrow the landscape of any remaining counterexample $G$ to WOWII Conjecture~199: by Theorem~\ref{thm:wow199-k3} we must have $\kappa(G) \ge 4$ and $\tree(G) \ge 6$; by Theorem~\ref{thm:universal-toughness}, $G$ already satisfies universal traceability toughness $c(G - S) \le |S| + 1$ at every cutset $S$ (and $1$-toughness outside the narrow window $\kappa \le s_+(S) < 2\kappa$); and by Theorem~\ref{thm:bigalke-jung}(iii), $G$ must satisfy $\alpha(G) \ge \kappa(G) + 3$ (while Theorem~\ref{thm:universal-extremal}(i) rules out universal vertices).
 
-Because the number of forbidden trees of order $\kappa + 3$ grows rapidly with $\kappa$, extending the $\kappa = 3$ case analysis by hand to $\kappa \ge 4$ is unlikely to scale cleanly. Instead, two conceptual testbeds stand out for arbitrary $\kappa$:
+Because the number of forbidden trees of order $\kappa + 3$ grows rapidly with $\kappa$, extending the $\kappa = 3$ case analysis by hand to $\kappa \ge 4$ is unlikely to scale cleanly. Instead, two conceptual frontiers stand out for arbitrary $\kappa$:
 \begin{enumerate}[label=(\arabic*),leftmargin=2em]
-  \item \emph{All-$\kappa$ split-graph closure:} Theorem~\ref{thm:split} resolves split graphs for $|K| < 2\kappa$ and $|I| = |K|$, leaving only sparse imbalanced split graphs ($|K| \ge 2\kappa$ and $|I| < |K|$ with $\kappa \ge 4$). Determining whether the Plotkin symmetric-difference bound $|N_I(x) \setminus N_I(y)| + |N_I(y) \setminus N_I(x)| \le \kappa$ implies traceability via a $\kappa$-uniform duality or matroid-intersection argument is a sharp test of whether WOWII~\#199 holds for all $\kappa$.
-  \item \emph{Higher-connectivity extremal constructions:} Conversely, searching for non-traceable graphs with $\kappa(G) \ge 4$, $\tree(G) \le \kappa(G) + 2$, and $\alpha(G) \ge \kappa(G) + 3$---for instance via design-theoretic split/chordal modifications (e.g.\ biplane or Menon-type incidence structures, or non-Hamiltonian $1$-tough chordal graphs at larger $\kappa$)---remains a compelling direction.
+  \item \emph{Closing the remaining split-graph gap:} Theorem~\ref{thm:split}, Theorem~\ref{thm:split-flow}, and Lemma~\ref{lem:split-twohall-woodall} force any vertex-minimal non-traceable WOWII~\#199 split graph $G = (K, I)$ into the narrow regime $\kappa \ge 4$, $|K| \ge 2\kappa$, $|I| \ge \max\bigl(\kappa + 4,\; \lceil (5\kappa + 5)/4 \rceil\bigr)$, $|K| \le 2|I| - 1$, with universal $(1, 2)$-flow satisfied at every $W \subseteq I$ and a Woodall pair $(X, Y)$ obeying $|K| + 3|X| + 5 \le 4|I|$. Moreover, Theorem~\ref{thm:universal-extremal}(iii) ($G_k$) proves that any full split-graph resolution must target traceability directly rather than Hamiltonicity. Determining whether combining the Plotkin symmetric-difference bound with stronger Woodall or Tutte-type factor duality lifts the $\frac{5}{4}\kappa$ linear factor to full split-graph traceability is the cleanest testbed for all-$\kappa$ WOWII~\#199.
+  \item \emph{Higher-connectivity extremal constructions:} Conversely, searching for non-traceable graphs with $\kappa(G) \ge 4$, $\tree(G) \le \kappa(G) + 2$, and $\alpha(G) \ge \max(\kappa + 4, \lceil (5\kappa + 5)/4 \rceil)$ on split graphs (or non-split chordal / $1$-tough constructions at $\alpha \ge \kappa + 3$)---where Chv\'atal $(1, 2)$-flow obstructions are already ruled out universally by Theorem~\ref{thm:split-flow}---remains a compelling direction.
 \end{enumerate}
 
 \ifdefined\ANONYMOUS
@@ -754,7 +843,7 @@ Because the number of forbidden trees of order $\kappa + 3$ grows rapidly with $
 The author used \texttt{Antigravity} powered by Gemini models (Google DeepMind) to assist with proof structuring, Lean~4 formalization, and manuscript preparation. All mathematical arguments, formal Lean~4 proofs, and bibliographic citations were verified by the author, who takes full responsibility for the accuracy and integrity of the work.
 
 \subsection*{Data and Code Availability}
-The complete Lean~4 formalization, Palomar comparator configuration, and $63$-theorem axiom audit log are openly available at \url{https://github.com/yingchen066/wow199-induced-tree-traceability-lean} (with the $\kappa \le 2$ Palomar baseline archived on \texttt{main} and the full $\kappa \le 3$ / Bigalke--Jung extension on branch \nolinkurl{feature/wow199-general-kappa}).
+The complete Lean~4 formalization, Palomar comparator configuration, and $79$-theorem axiom audit log are openly available at \url{https://github.com/yingchen066/wow199-induced-tree-traceability-lean} (with the $\kappa \le 2$ Palomar baseline archived on \texttt{main} and the full $\kappa \le 3$, Bigalke--Jung, and all-$\kappa$ split-graph extension on branch \nolinkurl{feature/wow199-general-kappa}).
 
 \subsection*{Competing Interests}
 The author declares no competing financial or non-financial interests, and received no external funding for this research.
@@ -814,6 +903,12 @@ J.~Fujisawa, K.~Ota, T.~Sugiyama, and M.~Tsugaki,
 \emph{Forbidden subgraphs and the existence of paths and cycles passing through specified vertices},
 Discrete Math.\ \textbf{308} (2008), no.~23, 6111--6114,
 \url{https://doi.org/10.1016/j.disc.2007.11.033}.
+
+\bibitem{Hall1935}
+P.~Hall,
+\emph{On representatives of subsets},
+J.\ London Math.\ Soc.\ \textbf{s1-10} (1935), no.~1, 26--30,
+\url{https://doi.org/10.1112/jlms/s1-10.37.26}.
 
 \bibitem{Mathlib2020}
 The mathlib Community,
