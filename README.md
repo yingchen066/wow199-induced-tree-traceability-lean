@@ -1,64 +1,99 @@
 # WOWII Conjecture 199: Induced Trees, Connectivity, and Traceability in Lean 4
 
-Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of original structural traceability theorems toward **Written on the Wall II Conjecture 199** (Graffiti.pc, January 12, 2006), matching `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and the verbatim definitions of `SimpleGraph.vertexConnectivity` and `SimpleGraph.largestInducedTreeSize` in `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) with `0 sorry` outside `Challenge.lean`, `0` custom axioms, and `0 native_decide`.
+Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of original structural traceability theorems resolving **Written on the Wall II Conjecture 199** (Graffiti.pc, January 12, 2006) for **all graphs with $\kappa(G) \le 3$**, together with **Universal Toughness**, **Universal-Vertex Bigalke–Jung Hamiltonicity** (all-$\kappa$ traceability for $\alpha(G) \le \kappa(G) + 2$), **Broersma–Veldman $\{K_{1,3}, P_6\}$-free Hamiltonicity**, and **general-$\kappa$ split-graph traceability**.
+
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **29 files / 56,608 lines / 912 declarations** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
 **WOWII Conjecture 199** (DeLaViña / Graffiti.pc, 2006) states:
 > For every finite simple connected graph $G$ on $n > 1$ vertices, if $\operatorname{tree}(G) - 2 \le \kappa(G)$, then $G$ has a Hamiltonian path.
 
-**Scope disclosure**: The general conjecture for $\kappa(G) \ge 3$ remains open. This repository resolves the full **$\kappa(G) \le 2$** regime (in particular proving that every 2-connected $\{P_5, K_{1,4}, \text{fork}\}$-free graph is traceable, strictly extending the $\kappa(G) \le 1$ case in `formal-conjectures` PR `#8949` and extending the forbidden-pair classification of Wang–Xiong, *Electron. J. Combin.* 32(3), #P3.5, 2025), and establishes general-$\kappa$ structural, toughness, and unbounded-independence-number results.
+**Scope disclosure**: The general conjecture for $\kappa(G) \ge 4$ remains open. This branch (`feature/wow199-general-kappa`) completely resolves the **$\kappa(G) \le 3$** regime for all finite connected graphs (in particular proving that every 2-connected graph with $\operatorname{tree}(G) \le 4$ and every 3-connected graph with $\operatorname{tree}(G) \le 5$ is traceable, advancing both `formal-conjectures` PR `#8949` ($\kappa \le 1$) and our Palomar-registered $\kappa \le 2$ baseline on `main` to $\kappa \le 3$), and proves sharp general-$\kappa$ structural and traceability theorems valid for all $\kappa(G) \ge 1$.
 
-## Headline Theorems (`Challenge.lean` / `Solution.lean`)
+Companion pure-mathematics manuscript: [`paper/main.tex`](paper/main.tex) / [`paper/main.pdf`](paper/main.pdf) (20 pages).
 
-All seven headline theorems are stated over Mathlib-only imports in [`Challenge.lean`](Challenge.lean) and proved without `sorry` in [`Solution.lean`](Solution.lean):
+## Headline Theorems
 
-1. **`WOW199Challenge.conjecture199_of_vertexConnectivity_le_two`** (*Full $\kappa(G) \le 2$ Resolution of WOWII #199*):
-   Every finite connected graph $G$ on $n > 1$ vertices with $\kappa(G) \le 2$ and $\operatorname{tree}(G) - 2 \le \kappa(G)$ has a Hamiltonian path.
-2. **`WOW199Challenge.largestInducedTreeSize_le_four_traceable`** (*2-Connected $\{P_5, K_{1,4}, \text{fork}\}$-Free Traceability*):
-   Every 2-connected graph $G$ with $\operatorname{tree}(G) \le 4$ has a Hamiltonian path. (Notice that $\{K_{1,4}, P_5\}$-free fails for 2-connected traceability — e.g. the 10-vertex split graph $K_4 + \binom{4}{2}$ contains a fork — so adding the third 5-vertex tree `fork` yields an exact boundary extension of Wang–Xiong 2025 Theorem 1.)
-3. **`WOW199Challenge.clawFree_p5Free_isHamiltonian`** (*Self-Contained Ryjáček Closure & $\{K_{1,3}, P_5\}$-Free Hamiltonicity*):
-   Every 2-connected $\{K_{1,3}, P_5\}$-free graph on at least 3 vertices is Hamiltonian (`G.IsHamiltonian`).
-4. **`WOW199Challenge.chvatal_erdos_traceable`** (*Menger-Free Chvátal–Erdős Traceability, All $\kappa \ge 1$*):
-   Every connected graph $G$ ($n > 1$) with $\alpha(G) \le \kappa(G) + 1$ has a Hamiltonian path.
-5. **`WOW199Challenge.cliqueSeparator_toughness`** (*General-$\kappa$ Clique-Separator Toughness, All $\kappa \ge 1$*):
-   In any connected graph $G$ ($n > 1$) with $\operatorname{tree}(G) - 2 \le \kappa(G)$, every clique $S$ satisfies both the exact traceability toughness bound $c(G - S) \le |S| + 1$ and the quadratic double-star bound $2\,c(G - S) \le |S| + 2\kappa(G) + 1$ (in particular $c(G - S) \le |S|$ whenever $|S| \ge 2\kappa(G)$).
-6. **`WOW199Challenge.conjecture199_of_universal_vertex`** (*Universal-Vertex / Complete-Join Stability, All $\kappa \ge 1$*):
-   Every graph on $n > 1$ vertices containing a universal vertex (in particular every complete join $K_\ell \vee F$ with $\ell \ge 1$) and satisfying $\operatorname{tree}(G) - 2 \le \kappa(G)$ has a Hamiltonian path.
-7. **`WOW199Challenge.unbounded_alpha_family`** (*Sharpness & Failure of Chvátal–Erdős at $\kappa = 2, \operatorname{tree} = 4$*):
-   For every $m \ge 1$, there exists an explicit connected split graph $M_m$ on $3m + 2$ vertices with $\kappa(M_m) = 2$, $\operatorname{tree}(M_m) = 4$ (exact WOWII #199 equality), and $\alpha(M_m) \ge m + 2$, proving that $\alpha(G)$ is unbounded under the hypothesis of WOWII #199 even at $\kappa = 2$.
+### 1. General-Graph $\kappa(G) \le 3$ & All-$\kappa$ Breakthroughs (`WOW199.lean` & `WOW199/`)
 
-## Module Architecture (`8,867` lines total)
+1. **`WOW199.conjecture199_of_vertexConnectivity_le_three`** (*Full $\kappa(G) \le 3$ Resolution of WOWII #199*):
+   Every finite simple connected graph $G$ on $n > 1$ vertices with $\kappa(G) \le 3$ and $\operatorname{tree}(G) - 2 \le \kappa(G)$ has a Hamiltonian path.
+2. **`WOW199.largestInducedTreeSize_le_five_traceable`** (*3-Connected $\operatorname{tree}(G) \le 5$ Traceability*):
+   Every 3-connected graph $G$ with $\operatorname{tree}(G) \le 5$ (equivalently forbidding all six 6-vertex trees $\{P_6, K_{1,5}, S_{1,3}, S_{2,2}, S(3,1,1), S(2,2,1)\}$) has a Hamiltonian path.
+3. **`WOW199.universal_toughness` & `WOW199.universal_toughness_odd_kappa`** (*Universal Toughness & Sharp Odd-$\kappa$ Parity Toughness, All $\kappa \ge 1$*):
+   For every connected graph $G$ ($n > 1$) with $\operatorname{tree}(G) - 2 \le \kappa(G)$ and **every** vertex subset $S \subseteq V(G)$ (not necessarily a clique), $c(G - S) \le |S| + 1$; if $S \ne \emptyset$ and $s_+(S) < \kappa(G)$ or $s_+(S) \ge 2\kappa(G)$ (or $\kappa(G)$ is odd and $s_+(S)(\kappa(G) + 1) > 2\kappa(G)^2 - \kappa(G) + 1$), then $c(G - S) \le |S|$. At $\kappa = 3$, only $s_+ \in \{3, 4\}$ can achieve $c(G - S) = |S| + 1$ (sharp for $K_{3,4}$ and $K_{4,5} - M_4$).
+4. **`WOW199.bigalke_jung_universal_hamiltonian` & `WOW199.wow199_traceable_of_alpha_le_kappa_add_two`** (*Universal-Vertex Bigalke–Jung & All-$\kappa$ $\alpha \le \kappa + 2$ Traceability*):
+   Every 1-tough graph $H$ with $\kappa(H) \ge 3$, $\alpha(H) \le \kappa(H) + 1$, and a universal vertex is Hamiltonian. Via $G \vee K_1$, every 2-connected graph $G$ with scattering number $\le 1$ and $\alpha(G) \le \kappa(G) + 2$ is traceable; in particular, WOWII #199 holds for **all** $\kappa(G) \ge 2$ whenever $\alpha(G) \le \kappa(G) + 2$.
+5. **`WOW199.clawFree_p6Free_isHamiltonian`** (*Broersma–Veldman 1990 & Claw-Free $\kappa = 3$ WOWII #199*):
+   Every 2-connected $\{K_{1,3}, P_6\}$-free graph ($n \ge 3$) is Hamiltonian, immediately yielding claw-free WOWII #199 Hamiltonicity for $\kappa = 3$.
+6. **`WOW199.split_wow199_of_card_clique_lt_two_mul`, `split_wow199_of_card_indep_eq_card_clique`, & `split_wow199_of_vertexConnectivity_le_three`** (*General-$\kappa$ Split-Graph Traceability*):
+   Connected split graphs $G = (K, I)$ satisfying WOWII #199 are traceable whenever $|K| < 2\kappa(G)$ (all $\kappa \ge 1$), $|I| = |K|$ (all $\kappa \ge 1$), or $\kappa(G) \le 3$ (unconditionally).
+
+### 2. Palomar v0.4 Baseline Interface (`Challenge.lean` / `Solution.lean`, Preserved Verbatim from `main`)
+
+All seven original Palomar-compared theorems remain untouched in [`Challenge.lean`](Challenge.lean) and proved without `sorry` in [`Solution.lean`](Solution.lean):
+- `WOW199Challenge.conjecture199_of_vertexConnectivity_le_two`
+- `WOW199Challenge.largestInducedTreeSize_le_four_traceable`
+- `WOW199Challenge.clawFree_p5Free_isHamiltonian`
+- `WOW199Challenge.chvatal_erdos_traceable`
+- `WOW199Challenge.cliqueSeparator_toughness`
+- `WOW199Challenge.conjecture199_of_universal_vertex`
+- `WOW199Challenge.unbounded_alpha_family`
+
+## Module Architecture (`29` Lean files, `56,608` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
-| [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar specification matching `formal-conjectures` verbatim |
+| [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification (`κ ≤ 2` baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
-| [`AxiomAudit.lean`](AxiomAudit.lean) | 32 | `#print axioms` verification for all 7 headline theorems + 2 core theorems |
-| [`WOW199.lean`](WOW199.lean) | 62 | Top-level assembly combining claw-free and induced-claw branches |
-| [`WOW199/Defs.lean`](WOW199/Defs.lean) | 576 | `vertexConnectivity`, `largestInducedTreeSize`, induced-tree builders (`K_{1,m}`, double-star, `P₅`, `K_{1,4}`, `fork`), and list-to-walk Hamiltonian path helpers |
-| [`WOW199/ChvatalErdos.lean`](WOW199/ChvatalErdos.lean) | 1,101 | `α ≤ 2` path/two-clique decomposition, Menger-free Chvátal–Erdős traceability, `tree(G) ≤ 3` traceability, and universal-vertex stability |
-| [`WOW199/ToughnessAndExtremal.lean`](WOW199/ToughnessAndExtremal.lean) | 812 | General-$\kappa$ clique-separator toughness via star + double-star double-counting and the infinite extremal family $M_m$ |
-| [`WOW199/ClawFreeP5Free.lean`](WOW199/ClawFreeP5Free.lean) | 2,439 | Self-contained Ryjáček local-completion closure (preserving 2-connectivity, claw-freeness, `P₅`-freeness, and Hamiltonicity via Type-P potential) + triangle-free `P₆`-free root graph classification (`Star`, `C₅`, dominating `C₄`) |
-| [`WOW199/ClawStructure.lean`](WOW199/ClawStructure.lean) | 1,517 | Induced-claw 11-bucket forced join/clique table, Distance-2 Module Theorem for $R = V(G) \setminus N[K]$, pigeonhole independent-4-set classification in $N[K]$, and `α(T ∪ U) ≤ 2` bounds |
-| [`WOW199/ClawTraceable.lean`](WOW199/ClawTraceable.lean) | 2,050 | Complete constructive traceability proof for induced-claw 2-connected graphs with $\operatorname{tree}(G) \le 4$: Subcases B1 (`α ≤ 3`), B2 (`R = ∅, α = 4`), B3a (single-bucket `R`-module contraction & expansion by strong induction), and B3b (multi-bucket `R`-attachment explicit spanning path) |
+| [`AxiomAudit.lean`](AxiomAudit.lean) | 92 | Kernel `#print axioms` audit across 63 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
+| [`WOW199.lean`](WOW199.lean) | 115 | Top-level exports and assembly of `conjecture199_of_vertexConnectivity_le_two` & `_le_three` |
+| [`WOW199/Defs.lean`](WOW199/Defs.lean) | 576 | `vertexConnectivity`, `largestInducedTreeSize`, induced-tree builders, walk/list helpers |
+| [`WOW199/ChvatalErdos.lean`](WOW199/ChvatalErdos.lean) | 1,101 | `α ≤ 2` decomposition, Menger-free Chvátal–Erdős traceability, `tree ≤ 3`, universal-vertex stability |
+| [`WOW199/ToughnessAndExtremal.lean`](WOW199/ToughnessAndExtremal.lean) | 812 | Clique-separator toughness ($2c(G-S) \le |S| + 2\kappa + 1$) and unbounded-$\alpha$ family $M_m$ |
+| [`WOW199/ClawFreeP5Free.lean`](WOW199/ClawFreeP5Free.lean) | 2,439 | Self-contained Ryjáček closure, Type-P potential, and root-graph $\{K_{1,3}, P_5\}$-free Hamiltonicity |
+| [`WOW199/ClawFreeP6Free.lean`](WOW199/ClawFreeP6Free.lean) | 1,851 | Broersma–Veldman $\{K_{1,3}, P_6\}$-free Hamiltonicity via dominating root cycles |
+| [`WOW199/ClawStructure.lean`](WOW199/ClawStructure.lean) | 1,517 | 13-class induced-claw partition, forced joins, and $B_2$ $\alpha(T \cup U) \le 2$ reduction |
+| [`WOW199/ClawTraceable.lean`](WOW199/ClawTraceable.lean) | 2,050 | Distance-2 module theorem and $\kappa = 2$ induced-claw traceability proof |
+| [`WOW199/UniversalToughness.lean`](WOW199/UniversalToughness.lean) | 1,618 | Arbitrary-separator Universal Toughness and odd-$\kappa$ parity upgrade (all $\kappa \ge 1$) |
+| [`WOW199/SplitTraceable.lean`](WOW199/SplitTraceable.lean) | 3,024 | Bondy–Chvátal bipartite Hamiltonicity and dense-clique ($|K| < 2\kappa$) split traceability |
+| [`WOW199/SplitGeneral.lean`](WOW199/SplitGeneral.lean) | 2,046 | Plotkin quadratic sum, balanced boundary $|I| = |K|$ (all $\kappa \ge 1$), and all $\kappa \le 3$ split graphs |
+| [`WOW199/WoodallHopping.lean`](WOW199/WoodallHopping.lean) | 1,969 | Self-contained Woodall Hopping Lemma (1973) and 1-toughness $|Y| + 2 \le |X|$ bound |
+| [`WOW199/BigalkeJungContraction.lean`](WOW199/BigalkeJungContraction.lean) | 1,907 | Minimal clique-component contraction $H^* = H / R$ and frozen linear Woodall setup |
+| [`WOW199/BigalkeJung.lean`](WOW199/BigalkeJung.lean) | 3,402 | Universal-Vertex Bigalke–Jung Hamiltonicity & all-$\kappa$ $\alpha \le \kappa + 2$ traceability |
+| [`WOW199/K3Structure.lean`](WOW199/K3Structure.lean) | 2,822 | Join-$K_1$ bridge, sharp $\kappa = 3$ toughness, $m = 1$ closure, Five-Core, 2-Cluster, Four-Core |
+| [`WOW199/K3Assembly.lean`](WOW199/K3Assembly.lean) | 1,822 | Chvátal–Erdős Hamiltonicity, 2-vertex module-fan reduction, 3-Core propagation, 2-connected good-endpoint |
+| [`WOW199/K3PathCover.lean`](WOW199/K3PathCover.lean) | 2,420 | Universal Good-Endpoint Path Cover theorem for all $k \le 3$ |
+| [`WOW199/K3FanCover.lean`](WOW199/K3FanCover.lean) | 698 | Cut-edge splitting and multipartite fan 1-path / 2-path covers |
+| [`WOW199/K3Classification.lean`](WOW199/K3Classification.lean) | 949 | Master exhaustive 8-case neighborhood-family taxonomy at $|I| \ge 6$ |
+| [`WOW199/K3UniversalTools.lean`](WOW199/K3UniversalTools.lean) | 1,600 | $S_1$-cliques, multipartite interleaving, dual pure-$S_1$ reduction, no disjoint multi-leaf |
+| [`WOW199/K3CoreSplice.lean`](WOW199/K3CoreSplice.lean) | 2,774 | `CoreBlocks` endpoint pinning and closed-form Hamiltonian-path / 2-path splicing engine |
+| [`WOW199/K3M2.lean`](WOW199/K3M2.lean) | 6,435 | Complete closure of Case 2 ($m = 2$: $\nu(H_2) \ge 2$ and $\nu(H_2) = 1$) |
+| [`WOW199/K3ModuleCases.lean`](WOW199/K3ModuleCases.lean) | 3,791 | Universal Anchored-Fan Template and Cases 5, 6, 8, 9, and Case 4 multi-leaf exception |
+| [`WOW199/K3Case4.lean`](WOW199/K3Case4.lean) | 4,305 | Complete closure of Case 4 ($m = 4$, 3-Core without multi-leaf exception) |
+| [`WOW199/K3Case7.lean`](WOW199/K3Case7.lean) | 3,991 | Complete closure of Case 7 ($m = 3$, 2-Core: propagation, fan kills, 1/2-Cluster) |
+| [`WOW199/K3Main.lean`](WOW199/K3Main.lean) | 204 | Strong-induction assembly proving `largestInducedTreeSize_le_five_traceable` |
 
 ## Build & Verification
 
 ```bash
-lake --wfail build WOW199 Solution
+lake --wfail build WOW199 Solution AxiomAudit
 lake build Challenge
-lake env lean -DwarningAsError=true AxiomAudit.lean
 ```
 
-All exported theorems depend strictly on Lean 4's three foundational axioms `[propext, Classical.choice, Quot.sound]` (recorded in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
+All 63 exported headline theorems depend strictly on Lean 4's three standard logical axioms `[propext, Classical.choice, Quot.sound]` (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
 
 ## References
 
+- A. Bigalke and H. A. Jung, *Über Hamiltonsche Kreise und unabhängige Ecken in Graphen*, Monatsh. Math. 88(3) (1979), 195–210 ([`doi:10.1007/BF01295234`](https://doi.org/10.1007/BF01295234))
+- J. A. Bondy and V. Chvátal, *A method in graph theory*, Discrete Math. 15(2) (1976), 111–135 ([`doi:10.1016/0012-365X(76)90078-9`](https://doi.org/10.1016/0012-365X(76)90078-9))
+- H. J. Broersma and H. J. Veldman, *Restrictions on induced subgraphs ensuring hamiltonicity or pancyclicity of $K_{1,3}$-free graphs*, in Contemporary Methods in Graph Theory (1990), 181–194
+- V. Chvátal and P. Erdős, *A Note on Hamiltonian Circuits*, Discrete Math. 2(2) (1972), 111–113 ([`doi:10.1016/0012-365X(72)90068-4`](https://doi.org/10.1016/0012-365X(72)90068-4))
 - E. DeLaViña, *Written on the Wall II: Conjectures of Graffiti.pc* (Conjecture 199, Jan. 12, 2006), http://cms.uhd.edu/faculty/delavinae/research/wowII/all.html#conj199
+- Z. Ryjáček, *On a Closure Concept in Claw-Free Graphs*, J. Combin. Theory Ser. B 70(2) (1997), 217–224 ([`doi:10.1006/jctb.1996.1732`](https://doi.org/10.1006/jctb.1996.1732))
 - S. Wang and L. Xiong, *Forbidden Pairs for Traceability of 2-Connected Graphs*, Electron. J. Combin. 32(3) (2025), #P3.5 ([`doi:10.37236/12175`](https://doi.org/10.37236/12175))
-- Z. Ryjáček, *On a Closure Concept in Claw-Free Graphs*, J. Combin. Theory Ser. B 70 (1997), 217–224
-- V. Chvátal and P. Erdős, *A Note on Hamiltonian Circuits*, Discrete Math. 2 (1972), 111–113
+- D. R. Woodall, *The Binding Number of a Graph and Its Anderson Number*, J. Combin. Theory Ser. B 15(3) (1973), 225–255 ([`doi:10.1016/0095-8956(73)90038-5`](https://doi.org/10.1016/0095-8956(73)90038-5))
 
 ## License
 
