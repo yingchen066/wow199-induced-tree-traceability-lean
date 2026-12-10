@@ -99,7 +99,7 @@ private lemma nodup_getElem_ne {α : Type*} {L : List α} (hnd : L.Nodup)
 
 /-- A `Nodup` cyclic `G`-chain covering all vertices of `α` (with `|α| ≥ 3`) yields
 `G.IsHamiltonian`. -/
-private lemma isHamiltonian_of_cycleList {α : Type*} [Fintype α] [DecidableEq α]
+lemma isHamiltonian_of_cycleList {α : Type*} [Fintype α] [DecidableEq α]
     {G : SimpleGraph α} (hcard : 3 ≤ Fintype.card α)
     (C : List α) (hC : C ≠ []) (hnd : C.Nodup) (hc : C.IsChain G.Adj)
     (hcov : ∀ v : α, v ∈ C) (hclose : G.Adj (C.getLast hC) (C.head hC)) :
@@ -185,7 +185,7 @@ lemma vertexConnectivity_localComplete {α : Type*} [Fintype α] (G : SimpleGrap
     vertexConnectivity G ≤ vertexConnectivity (localComplete G v) :=
   vertexConnectivity_mono (le_localComplete G v)
 
-private lemma localComplete_adj_of_closedN {α : Type*} {G : SimpleGraph α} {v x y : α}
+lemma localComplete_adj_of_closedN {α : Type*} {G : SimpleGraph α} {v x y : α}
     (hne : x ≠ y) (hx : x = v ∨ G.Adj v x) (hy : y = v ∨ G.Adj v y) :
     (localComplete G v).Adj x y := by
   rcases hx with hx | hx <;> rcases hy with hy | hy
@@ -1187,7 +1187,7 @@ lemma isHamiltonian_of_localComplete {α : Type*} [Fintype α] [DecidableEq α]
 
 /-! ### Section 3: Part 2 — Closed 2-Connected `{K_{1,3}, P₅}`-Free Graphs -/
 
-private def IsMaxClique {α : Type*} (H : SimpleGraph α) (Q : Finset α) : Prop :=
+def IsMaxClique {α : Type*} (H : SimpleGraph α) (Q : Finset α) : Prop :=
   H.IsClique (Q : Set α) ∧ ∀ v : α, v ∉ Q → ∃ u ∈ Q, ¬H.Adj v u
 
 private lemma maxClique_eq_of_subset {α : Type*} {H : SimpleGraph α} {Q Q' : Finset α}
@@ -1463,23 +1463,23 @@ private lemma neighborhood_dichotomy {α : Type*} [Fintype α] [DecidableEq α]
 /-- Incidence between an `H`-vertex `v` and a root-graph vertex `w : Finset α ⊕ α`:
 maximal cliques containing `v` on the left, plus a pendant copy `Sum.inr v` when `N_H(v)` is a
 clique. -/
-private def rootInc {α : Type*} (H : SimpleGraph α) (v : α) : Finset α ⊕ α → Prop
+def rootInc {α : Type*} (H : SimpleGraph α) (v : α) : Finset α ⊕ α → Prop
   | Sum.inl Q => IsMaxClique H Q ∧ v ∈ Q
   | Sum.inr u => u = v ∧ H.IsClique {x | H.Adj v x}
 
 /-- The root graph `F` on `Finset α ⊕ α` whose line graph (on active edges) is `H`. -/
-private def rootGraph {α : Type*} (H : SimpleGraph α) : SimpleGraph (Finset α ⊕ α) where
+def rootGraph {α : Type*} (H : SimpleGraph α) : SimpleGraph (Finset α ⊕ α) where
   Adj w₁ w₂ := w₁ ≠ w₂ ∧ ∃ v : α, rootInc H v w₁ ∧ rootInc H v w₂
   symm := ⟨fun _ _ ⟨hne, v, h1, h2⟩ => ⟨hne.symm, v, h2, h1⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-private def rootGraphWithout {α : Type*} (H : SimpleGraph α) (v : α) :
+def rootGraphWithout {α : Type*} (H : SimpleGraph α) (v : α) :
     SimpleGraph (Finset α ⊕ α) where
   Adj w₁ w₂ := w₁ ≠ w₂ ∧ ∃ u : α, u ≠ v ∧ rootInc H u w₁ ∧ rootInc H u w₂
   symm := ⟨fun _ _ ⟨hne, u, huv, h1, h2⟩ => ⟨hne.symm, u, huv, h2, h1⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-private lemma rootInc_two_endpoints {α : Type*} [Fintype α] [DecidableEq α]
+lemma rootInc_two_endpoints {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} (hclaw : IsClawFree H) (hclosed : ∀ v : α, ¬IsEligible H v) (v : α) :
     ∃ w₁ w₂ : Finset α ⊕ α, w₁ ≠ w₂ ∧ ∀ w, rootInc H v w ↔ w = w₁ ∨ w = w₂ := by
   rcases neighborhood_dichotomy hclaw hclosed v with
@@ -1502,7 +1502,7 @@ private lemma rootInc_two_endpoints {α : Type*} [Fintype α] [DecidableEq α]
       simp only [rootInc, reduceCtorEq, or_self, iff_false]
       exact fun ⟨_, hcl⟩ => hncl hcl
 
-private lemma rootInc_other_endpoint {α : Type*} [Fintype α] [DecidableEq α]
+lemma rootInc_other_endpoint {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} (hclaw : IsClawFree H) (hclosed : ∀ v : α, ¬IsEligible H v)
     {v : α} {w : Finset α ⊕ α} (hw : rootInc H v w) :
     ∃ w' : Finset α ⊕ α, w' ≠ w ∧ rootInc H v w' ∧
@@ -1512,7 +1512,7 @@ private lemma rootInc_other_endpoint {α : Type*} [Fintype α] [DecidableEq α]
   · exact ⟨w₂, hne.symm, (hiff w₂).mpr (Or.inr rfl), hiff⟩
   · exact ⟨w₁, hne, (hiff w₁).mpr (Or.inl rfl), fun z => (hiff z).trans or_comm⟩
 
-private lemma rootInc_third_eq {α : Type*} [Fintype α] [DecidableEq α]
+lemma rootInc_third_eq {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} (hclaw : IsClawFree H) (hclosed : ∀ v : α, ¬IsEligible H v)
     {v : α} {w₁ w₂ w₃ : Finset α ⊕ α} (h12 : w₁ ≠ w₂)
     (h1 : rootInc H v w₁) (h2 : rootInc H v w₂) (h3 : rootInc H v w₃) :
@@ -1522,7 +1522,7 @@ private lemma rootInc_third_eq {α : Type*} [Fintype α] [DecidableEq α]
   subst h2'
   exact (hiff w₃).mp h3
 
-private lemma unique_of_rootAdj {α : Type*} [DecidableEq α]
+lemma unique_of_rootAdj {α : Type*} [DecidableEq α]
     {H : SimpleGraph α} (hclaw : IsClawFree H) (hclosed : ∀ v : α, ¬IsEligible H v)
     {w₁ w₂ : Finset α ⊕ α} (hne : w₁ ≠ w₂) {v₁ v₂ : α}
     (h1 : rootInc H v₁ w₁) (h2 : rootInc H v₁ w₂)
@@ -1536,7 +1536,7 @@ private lemma unique_of_rootAdj {α : Type*} [DecidableEq α]
       exact maxClique_inter_le_one hclaw hclosed h1.1 h2.1 (fun h => hne (congrArg Sum.inl h))
         h1.2 h2.2 h3.2 h4.2
 
-private lemma adj_iff_exists_rootInc {α : Type*} [Fintype α] [DecidableEq α]
+lemma adj_iff_exists_rootInc {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} {v₁ v₂ : α} (hne : v₁ ≠ v₂) :
     H.Adj v₁ v₂ ↔ ∃ w : Finset α ⊕ α, rootInc H v₁ w ∧ rootInc H v₂ w := by
   constructor
@@ -1557,7 +1557,7 @@ private lemma adj_iff_exists_rootInc {α : Type*} [Fintype α] [DecidableEq α]
     | inl Q => exact h1.1.1 h1.2 h2.2 hne
     | inr u => exact (hne (h1.1.symm.trans h2.1)).elim
 
-private lemma rootGraph_inr_unique_adj {α : Type*} [Fintype α] [DecidableEq α]
+lemma rootGraph_inr_unique_adj {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} (hclaw : IsClawFree H) (hclosed : ∀ v : α, ¬IsEligible H v)
     {u : α} {w₁ w₂ : Finset α ⊕ α}
     (h1 : (rootGraph H).Adj (Sum.inr u) w₁) (h2 : (rootGraph H).Adj (Sum.inr u) w₂) :
@@ -1574,7 +1574,7 @@ private lemma rootGraph_inr_unique_adj {α : Type*} [Fintype α] [DecidableEq α
   · exact h.symm
 
 /-- `rootGraph H` is triangle-free. -/
-private lemma rootGraph_triangle_free {α : Type*} [Fintype α] [DecidableEq α]
+lemma rootGraph_triangle_free {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} (hclaw : IsClawFree H) (hclosed : ∀ v : α, ¬IsEligible H v)
     {w₁ w₂ w₃ : Finset α ⊕ α}
     (h12 : (rootGraph H).Adj w₁ w₂) (h23 : (rootGraph H).Adj w₂ w₃)
@@ -1723,7 +1723,7 @@ private lemma rootGraph_no_P6 {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- 2-connectivity transfer: removing a single `H`-vertex `v` leaves `rootGraphWithout H v`
 connected across all endpoints of vertices `u ≠ v`. -/
-private lemma rootGraphWithout_reachable {α : Type*} [Fintype α] [DecidableEq α]
+lemma rootGraphWithout_reachable {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} (h2 : 2 ≤ vertexConnectivity H) (v : α)
     {x y : α} (hx : x ≠ v) (hy : y ≠ v)
     {w₁ w₂ : Finset α ⊕ α} (hw₁ : rootInc H x w₁) (hw₂ : rootInc H y w₂) :
@@ -1759,7 +1759,7 @@ private lemma rootGraphWithout_reachable {α : Type*} [Fintype α] [DecidableEq 
 
 /-- Case 1: If `rootGraph H` is acyclic, then `H` is complete (all vertices share one root
 endpoint) and therefore Hamiltonian. -/
-private lemma isHamiltonian_of_rootGraph_acyclic {α : Type*} [Fintype α] [DecidableEq α]
+lemma isHamiltonian_of_rootGraph_acyclic {α : Type*} [Fintype α] [DecidableEq α]
     {H : SimpleGraph α} (hcard : 3 ≤ Fintype.card α)
     (h2 : 2 ≤ vertexConnectivity H) (hclaw : IsClawFree H) (hclosed : ∀ v : α, ¬IsEligible H v)
     (hacyc : (rootGraph H).IsAcyclic) :

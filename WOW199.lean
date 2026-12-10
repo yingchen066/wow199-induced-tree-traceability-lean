@@ -11,19 +11,67 @@ public import WOW199.ToughnessAndExtremal
 public import WOW199.ClawStructure
 public import WOW199.ClawFreeP5Free
 public import WOW199.ClawTraceable
+public import WOW199.UniversalToughness
+public import WOW199.SplitTraceable
+public import WOW199.SplitGeneral
+public import WOW199.ClawFreeP6Free
+public import WOW199.K3Structure
+public import WOW199.WoodallHopping
+public import WOW199.K3Assembly
+public import WOW199.BigalkeJungContraction
+public import WOW199.BigalkeJung
+public import WOW199.K3PathCover
+public import WOW199.K3FanCover
+public import WOW199.K3Classification
+public import WOW199.K3UniversalTools
+public import WOW199.K3CoreSplice
+public import WOW199.K3M2
+public import WOW199.K3ModuleCases
+public import WOW199.K3Case4
+public import WOW199.K3Case7
+public import WOW199.K3Main
+public import WOW199.SplitAllKappa
+public import WOW199.SplitNonHamiltonian
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
 
 Combines the claw-free `P₅`-free Ryjáček-closure theorem (`WOW199.ClawFreeP5Free`) and the
 induced-claw bucket/module decomposition (`WOW199.ClawStructure`, `WOW199.ClawTraceable`)
-with `WOW199.ChvatalErdos` and `WOW199.ToughnessAndExtremal` to prove:
+with `WOW199.ChvatalErdos`, `WOW199.ToughnessAndExtremal`, the Universal-Vertex Bigalke–Jung
+theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) structural closure
+(`WOW199.K3Main`) to prove:
 
-1. `largestInducedTreeSize_le_four_traceable`: Every 2-connected graph with `tree(G) ≤ 4`
+1. `largestInducedTreeSize_le_four_traceable`: Every `2`-connected graph with `tree(G) ≤ 4`
    (equivalently `{P₅, K_{1,4}, fork}`-free) has a Hamiltonian path — extending
    Wang–Xiong (*Electron. J. Combin.* 32(3), #P3.5, 2025).
 2. `conjecture199_of_vertexConnectivity_le_two`: Full resolution of WOWII Conjecture 199
    for every graph with `κ(G) ≤ 2` — strictly advancing PR `#8949` (`κ ≤ 1`) to `κ ≤ 2`.
+3. `largestInducedTreeSize_le_five_traceable` & `conjecture199_of_vertexConnectivity_le_three`:
+   **Full general-graph resolution of WOWII Conjecture 199 for ALL graphs with `κ(G) ≤ 3`**
+   (equivalently, every `3`-connected graph with `tree(G) ≤ 5` is traceable).
+4. General-`κ` structural breakthroughs across Routes A, B, and C:
+   - `WOW199.UniversalToughness`: Universal Toughness (`c(G - S) ≤ |S| + 1` for all `κ ≥ 1`,
+     plus sharp odd-`κ` parity toughness).
+   - `WOW199.BigalkeJungContraction` & `WOW199.BigalkeJung`: Universal-Vertex Bigalke–Jung
+     Hamiltonicity (`1`-tough with `α(H) ≤ κ(H) + 1` and a universal vertex) and the all-`κ`
+     WOWII #199 traceability theorem for `α(G) ≤ κ(G) + 2`.
+   - `WOW199.SplitTraceable`, `WOW199.SplitGeneral`, `WOW199.SplitAllKappa`, and
+     `WOW199.SplitNonHamiltonian`: Split-graph WOWII #199 across ALL `κ ≥ 1` — including
+     `|K| < 2κ`, `|I| = |K|`, ALL connected split graphs with `κ(G) ≤ 3`, Universal Flow /
+     Obstacle-A elimination, Two-Line Cancellation & `3/2`-Plotkin threshold, 2-Hall Reduction +
+     Woodall `(n - 1)`-cycle segment bound, the all-`κ` linear-factor theorem
+     `4 * |I| ≤ 5 * κ(G) + 4 → HasHamiltonianPath G`, unconditional all-`κ` `|I| ≤ κ(G) + 3`
+     traceability, and the infinite open-regime non-Hamiltonian sharpness family
+     `openNonHamSplitGraph k` (`k ≥ 4`, `|K| = 2k`, `|I| = k + 3`, `κ = k`, `tree = k + 2`,
+     traceable yet non-Hamiltonian).
+   - `WOW199.ClawFreeP6Free`: Broersma–Veldman (1990) Hamiltonicity of `2`-connected
+     `{K_{1,3}, P₆}`-free graphs and full claw-free WOWII #199 for `κ = 3`.
+   - `WOW199.K3Structure`, `WOW199.WoodallHopping`, `WOW199.K3Assembly`, `WOW199.K3PathCover`,
+     `WOW199.K3FanCover`, `WOW199.K3Classification`, `WOW199.K3UniversalTools`,
+     `WOW199.K3CoreSplice`, `WOW199.K3M2`, `WOW199.K3ModuleCases`, `WOW199.K3Case4`,
+     `WOW199.K3Case7`, `WOW199.K3Main`: complete `|I| ≥ 6` 8-case structural closure for
+     `3`-connected `tree(G) ≤ 5` graphs.
 -/
 
 @[expose] public section
@@ -58,5 +106,19 @@ theorem conjecture199_of_vertexConnectivity_le_two
   · have h2 : 2 ≤ vertexConnectivity G := by omega
     have ht : largestInducedTreeSize G ≤ 4 := by omega
     exact largestInducedTreeSize_le_four_traceable G h2 ht
+
+/-- **Full resolution of WOWII Conjecture 199 for ALL finite connected graphs with
+`vertexConnectivity G ≤ 3`.** -/
+theorem conjecture199_of_vertexConnectivity_le_three
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (h : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hκ3 : vertexConnectivity G ≤ 3) :
+    HasHamiltonianPath G := by
+  by_cases hle2 : vertexConnectivity G ≤ 2
+  · exact conjecture199_of_vertexConnectivity_le_two G h hκ hle2
+  · have h3 : 3 ≤ vertexConnectivity G := by omega
+    have ht5 : largestInducedTreeSize G ≤ 5 := by omega
+    exact largestInducedTreeSize_le_five_traceable G h3 ht5
 
 end WOW199
