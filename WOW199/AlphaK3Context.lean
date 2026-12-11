@@ -15,7 +15,7 @@ public import WOW199.BigalkeJungContraction
 # Subcase B2 Shared Interface & Path Engine (`WOW199.AlphaK3Context`)
 
 Shared foundation for the `α(G) ≤ κ(G) + 3` closure (imported by `AlphaK3Base`,
-`AlphaK3CaseB`, `AlphaK3CaseA`, and `AlphaK3Main`):
+`AlphaK3Subcases`, `AlphaK3CaseB`, `AlphaK3CaseACore`, `AlphaK3CaseA`, and `AlphaK3Main`):
 
 1. **Section 0**: `nonCliqueCompNbhd` and reusable `List` / `IsChain` / `interleave` lemmas.
 2. **Section 1**: `B2Setup`, `IsValidPath`, `Ystar`, `U`, `s`, `segHamHeads`, and automatic

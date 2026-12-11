@@ -49,7 +49,9 @@ public import WOW199.AllKappaStructuralBarriers
 public import WOW199.BalancedIndepUpgrades
 public import WOW199.AlphaK3Context
 public import WOW199.AlphaK3Base
+public import WOW199.AlphaK3Subcases
 public import WOW199.AlphaK3CaseB
+public import WOW199.AlphaK3CaseACore
 public import WOW199.AlphaK3CaseA
 public import WOW199.AlphaK3Main
 
@@ -148,8 +150,8 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
 7. Stage 6 — Unconditional All-`κ` General-Graph `α ≤ κ + 3`, `|V| ≤ 2κ + 7`, `|V| ≤ 2κ + 8`
    Resolutions, General Chordal Structural Closures, Bounded Non-Degree Quasi-Split, & Structural
    Barriers:
-   - `WOW199.AlphaK3Context`, `WOW199.AlphaK3Base`, `WOW199.AlphaK3CaseB`,
-     `WOW199.AlphaK3CaseA`, `WOW199.AlphaK3Main`: **Unconditional All-`κ` General-Graph
+   - `WOW199.AlphaK3Context`, `WOW199.AlphaK3Base`, `WOW199.AlphaK3Subcases`, `WOW199.AlphaK3CaseB`,
+     `WOW199.AlphaK3CaseACore`, `WOW199.AlphaK3CaseA`, `WOW199.AlphaK3Main`: **Unconditional All-`κ` General-Graph
      `α(G) ≤ κ(G) + 3` Traceability** (`wow199_traceable_of_alpha_le_kappa_add_three`, all
      `κ ≥ 1`, strictly advancing Bigalke–Jung `α ≤ κ + 2`), together with the unconditional
      all-`κ` general-graph order thresholds **`|V(G)| ≤ 2κ(G) + 7`**

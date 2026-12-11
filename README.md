@@ -14,7 +14,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
 
 together with **unconditional all-$\kappa$ general-graph traceability for $\alpha(G) \le \kappa(G) + 3$** (`WOW199.wow199_traceable_of_alpha_le_kappa_add_three`) and **$|V(G)| \le 2\kappa(G) + 8$** (`WOW199.wow199_traceable_of_card_le_two_kappa_add_seven`, `wow199_traceable_of_card_le_two_kappa_add_eight`, strictly surpassing Jung's sharp 1-tough-join threshold $2\kappa + 5$ by $3$), **Universal Toughness** (all $\kappa \ge 1$), the **General-Separator Plotkin Defect Inequality**, the **Universal Non-Clique & Weighted Branch-Weight Bounds**, **Universal-Vertex Bigalke–Jung Hamiltonicity** ($\alpha \le \kappa + 2$), **Tight Scattering-1 & Extended Balanced-Partition Traceability** (including $(\kappa = 5, |I| = 9)$ and $(\kappa = 4, |I| = 8)$ via Strict Hall Expansion), **Generalized Bauer–Broersma–Veldman Impossibility** (all $\kappa \ge 3$), the **All-$\kappa$ $m = 1$ Structural Suite & Universal $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ Barriers**, and explicit infinite sharpness families ($M_m$, $G_k$ traceable-yet-non-Hamiltonian split graphs for all $k \ge 4$, cycle-blowup graphs $C_L(t; m)$ proving Universal Toughness slope $1$ is asymptotically sharp, and $K_s - P_3$ Jung-net graphs).
 
-All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **51 files / 152,042 lines / 2,461 declarations** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **53 files / 152,097 lines / 2,461 declarations** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
@@ -81,14 +81,14 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 - `WOW199Challenge.conjecture199_of_universal_vertex`
 - `WOW199Challenge.unbounded_alpha_family`
 
-## Module Architecture (`51` Lean files, `152,042` lines total)
+## Module Architecture (`53` Lean files, `152,097` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
 | [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification ($\kappa \le 2$ baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
 | [`AxiomAudit.lean`](AxiomAudit.lean) | 246 | Kernel `#print axioms` audit across 196 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
-| [`WOW199.lean`](WOW199.lean) | 231 | Top-level exports and assembly of `conjecture199_of_vertexConnectivity_le_two` & `_le_three` |
+| [`WOW199.lean`](WOW199.lean) | 233 | Top-level exports and assembly of `conjecture199_of_vertexConnectivity_le_two` & `_le_three` |
 | [`WOW199/Defs.lean`](WOW199/Defs.lean) | 576 | `vertexConnectivity`, `largestInducedTreeSize`, induced-tree builders, walk/list helpers |
 | [`WOW199/ChvatalErdos.lean`](WOW199/ChvatalErdos.lean) | 1,101 | $\alpha \le 2$ decomposition, Menger-free Chvátal–Erdős traceability, $\operatorname{tree} \le 3$, universal-vertex stability |
 | [`WOW199/ToughnessAndExtremal.lean`](WOW199/ToughnessAndExtremal.lean) | 812 | Clique-separator toughness ($2c(G-S) \le |S| + 2\kappa + 1$) and unbounded-$\alpha$ family $M_m$ |
@@ -120,10 +120,12 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/BigalkeJungContraction.lean`](WOW199/BigalkeJungContraction.lean) | 1,907 | Minimal clique-component contraction $H^* = H / R$ and frozen linear Woodall setup |
 | [`WOW199/BigalkeJung.lean`](WOW199/BigalkeJung.lean) | 3,402 | Universal-Vertex Bigalke–Jung Hamiltonicity & all-$\kappa$ $\alpha \le \kappa + 2$ traceability |
 | [`WOW199/AlphaK3Context.lean`](WOW199/AlphaK3Context.lean) | 2,129 | Subcase B2 shared interface (`B2Setup`), path/rewiring engine, and $S^*$-cut double-counting |
-| [`WOW199/AlphaK3Base.lean`](WOW199/AlphaK3Base.lean) | 13,885 | Extremal cycle, contraction, `PathCore`, Case C, Case A, shared $b \le 2$ path-cover engine, and Subcase B1 |
+| [`WOW199/AlphaK3Base.lean`](WOW199/AlphaK3Base.lean) | 6,149 | Extremal cycle, contraction, `PathCore` engine, and Case C (`alpha_le_kappa_add_three_caseC`) |
+| [`WOW199/AlphaK3Subcases.lean`](WOW199/AlphaK3Subcases.lean) | 7,761 | `CaseACore`, Case A, shared $b \le 2$ path-cover engine, and Subcase B1 (`alpha_le_kappa_add_three_subcaseB1`) |
 | [`WOW199/AlphaK3CaseB.lean`](WOW199/AlphaK3CaseB.lean) | 3,481 | Complete Case B elimination in Subcase B2 (`b2_not_all_segments_cliques`, `b2_nonHam_front_clique_cap`, `b2_exists_caseA`) |
-| [`WOW199/AlphaK3CaseA.lean`](WOW199/AlphaK3CaseA.lean) | 10,444 | Complete 8-step Case A elimination in Subcase B2 (`b2_caseA_Wplus_indep`, `b2_not_caseA`) |
-| [`WOW199/AlphaK3Main.lean`](WOW199/AlphaK3Main.lean) | 9,487 | `TwoCompCore`, $c(H - V(C)) = 1$, $s \ge 4$, and **unconditional all-$\kappa$ general-graph $\alpha \le \kappa + 3$, $|V| \le 2\kappa + 7$, and $|V| \le 2\kappa + 8$ closures** |
+| [`WOW199/AlphaK3CaseACore.lean`](WOW199/AlphaK3CaseACore.lean) | 6,097 | Subcase B2 Case A core engine, `b2_caseA_Wplus_indep`, and Steps 1–5 |
+| [`WOW199/AlphaK3CaseA.lean`](WOW199/AlphaK3CaseA.lean) | 4,373 | Subcase B2 Case A Steps 6–8 and final elimination (`b2_not_caseA`) |
+| [`WOW199/AlphaK3Main.lean`](WOW199/AlphaK3Main.lean) | 9,489 | `TwoCompCore`, $c(H - V(C)) = 1$, $s \ge 4$, and **unconditional all-$\kappa$ general-graph $\alpha \le \kappa + 3$, $|V| \le 2\kappa + 7$, and $|V| \le 2\kappa + 8$ closures** |
 | [`WOW199/K3Structure.lean`](WOW199/K3Structure.lean) | 2,822 | Join-$K_1$ bridge, sharp $\kappa = 3$ toughness, $m = 1$ closure, Five-Core, 2-Cluster, Four-Core |
 | [`WOW199/K3Assembly.lean`](WOW199/K3Assembly.lean) | 1,822 | Chvátal–Erdős Hamiltonicity, 2-vertex module-fan reduction, 3-Core propagation, 2-connected good-endpoint |
 | [`WOW199/K3PathCover.lean`](WOW199/K3PathCover.lean) | 2,420 | Universal Good-Endpoint Path Cover theorem for all $k \le 3$ |

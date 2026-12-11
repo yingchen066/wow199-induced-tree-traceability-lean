@@ -8,7 +8,9 @@ module
 public import Mathlib.Tactic.Linarith
 public import WOW199.AlphaK3Context
 public import WOW199.AlphaK3Base
+public import WOW199.AlphaK3Subcases
 public import WOW199.AlphaK3CaseB
+public import WOW199.AlphaK3CaseACore
 public import WOW199.AlphaK3CaseA
 public import WOW199.BalancedIndepUpgrades
 
