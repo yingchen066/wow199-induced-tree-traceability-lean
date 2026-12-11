@@ -39,6 +39,10 @@ public import WOW199.UniversalPlotkinAndBlowup
 public import WOW199.GeneralOrderAndTightScattering
 public import WOW199.IntervalAndCograph
 public import WOW199.NonCliquePlotkinSharpness
+public import WOW199.ClawFreeAllKappa
+public import WOW199.GeneralOrder2k6
+public import WOW199.NonUniformChordalStar
+public import WOW199.QuasiSplitAndBBV
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -109,6 +113,29 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
      (`scattering_one_small_cut_all_cliques`), and the infinite Cycle-Blowup Refutation Family
      `C_L(t; m)` (`not_universal_cliquePlotkin_general_sep`, `not_universal_sublinear_toughness`)
      proving that Universal Toughness slope `1` is asymptotically sharp for general separators.
+6. Stage 5 — Complete All-`κ` Claw-Free, Non-Uniform Chordal Clique-Star, Quasi-Split,
+   `|V| ≤ 2κ + 6`, and Generalized BBV Impossibility Resolutions:
+   - `WOW199.ClawFreeAllKappa`: Self-contained Nash-Williams–Tutte 2-edge-disjoint spanning tree
+     packing, Jaeger leaf-peeling parity collapsibility, Hierholzer / Harary–Nash-Williams lifting,
+     unconditional Zhan–Ryjáček 7-connected claw-free Hamiltonicity
+     (`clawFree_sevenConnected_isHamiltonian`), and **Complete All-`κ` Claw-Free WOWII #199
+     Resolution** (`wow199_clawFree_isHamiltonian` for all `κ ≥ 2`, `wow199_clawFree_complete`
+     for all `κ ≥ 1`).
+   - `WOW199.NonUniformChordalStar`: Exact `K₂`-reduction (`chordalStar_K2_reduction_step`),
+     Case A uniformization/collapse (`chordalStar_caseA_uniform`, `chordalStar_caseA_collapse`),
+     `δ_j ≤ 1` quotient lifting (`chordalStar_delta_le_one_complete`), and **Complete All-`κ`
+     Non-Uniform Nested / `C₄`-Free / Chordal Clique-Star Resolution**
+     (`nestedCliqueStar_wow199_complete`, `c4FreeCliqueStar_wow199_complete`,
+     `chordalCliqueStar_wow199_complete`).
+   - `WOW199.GeneralOrder2k6`: All-`κ` Balanced-Partition Traceability
+     (`wow199_traceable_of_balanced_indep`) and **Sharp General-Graph Order Threshold
+     `|V(G)| ≤ 2κ(G) + 6`** (`wow199_traceable_of_card_le_two_kappa_add_six`), strictly beating
+     Jung's 1-tough-join threshold `2κ + 5`.
+   - `WOW199.QuasiSplitAndBBV`: All-`κ` Quasi-Split Matching-Deleted Clique Resolution
+     (`quasiSplit_matching_wow199_complete`, `quasiSplit_matching_high_deg_wow199_complete`:
+     `G[S] = K_s - M, disjNonAdjPairs G S = 0`) and **Generalized Bauer–Broersma–Veldman
+     Impossibility Theorem** (`not_wow199_of_generalized_BBV`, ruling out all generalized BBV
+     constructions for `κ ≥ 3`).
 -/
 
 @[expose] public section
