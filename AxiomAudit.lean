@@ -13,9 +13,10 @@ public import Solution
 
 Verifies that all seven headline theorems in `WOW199Challenge` and all underlying `WOW199`
 theorems (the `κ ≤ 2` baseline, Routes A/B/C general-`κ` and `κ = 3` closure, Stages 2–3
-all-`κ` split-graph resolution, and Stage 4 all-`κ` general non-split theory, non-split class
-resolutions, and asymptotic toughness sharpness) depend solely on standard Lean 4 logical axioms
-(`[propext, Classical.choice, Quot.sound]`):
+all-`κ` split-graph resolution, Stage 4 all-`κ` general non-split theory, non-split class
+resolutions, and asymptotic toughness sharpness, and Stage 5 all-`κ` claw-free + Zhan–Ryjáček,
+non-uniform chordal clique-star, `|V| ≤ 2κ + 6`, quasi-split, and generalized BBV impossibility
+theorems) depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 - `0 sorryAx`
 - `0 Lean.ofReduceBool` / `0 Lean.trustCompiler` (`0 native_decide`)
 - `0` custom axioms
@@ -157,3 +158,27 @@ resolutions, and asymptotic toughness sharpness) depend solely on standard Lean 
 #print axioms WOW199.cycleBlowupTrap_sep_comps
 #print axioms WOW199.not_universal_cliquePlotkin_general_sep
 #print axioms WOW199.not_universal_sublinear_toughness
+-- Stage 5A: Complete All-κ Claw-Free Resolution & Unconditional Zhan–Ryjáček κ ≥ 7 Hamiltonicity
+#print axioms WOW199.isPkFree_of_tree_le
+#print axioms WOW199.isPkFree_localComplete
+#print axioms WOW199.clawFree_sevenConnected_isHamiltonian
+#print axioms WOW199.wow199_clawFree_isHamiltonian
+#print axioms WOW199.wow199_clawFree_complete
+-- Stage 5B: All-κ Balanced-Partition Traceability & Sharp General-Graph Order Threshold |V| ≤ 2κ + 6
+#print axioms WOW199.wow199_traceable_of_balanced_indep
+#print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_six
+-- Stage 5C: Complete All-κ Non-Uniform Nested / C₄-Free / Chordal Clique-Star Resolution
+#print axioms WOW199.isC4Free_of_isChordal
+#print axioms WOW199.isNestedCliqueStar_of_isC4Free
+#print axioms WOW199.isNestedCliqueStar_of_isChordal
+#print axioms WOW199.chordalStar_K2_reduction_step
+#print axioms WOW199.chordalStar_caseA_uniform
+#print axioms WOW199.chordalStar_caseA_collapse
+#print axioms WOW199.chordalStar_delta_le_one_complete
+#print axioms WOW199.nestedCliqueStar_wow199_complete
+#print axioms WOW199.c4FreeCliqueStar_wow199_complete
+#print axioms WOW199.chordalCliqueStar_wow199_complete
+-- Stage 5D: All-κ Quasi-Split Matching-Deleted Clique Resolution & Generalized BBV Impossibility
+#print axioms WOW199.quasiSplit_matching_wow199_complete
+#print axioms WOW199.quasiSplit_matching_high_deg_wow199_complete
+#print axioms WOW199.not_wow199_of_generalized_BBV
