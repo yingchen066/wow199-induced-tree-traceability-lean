@@ -43,6 +43,15 @@ public import WOW199.ClawFreeAllKappa
 public import WOW199.GeneralOrder2k6
 public import WOW199.NonUniformChordalStar
 public import WOW199.QuasiSplitAndBBV
+public import WOW199.ChordalGeneralClosure
+public import WOW199.QuasiSplitBoundedNonDeg
+public import WOW199.AllKappaStructuralBarriers
+public import WOW199.BalancedIndepUpgrades
+public import WOW199.AlphaK3Context
+public import WOW199.AlphaK3Base
+public import WOW199.AlphaK3CaseB
+public import WOW199.AlphaK3CaseA
+public import WOW199.AlphaK3Main
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -136,6 +145,40 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
      `G[S] = K_s - M, disjNonAdjPairs G S = 0`) and **Generalized Bauer–Broersma–Veldman
      Impossibility Theorem** (`not_wow199_of_generalized_BBV`, ruling out all generalized BBV
      constructions for `κ ≥ 3`).
+7. Stage 6 — Unconditional All-`κ` General-Graph `α ≤ κ + 3`, `|V| ≤ 2κ + 7`, `|V| ≤ 2κ + 8`
+   Resolutions, General Chordal Structural Closures, Bounded Non-Degree Quasi-Split, & Structural
+   Barriers:
+   - `WOW199.AlphaK3Context`, `WOW199.AlphaK3Base`, `WOW199.AlphaK3CaseB`,
+     `WOW199.AlphaK3CaseA`, `WOW199.AlphaK3Main`: **Unconditional All-`κ` General-Graph
+     `α(G) ≤ κ(G) + 3` Traceability** (`wow199_traceable_of_alpha_le_kappa_add_three`, all
+     `κ ≥ 1`, strictly advancing Bigalke–Jung `α ≤ κ + 2`), together with the unconditional
+     all-`κ` general-graph order thresholds **`|V(G)| ≤ 2κ(G) + 7`**
+     (`wow199_traceable_of_card_le_two_kappa_add_seven`) and **`|V(G)| ≤ 2κ(G) + 8`**
+     (`wow199_traceable_of_card_le_two_kappa_add_eight`).
+   - `WOW199.BalancedIndepUpgrades`: Strict Hall Expansion (`balanced_strict_hall_expansion`),
+     unconditional balanced-partition closures at `(κ = 5, |I| = 9)` and `(κ = 4, |I| = 8)`
+     (`wow199_traceable_of_balanced_indep_k5_m9`, `wow199_traceable_of_balanced_indep_k4_m8`,
+     `wow199_traceable_of_balanced_indep_extended`), and exact order-threshold transfer lemmas.
+   - `WOW199.ChordalGeneralClosure`: General all-`κ` chordal theorems — small-cut scattering-1
+     clique-star classification and traceability (`chordal_scattering_one_le_3k_div_2_traceable`),
+     universal branch-weight bound (`universal_branch_weight_bound`), twin-simplicial peeling
+     (`chordal_simplicial_peeling_traceable_iff`), universal component contraction and min-cut
+     star replacement (`chordal_universal_component_contraction`,
+     `chordal_min_cut_star_replacement`, `chordal_inductively_contractible_wow199_complete`), and
+     the Clique-Hall path-cover traceability engine (`clique_hall_pathCover_traceable`).
+   - `WOW199.QuasiSplitBoundedNonDeg`: Ghouila–Houri–style directed Hamiltonian cycle lemma
+     (`digraph_hamCycle_of_nonDeg_le`), all-`κ` bounded non-degree quasi-split traceability
+     (`quasiSplit_boundedNonDeg_wow199`, `quasiSplit_boundedNonDeg_largeS_wow199`), and exact
+     `K_s - P₃` clique-completion non-lifting obstruction (`not_cliqueCompletion_lifting_P3`).
+   - `WOW199.AllKappaStructuralBarriers`: Universal disjoint max-neighborhood obstruction and
+     sharpness (`allKappa_no_disjoint_maxNbhd`, `allKappa_no_disjoint_maxNbhd_sharp`), full
+     all-`κ` `m = 1` fiber/quotient/toughness/2-matching suite (`allKappa_m1_fiber_isClique`,
+     `allKappa_m1_corona_fiber_bound`, `allKappa_m1_quotient_isPkFree`,
+     `allKappa_m1_quotient_isP4Free_k4_k5`, `allKappa_m1_toughness_general`,
+     `allKappa_m1_two_tough`, `allKappa_m1_simultaneous_two_matching`), and the universal
+     `gap ≥ +2` (`tree ≥ κ + 4`) scattering-1 separator-join & generalized Jung-split barriers
+     (`connected_pi_ge_two_alpha_ge_pi_add_one`, `sc1_separatorJoin_tree_ge_kappa_add_four`,
+     `generalizedJung_split_tree_ge_kappa_add_four`).
 -/
 
 @[expose] public section

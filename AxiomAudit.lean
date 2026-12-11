@@ -14,9 +14,11 @@ public import Solution
 Verifies that all seven headline theorems in `WOW199Challenge` and all underlying `WOW199`
 theorems (the `κ ≤ 2` baseline, Routes A/B/C general-`κ` and `κ = 3` closure, Stages 2–3
 all-`κ` split-graph resolution, Stage 4 all-`κ` general non-split theory, non-split class
-resolutions, and asymptotic toughness sharpness, and Stage 5 all-`κ` claw-free + Zhan–Ryjáček,
+resolutions, and asymptotic toughness sharpness, Stage 5 all-`κ` claw-free + Zhan–Ryjáček,
 non-uniform chordal clique-star, `|V| ≤ 2κ + 6`, quasi-split, and generalized BBV impossibility
-theorems) depend solely on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
+theorems, and Stage 6 unconditional all-`κ` `α ≤ κ + 3`, `|V| ≤ 2κ + 7`, `|V| ≤ 2κ + 8`,
+general chordal, bounded non-degree quasi-split, and structural barrier theorems) depend solely
+on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 - `0 sorryAx`
 - `0 Lean.ofReduceBool` / `0 Lean.trustCompiler` (`0 native_decide`)
 - `0` custom axioms
@@ -182,3 +184,63 @@ theorems) depend solely on standard Lean 4 logical axioms (`[propext, Classical.
 #print axioms WOW199.quasiSplit_matching_wow199_complete
 #print axioms WOW199.quasiSplit_matching_high_deg_wow199_complete
 #print axioms WOW199.not_wow199_of_generalized_BBV
+-- Stage 6A: All-κ General Chordal Structural Closures, Contractions, & Clique-Hall Path Cover
+#print axioms WOW199.chordal_nonAdj_common_comp_le_one
+#print axioms WOW199.chordal_nonAdj_touching_sum_le
+#print axioms WOW199.chordal_scattering_one_small_cut_structure
+#print axioms WOW199.chordal_scattering_one_le_3k_div_2_isCliqueStar
+#print axioms WOW199.chordal_scattering_one_le_3k_div_2_traceable
+#print axioms WOW199.universal_branch_weight_bound
+#print axioms WOW199.pendant_star_branch_weight_ge
+#print axioms WOW199.chordal_twin_simplicial_reduction
+#print axioms WOW199.chordal_simplicial_indep_of_no_twins
+#print axioms WOW199.chordal_simplicial_peeling_heredity
+#print axioms WOW199.chordal_simplicial_peeling_traceable_iff
+#print axioms WOW199.chordal_min_cut_isClique
+#print axioms WOW199.chordal_clique_supported_vertex_deletion
+#print axioms WOW199.hasUniversalPass_of_Cfull_ended_hamPath
+#print axioms WOW199.hasUniversalPass_of_pendant_split_twoHall
+#print axioms WOW199.chordal_universal_component_contraction
+#print axioms WOW199.chordal_min_cut_star_replacement
+#print axioms WOW199.clique_hall_pathCover_traceable
+#print axioms WOW199.clique_hall_pathCover_traceable_of_hall
+#print axioms WOW199.clique_hall_pathCover_traceable_of_deg_ge
+#print axioms WOW199.chordal_inductively_contractible_wow199_complete
+-- Stage 6B: All-κ Bounded Non-Degree Quasi-Split & K_s - P₃ Obstruction
+#print axioms WOW199.digraph_hamCycle_of_nonDeg_le
+#print axioms WOW199.quasiSplit_boundedNonDeg_wow199
+#print axioms WOW199.quasiSplit_boundedNonDeg_largeS_wow199
+#print axioms WOW199.not_cliqueCompletion_lifting_P3
+-- Stage 6C: All-κ Disjoint-MaxNbhd, m = 1 Structural Suite, & Universal sc ≤ 1 Gap ≥ +2 Barriers
+#print axioms WOW199.allKappa_no_disjoint_maxNbhd
+#print axioms WOW199.allKappa_no_disjoint_maxNbhd_sharp
+#print axioms WOW199.allKappa_m1_fiber_isClique
+#print axioms WOW199.allKappa_m1_fiber_card_ge
+#print axioms WOW199.allKappa_m1_corona_fiber_bound
+#print axioms WOW199.allKappa_m1_quotient_isPkFree
+#print axioms WOW199.allKappa_m1_quotient_isP4Free_k4_k5
+#print axioms WOW199.allKappa_m1_toughness_general
+#print axioms WOW199.allKappa_m1_two_tough
+#print axioms WOW199.allKappa_m1_simultaneous_two_matching
+#print axioms WOW199.connected_pi_ge_two_alpha_ge_pi_add_one
+#print axioms WOW199.sc1_separatorJoin_tree_ge_kappa_add_four
+#print axioms WOW199.generalizedJung_split_tree_ge_kappa_add_four
+-- Stage 6D: All-κ Balanced-Partition Upgrades ((κ=5, m=9) & (κ=4, m=8)) & Order-Threshold Transfers
+#print axioms WOW199.balanced_strict_hall_expansion
+#print axioms WOW199.wow199_traceable_of_balanced_indep_k5_m9
+#print axioms WOW199.wow199_traceable_of_balanced_indep_k4_m8
+#print axioms WOW199.wow199_traceable_of_balanced_indep_extended
+#print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_seven_of_alpha_le_add_three
+#print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_eight_of_alpha_le_add_three
+-- Stage 6E: Unconditional All-κ General-Graph α ≤ κ + 3, |V| ≤ 2κ + 7, and |V| ≤ 2κ + 8 Closures
+#print axioms WOW199.alpha_le_kappa_add_three_caseC
+#print axioms WOW199.alpha_le_kappa_add_three_caseA
+#print axioms WOW199.alpha_le_kappa_add_three_subcaseB1
+#print axioms WOW199.b2_not_all_segments_cliques
+#print axioms WOW199.b2_nonHam_front_clique_cap
+#print axioms WOW199.b2_exists_caseA
+#print axioms WOW199.b2_caseA_Wplus_indep
+#print axioms WOW199.b2_not_caseA
+#print axioms WOW199.wow199_traceable_of_alpha_le_kappa_add_three
+#print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_seven
+#print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_eight
