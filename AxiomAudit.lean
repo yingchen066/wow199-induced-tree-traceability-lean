@@ -293,3 +293,12 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.AnchoredPaths.no_extension
 #print axioms WOW199.IndependentClosure.pack_exchange
 #print axioms WOW199.wow199_traceable_of_two_card_le_five_kappa_add_six
+-- Graphs admitting a bipartition after deletion of one vertex
+#print axioms WOW199.Apex.Sides.bridge
+#print axioms WOW199.Apex.Sides.miss
+#print axioms WOW199.Apex.Sides.uncovered
+#print axioms WOW199.Apex.Sides.large_side_meets
+#print axioms WOW199.Apex.Sides.size_bound
+#print axioms WOW199.Apex.Sides.cycle
+#print axioms WOW199.Apex.Sides.traceable
+#print axioms WOW199.wow199_traceable_of_vertex_deletion_bipartite

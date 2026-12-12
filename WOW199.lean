@@ -61,6 +61,7 @@ public import WOW199.FactorCriterion
 public import WOW199.CycleSplice
 public import WOW199.FactorComponents
 public import WOW199.JoinBound
+public import WOW199.ApexBipartite
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -281,6 +282,22 @@ theorem wow199_traceable_of_two_card_le_five_kappa_add_six
   obtain ⟨I,hi,hI⟩ := ha
   exact wow199_traceable_of_independent_order G hconn hκ I hi (by omega)
 
+/-- A bipartition after deleting a single arbitrary vertex suffices.
+The deleted vertex can have neighbors on both sides. -/
+theorem wow199_traceable_of_vertex_deletion_bipartite
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (z : α) (A B : Finset α) (hza : z ∉ A) (hzb : z ∉ B)
+    (hd : Disjoint A B) (hc : insert z (A ∪ B) = Finset.univ)
+    (ha : G.IsIndepSet (A : Set α)) (hb : G.IsIndepSet (B : Set α)) :
+    HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  have s : Apex.Sides G (vertexConnectivity G) z A B :=
+    ⟨by omega, by omega, le_rfl, IndependentClosure.min_degree G, hza,hzb,hd,hc,ha,hb⟩
+  exact s.traceable hconn hκ
+
 /-- Necessary conditions for a counterexample to the full conjecture.
 These conditions do not assume minimality of the counterexample. -/
 structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
@@ -317,6 +334,8 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
   no_universal : ¬ ∃ u : α, ∀ v : α, v ≠ u → G.Adj u v
   not_split : ∀ K I : Finset α, ¬ IsSplitGraph G K I
   not_bipartite : ∀ A B : Finset α, ¬ IsBipartitePartition G A B
+  not_apex_bipartite : ∀ (z : α) (A B : Finset α), z ∉ A → z ∉ B → Disjoint A B →
+    insert z (A ∪ B) = Finset.univ → G.IsIndepSet (A : Set α) → ¬ G.IsIndepSet (B : Set α)
 
 /-- Collect the bounds under the original hypotheses and failure of traceability. -/
 theorem wow199_counterexample_constraints
@@ -341,7 +360,9 @@ theorem wow199_counterexample_constraints
     fun h => hno (cograph_wow199_complete G hconn hκ h),
     fun h => hno (conjecture199_of_universal_vertex G h hκ),
     fun _ _ h => hno (split_wow199_complete G h hconn hκ),
-    fun _ _ h => hno (bipartite_wow199_complete G h hconn hκ)⟩
+    fun _ _ h => hno (bipartite_wow199_complete G h hconn hκ),
+    fun z A B hza hzb hd hc ha hb =>
+      hno (wow199_traceable_of_vertex_deletion_bipartite G hconn hκ z A B hza hzb hd hc ha hb)⟩
   · by_contra! h
     exact hno (largestInducedTreeSize_le_five_traceable G (by omega) (by omega))
   · by_contra! h

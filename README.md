@@ -4,7 +4,7 @@
 
 A separate argument proves that every hypothetical counterexample is 1-tough and has a spanning 2-regular subgraph. Every such subgraph must have at least three cycles. The proofs do not yet provide compatible endpoints for joining arbitrarily many cycles.
 
-Read the Chinese supplements on [independent sets and path packing](paper/independent-closure.md) and [cuts and 2-factors](paper/tight-cuts.md). The [collected Lean theorem](WOW199.lean) `wow199_counterexample_constraints` applies to every putative counterexample, without a minimality assumption.
+The conjecture also holds whenever **deleting one vertex leaves a bipartite graph**, with arbitrary edges from the deleted vertex to both sides. Read the Chinese supplements on [one-vertex deletion](paper/apex-bipartite.md), [independent sets and path packing](paper/independent-closure.md) and [cuts and 2-factors](paper/tight-cuts.md). The [collected Lean theorem](WOW199.lean) `wow199_counterexample_constraints` applies to every putative counterexample, without a minimality assumption.
 
 Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of original structural traceability theorems resolving **Written on the Wall II Conjecture 199** (Graffiti.pc, January 12, 2006) for:
 1. **All finite connected graphs with $\kappa(G) \le 3$** (`WOW199.conjecture199_of_vertexConnectivity_le_three`), AND
@@ -13,6 +13,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
    - **All connected split graphs** (`WOW199.split_wow199_complete`),
    - **All connected non-uniform nested / $C_4$-free / chordal clique-star graphs** (`WOW199.nestedCliqueStar_wow199_complete`, `c4FreeCliqueStar_wow199_complete`, `chordalCliqueStar_wow199_complete`), plus **small-cut ($|S| \le \frac{3}{2}\kappa$) scattering-1 and inductively contractible general chordal graphs** (`WOW199.chordal_scattering_one_le_3k_div_2_traceable`, `chordal_inductively_contractible_wow199_complete`, and Clique-Hall path-cover engine `clique_hall_pathCover_traceable`),
    - **All connected quasi-split matching-deleted and bounded non-degree clique graphs** ($G[S] = K_s - M$ or non-degree $\le d$ with $|S| \ge |I| + 4d + 1$ or $|S| \ge 2\kappa + 8d + 3$, $\operatorname{disjNonAdj}(G, S) = 0$: `WOW199.quasiSplit_matching_wow199_complete`, `quasiSplit_boundedNonDeg_wow199`, `quasiSplit_boundedNonDeg_largeS_wow199`, plus exact $K_s - P_3$ obstruction `not_cliqueCompletion_lifting_P3`),
+   - **All connected graphs that become bipartite after deleting one vertex** (`WOW199.wow199_traceable_of_vertex_deletion_bipartite`),
    - **All connected bipartite graphs** (`WOW199.bipartite_wow199_complete`, plus Hamiltonicity when $|A| = |B| \ge 2$),
    - **All connected interval graphs** (`WOW199.interval_wow199_complete`, via constructive Keil greedy-path duality),
    - **All connected cographs / $P_4$-free and complete multipartite graphs** (`WOW199.cograph_wow199_complete`, `WOW199.completeMultipartite_wow199_complete`, via Seinsche–Jung duality), and
@@ -20,7 +21,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
 
 together with **unconditional all-$\kappa$ general-graph traceability for $\alpha(G) \le \kappa(G) + 3$** (`WOW199.wow199_traceable_of_alpha_le_kappa_add_three`) and **$|V(G)| \le 2\kappa(G) + 8$** (`WOW199.wow199_traceable_of_card_le_two_kappa_add_seven`, `wow199_traceable_of_card_le_two_kappa_add_eight`, strictly surpassing Jung's sharp 1-tough-join threshold $2\kappa + 5$ by $3$), **Universal Toughness** (all $\kappa \ge 1$), the **General-Separator Plotkin Defect Inequality**, the **Universal Non-Clique & Weighted Branch-Weight Bounds**, **Universal-Vertex Bigalke–Jung Hamiltonicity** ($\alpha \le \kappa + 2$), **Tight Scattering-1 & Extended Balanced-Partition Traceability** (including $(\kappa = 5, |I| = 9)$ and $(\kappa = 4, |I| = 8)$ via Strict Hall Expansion), **Generalized Bauer–Broersma–Veldman Impossibility** (all $\kappa \ge 3$), the **All-$\kappa$ $m = 1$ Structural Suite & Universal $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ Barriers**, and explicit infinite sharpness families ($M_m$, $G_k$ traceable-yet-non-Hamiltonian split graphs for all $k \ge 4$, cycle-blowup graphs $C_L(t; m)$ proving Universal Toughness slope $1$ is asymptotically sharp, and $K_s - P_3$ Jung-net graphs).
 
-All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **76 files / 157,363 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **80 files / 158,136 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
@@ -37,6 +38,7 @@ Any counterexample would be a **1-tough** graph satisfying all of the following 
 
 The Lean proofs cover the following cases.
 
+- **Bipartite after one vertex deletion.** [The proof](paper/apex-bipartite.md) uses equality in the induced-tree bound, double counting of neighborhood differences and bipartite closure. There is no order bound in the theorem.
 - **Linear order bounds via path closure and packing.** Theorems [`wow199_traceable_of_two_card_le_five_kappa_add_six` and `wow199_traceable_of_three_card_le_seven_kappa_add_seventeen`](WOW199.lean) give the two new order bounds above. More generally, [`wow199_traceable_of_independent_order`](WOW199/JoinBound.lean) works with any independent set of size $j$ satisfying $3n+3\le 2k+5j$, or satisfying both $j\ge k+4$ and $2n+2\le3k+2j$.
 - **Every nonempty cut with $c(G-S)=|S|+1$**, with arbitrary edges inside $S$ and arbitrary order. This includes every graph with an independent set larger than half its order. They also cover $c(G-S)=|S|=k$ for $k\ge4$, and the smaller values of $k$ are already settled.
 - The entire **$\kappa(G) \le 3$** regime for all finite connected graphs (proving that every 2-connected graph with $\operatorname{tree}(G) \le 4$ and every 3-connected graph with $\operatorname{tree}(G) \le 5$ is traceable, advancing both `formal-conjectures` PR `#8949` ($\kappa \le 1$) and our Palomar-registered $\kappa \le 2$ baseline to $\kappa \le 3$).
@@ -44,7 +46,7 @@ The Lean proofs cover the following cases.
 - **All claw-free graphs** (`wow199_clawFree_complete` / `_isHamiltonian`, plus unconditional `clawFree_sevenConnected_isHamiltonian`), **split & non-uniform nested / $C_4$-free / chordal clique-stars**, **small-cut scattering-1 & inductively contractible chordal**, **quasi-split $K_s - M$ & bounded non-degree**, **bipartite**, **interval**, **cograph / complete multipartite**, and **arbitrary-diameter tree clique-blowups** across **all** $\kappa(G) \ge 1$.
 - Sharp general-$\kappa$ structural, impossibility (generalized BBV for $\kappa \ge 3$, $m = 1$ structural suite, $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ barriers), and asymptotic toughness-sharpness theorems valid for all finite connected graphs with $\kappa(G) \ge 1$.
 
-The earlier manuscript covers the results through Stage 6 in [`paper/main.tex`](paper/main.tex) / [`paper/main.pdf`](paper/main.pdf). The [cut and factor proofs](paper/tight-cuts.md) and the [path packing proof](paper/independent-closure.md) extend that manuscript.
+The earlier manuscript covers the results through Stage 6 in [`paper/main.tex`](paper/main.tex) / [`paper/main.pdf`](paper/main.pdf). The [cut and factor proofs](paper/tight-cuts.md), [path packing proof](paper/independent-closure.md) and [one-vertex deletion proof](paper/apex-bipartite.md) extend that manuscript.
 
 ## Headline Theorems
 
@@ -98,14 +100,14 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 - `WOW199Challenge.conjecture199_of_universal_vertex`
 - `WOW199Challenge.unbounded_alpha_family`
 
-## Module Architecture (`76` Lean files, `157,363` lines total)
+## Module Architecture (`80` Lean files, `158,136` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
 | [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification ($\kappa \le 2$ baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
-| [`AxiomAudit.lean`](AxiomAudit.lean) | 295 | Kernel `#print axioms` audit across 239 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
-| [`WOW199.lean`](WOW199.lean) | 386 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
+| [`AxiomAudit.lean`](AxiomAudit.lean) | 304 | Kernel `#print axioms` audit across 247 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
+| [`WOW199.lean`](WOW199.lean) | 407 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
 | [`WOW199/TightCutBound.lean`](WOW199/TightCutBound.lean) | 560 | Size bound via two maximum rows of the component incidence matrix |
 | [`WOW199/TightCutCycle.lean`](WOW199/TightCutCycle.lean) | 185 | Alternating Hamiltonian cycle after protecting one row |
 | [`WOW199/TightCutLift.lean`](WOW199/TightCutLift.lean) | 195 | Opening the auxiliary cycle and orienting clique paths |
@@ -129,6 +131,10 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/PackingExchange.lean`](WOW199/PackingExchange.lean) | 155 | Releasing two prescribed endpoints by relocating triples |
 | [`WOW199/ExchangeBound.lean`](WOW199/ExchangeBound.lean) | 173 | Counting unused anchors to bound the number of centers with few available neighbors |
 | [`WOW199/JoinBound.lean`](WOW199/JoinBound.lean) | 300 | Traceability from independent-set degrees and either of the two packing inequalities |
+| [`WOW199/ApexBridge.lean`](WOW199/ApexBridge.lean) | 300 | Induced five-vertex paths with private leaves and forced equalities for disjoint neighborhoods |
+| [`WOW199/ApexDisjoint.lean`](WOW199/ApexDisjoint.lean) | 160 | Uncovered columns and pairwise intersection of rows on a large side |
+| [`WOW199/ApexSize.lean`](WOW199/ApexSize.lean) | 144 | Counting ordered row differences and bounding column degree sums |
+| [`WOW199/ApexBipartite.lean`](WOW199/ApexBipartite.lean) | 139 | Bipartite closure, spanning cycle and reinsertion of the deleted vertex |
 | [`WOW199/Defs.lean`](WOW199/Defs.lean) | 576 | `vertexConnectivity`, `largestInducedTreeSize`, induced-tree builders, walk/list helpers |
 | [`WOW199/ChvatalErdos.lean`](WOW199/ChvatalErdos.lean) | 1,101 | $\alpha \le 2$ decomposition, Menger-free Chvátal–Erdős traceability, $\operatorname{tree} \le 3$, universal-vertex stability |
 | [`WOW199/ToughnessAndExtremal.lean`](WOW199/ToughnessAndExtremal.lean) | 812 | Clique-separator toughness ($2c(G-S) \le |S| + 2\kappa + 1$) and unbounded-$\alpha$ family $M_m$ |
@@ -187,7 +193,7 @@ lake build Challenge
 lake env lean AxiomAudit.lean | diff -u AXIOM_AUDIT.log -
 ```
 
-All 239 audited headline theorems depend strictly on Lean 4's three standard logical axioms `[propext, Classical.choice, Quot.sound]` (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
+All 247 audited headline theorems depend strictly on Lean 4's three standard logical axioms `[propext, Classical.choice, Quot.sound]` (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
 
 The seven placeholders in `Challenge.lean` belong to the original specification. They produce warnings in its separate build. `Solution.lean` proves those seven statements and the audit checks their dependencies alongside the structural theorems.
 
