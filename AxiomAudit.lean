@@ -633,3 +633,15 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_longest_linear
 #print axioms WOW199.wow199_traceable_of_two_card_le_five_kappa_add_nine
 #print axioms WOW199.wow199_long_path_linear
+#print axioms WOW199.CycleSplice.endpoints
+#print axioms WOW199.IndependentClosure.open_edge
+#print axioms WOW199.IndependentClosure.split_sum
+#print axioms WOW199.IndependentClosure.maximal_edges
+#print axioms WOW199.IndependentClosure.closed_side
+#print axioms WOW199.IndependentClosure.strict_sum
+#print axioms WOW199.IndependentClosure.close_rows
+#print axioms WOW199.IndependentClosure.traceable_of_rows
+#print axioms WOW199.AnchoredPaths.Packed.thin
+#print axioms WOW199.traceable_of_row_packing
+#print axioms WOW199.traceable_of_degree_packing
+#print axioms WOW199.wow199_traceable_of_degree_packing

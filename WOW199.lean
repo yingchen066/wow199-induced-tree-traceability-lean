@@ -82,6 +82,7 @@ public import WOW199.LocalDeletions
 public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
 public import WOW199.JointOrder
+public import WOW199.RowPacking
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -520,6 +521,37 @@ theorem wow199_traceable_of_half_independent
     have hle := wow199_equality_cut_size G hconn hκ (by omega) S (by omega)
     exact wow199_traceable_of_balanced_independent G hconn hκ I hi he.symm (by omega)
   · exact wow199_traceable_of_majority_independent G hconn hκ I hi hgt
+
+open scoped Classical in
+/-- On the four units beyond the uniform bound, a packing in the input
+graph suffices. The independent-set alternative can be used at any order. -/
+theorem wow199_traceable_of_degree_packing
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (I : Finset α) (hi : G.IsIndepSet (I : Set α))
+    (hm : ∀ J : Finset α, G.IsIndepSet (J : Set α) → J.card ≤ I.card)
+    (hs : 2 * Fintype.card α ≤ 5 * vertexConnectivity G + 13 ∨
+      2 * Fintype.card α ≤ 2 * vertexConnectivity G + 3 * I.card + 1)
+    (hpack :
+      let S := Finset.univ \ I
+      let H := S.filter fun x => S.card < vertexConnectivity G + (I.filter (G.Adj x)).card
+      ∃ R T, AnchoredPaths.Packed G R T ∧ R ⊆ S \ H ∧ T ⊆ I ∧
+        I.card ≤ H.card + 1 + R.card) :
+    HasHamiltonianPath G := by
+  classical
+  by_cases h : I.card ≤ vertexConnectivity G + 3
+  · exact wow199_traceable_of_alpha_le_kappa_add_three G hc ht (fun J hj => (hm J hj).trans h)
+  by_cases he : Fintype.card α ≤ 2 * I.card
+  · exact wow199_traceable_of_half_independent G hc ht I hi he
+  let S := Finset.univ \ I
+  let H := S.filter fun x => S.card < vertexConnectivity G + (I.filter (G.Adj x)).card
+  have hv : S.card + I.card = Fintype.card α := by
+    rw [Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _),Finset.card_univ]
+  obtain ⟨R,T,p,hr,hT,hb⟩ := hpack
+  exact traceable_of_degree_packing (S := S) (H := H) hc hi hm
+    (Finset.union_sdiff_of_subset (Finset.subset_univ _)) Finset.disjoint_sdiff
+    (by omega) (by omega) (fun _ => Finset.mem_filter) p hr hT hb
 
 /-- If there is no Hamiltonian path, every nonempty independent set has
 strictly more neighbors than vertices, even if it and its neighbors cover G. -/

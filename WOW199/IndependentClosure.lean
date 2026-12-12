@@ -59,7 +59,7 @@ private lemma gap {P : List α} (hn : P.Nodup)
 
 variable [DecidableEq α] [Nonempty α]
 
-private lemma open_edge (hno : ¬ HasHamiltonianPath G)
+lemma open_edge (hno : ¬ HasHamiltonianPath G)
     (hyes : HasHamiltonianPath (G ⊔ edge x y)) :
     ∃ L R : List α, ∃ hl : L ≠ [], ∃ hr : R ≠ [],
       L.getLast hl = x ∧ R.head hr = y ∧ L.IsChain G.Adj ∧ R.IsChain G.Adj ∧
@@ -163,26 +163,51 @@ private lemma successor {L R : List α} (hl : L ≠ []) (hr : R ≠ [])
 
 variable [Fintype α]
 
-/-- Successors give a one-sided degree-sum bound for path closure. -/
-theorem degree_sum (hno : ¬ HasHamiltonianPath G) (hyes : HasHamiltonianPath (G ⊔ edge x y))
+/-- No successor can be the initial vertex of the first path, and
+that vertex cannot be adjacent to the initial vertex of the second. -/
+theorem split_sum (hno : ¬ HasHamiltonianPath G)
+    {L R : List α} (hl : L ≠ []) (hr : R ≠ [])
+    (hx : L.getLast hl = x) (hy : R.head hr = y) (hc : L.IsChain G.Adj)
+    (hd : R.IsChain G.Adj) (hn : (L ++ R).Nodup) (hm : ∀ v, v ∈ L ++ R)
     (I S : Finset α) (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = univ) :
     open scoped Classical in
-    (I.filter (G.Adj x)).card + (S.filter (G.Adj y)).card ≤ (S.erase y).card := by
+    (I.filter (G.Adj x)).card + (S.filter (G.Adj y)).card ≤
+      ((S.erase y).erase (L.head hl)).card := by
   classical
-  obtain ⟨L,R,hl,hr,hx,hy,hc,hd,hn,hm⟩ := open_edge hno hyes
+  let z := L.head hl
+  have hz : ¬G.Adj y z := by
+    intro e
+    apply hno
+    refine hasHamiltonianPath_of_chain (L.reverse ++ R)
+      ((List.Perm.append_right _ (List.reverse_perm L)).nodup_iff.mpr hn) ?_
+      (fun v => by simpa only [List.mem_append,List.mem_reverse] using List.mem_append.mp (hm v))
+    apply MinimumCut.append_chain (rev hc) hd
+    intro _ _
+    rw [List.getLast_reverse,hy]
+    exact e.symm
+  let C := (S.erase y).erase z
   let A := I.filter (G.Adj x)
   let B := S.filter (G.Adj y)
   have aux (a) (ha : a ∈ A) : ∃ b, (∃ U V : List α, L ++ R = U ++ a :: b :: V) ∧
-      b ∈ S.erase y \ B := by
+      b ∈ C \ B := by
     obtain ⟨ha',h⟩ := mem_filter.mp ha
     obtain ⟨b,hb,hab,hne,hna⟩ := successor hl hr hx hy hc hd hn hm hno h
     have hbs : b ∈ S := (mem_union.mp (hcov.symm ▸ mem_univ b : b ∈ I ∪ S)).resolve_left
       fun hbi => hi ha' hbi hab.ne hab
-    exact ⟨b,hb,mem_sdiff.mpr ⟨mem_erase.mpr ⟨hne,hbs⟩,fun h => hna (mem_filter.mp h).2⟩⟩
+    have hne' : b ≠ z := by
+      intro e
+      obtain ⟨i,hj,_,hjb⟩ := at_split hb
+      have h0 : (L ++ R)[0]'(by omega) = z := by
+        rw [← List.head_eq_getElem,List.head_append_of_ne_nil hl]
+        simp [hl]
+      have := hn.getElem_inj_iff.mp (hjb.trans (e.trans h0.symm))
+      omega
+    exact ⟨b,hb,mem_sdiff.mpr ⟨mem_erase.mpr ⟨hne',mem_erase.mpr ⟨hne,hbs⟩⟩,fun h => hna (mem_filter.mp h).2⟩⟩
   choose f hf hmem using aux
-  have hsub : B ⊆ S.erase y := fun v hv =>
-    mem_erase.mpr ⟨(mem_filter.mp hv).2.ne.symm,(mem_filter.mp hv).1⟩
-  have hle : A.card ≤ (S.erase y \ B).card := by
+  have hsub : B ⊆ C := fun v hv =>
+    mem_erase.mpr ⟨fun h => hz (h ▸ (mem_filter.mp hv).2),
+      mem_erase.mpr ⟨(mem_filter.mp hv).2.ne.symm,(mem_filter.mp hv).1⟩⟩
+  have hle : A.card ≤ (C \ B).card := by
     apply card_le_card_of_injOn (fun a => if ha : a ∈ A then f a ha else a)
     · intro a ha
       simpa only [mem_coe,dite_eq_left (show a ∈ A from ha)] using hmem a ha
@@ -196,18 +221,26 @@ theorem degree_sum (hno : ¬ HasHamiltonianPath G) (hyes : HasHamiltonianPath (G
       exact hia.symm.trans ((hn.getElem_inj_iff.mpr (by omega)).trans hjb)
   exact (Nat.add_le_add_right hle B.card).trans_eq (card_sdiff_add_card_eq_card hsub)
 
-/-- Close all edges compatible with keeping the specified set independent,
-stopping just before traceability. -/
-theorem maximal_extension (hno : ¬ HasHamiltonianPath G)
+/-- Successors give a one-sided degree-sum bound for path closure. -/
+theorem degree_sum (hno : ¬ HasHamiltonianPath G) (hyes : HasHamiltonianPath (G ⊔ edge x y))
     (I S : Finset α) (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = univ) :
     open scoped Classical in
+    (I.filter (G.Adj x)).card + (S.filter (G.Adj y)).card ≤ (S.erase y).card := by
+  classical
+  obtain ⟨L,R,hl,hr,hx,hy,hc,hd,hn,hm⟩ := open_edge hno hyes
+  exact (split_sum hno hl hr hx hy hc hd hn hm I S hi hcov).trans
+    (card_le_card (erase_subset _ _))
+
+omit [Nonempty α] in
+/-- Every allowed missing edge in this extension creates a spanning path. -/
+theorem maximal_edges (hno : ¬ HasHamiltonianPath G)
+    (I : Finset α) (hi : G.IsIndepSet (I : Set α)) :
     ∃ D : SimpleGraph α, G ≤ D ∧ D.IsIndepSet (I : Set α) ∧ ¬ HasHamiltonianPath D ∧
-      ∀ x ∉ I, ∀ y, x ≠ y → ¬ D.Adj x y →
-        (I.filter (D.Adj x)).card + (S.filter (D.Adj y)).card ≤ (S.erase y).card := by
+      ∀ x ∉ I, ∀ y, x ≠ y → ¬ D.Adj x y → HasHamiltonianPath (D ⊔ edge x y) := by
   classical
   let U := {D : SimpleGraph α | G ≤ D ∧ D.IsIndepSet (I : Set α) ∧ ¬ HasHamiltonianPath D}
   obtain ⟨D,⟨hgd,hdi,hnd⟩,hmax⟩ := U.toFinite.exists_maximal ⟨G,le_rfl,hi,hno⟩
-  refine ⟨D,hgd,hdi,hnd,fun x hx y hxy hn => degree_sum hnd ?_ I S hdi hcov⟩
+  refine ⟨D,hgd,hdi,hnd,fun x hx y hxy hn => ?_⟩
   by_contra h
   have hle : D ⊔ edge x y ≤ D := by
     refine hmax ⟨hgd.trans le_sup_left,?_,h⟩ le_sup_left
@@ -218,6 +251,18 @@ theorem maximal_extension (hno : ¬ HasHamiltonianPath G)
     · exact hx hu
     · exact hx hv
   exact hn (hle ((sup_adj _ _ _ _).mpr (.inr ((edge_adj _ _ _ _).mpr ⟨.inl ⟨rfl,rfl⟩,hxy⟩))))
+
+/-- Close all edges compatible with keeping the specified set independent,
+stopping just before traceability. -/
+theorem maximal_extension (hno : ¬ HasHamiltonianPath G)
+    (I S : Finset α) (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = univ) :
+    open scoped Classical in
+    ∃ D : SimpleGraph α, G ≤ D ∧ D.IsIndepSet (I : Set α) ∧ ¬ HasHamiltonianPath D ∧
+      ∀ x ∉ I, ∀ y, x ≠ y → ¬ D.Adj x y →
+        (I.filter (D.Adj x)).card + (S.filter (D.Adj y)).card ≤ (S.erase y).card := by
+  obtain ⟨D,hgd,hdi,hnd,h⟩ := maximal_edges hno I hi
+  exact ⟨D,hgd,hdi,hnd,fun x hx y hxy hn =>
+    degree_sum hnd (h x hx y hxy hn) I S hdi hcov⟩
 
 end IndependentClosure
 end WOW199

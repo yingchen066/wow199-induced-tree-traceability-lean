@@ -93,7 +93,7 @@ lemma cut {F : Finset α} (hne : F.Nonempty) (hf : F ⊆ B)
       exact v.2 (mem_sdiff.mpr ⟨hnb u.1 hu v.1 ha,hn⟩)
   exact hy (hf (stay p hx))
 
-private lemma endpoints (E : Finset α) (he : ∀ v, v ∈ E ↔ starts G B v)
+lemma endpoints (E : Finset α) (he : ∀ v, v ∈ E ↔ starts G B v)
     (hne : E ≠ B) (hout : ∃ v, v ∉ B) (hnb : ∀ u ∈ E, ∀ v, G.Adj u v → v ∈ B)
     (x : α) (hx : x ∈ E) :
     open scoped Classical in

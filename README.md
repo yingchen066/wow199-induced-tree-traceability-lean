@@ -2,6 +2,8 @@
 
 **The full conjecture remains open in this repository.** Write $k=\kappa(G)$, $n=|V(G)|$ and $i=\alpha(G)$. Under the original hypotheses, Lean now proves traceability whenever $2n\le 5k+9$ or $3n\le 7k+17$. The earlier $n\le 2k+8$ result continues to apply. The [independent-set argument](paper/independent-closure.md) now keeps every unrequested endpoint when moving disjoint three-vertex paths. Two free neighbors per affected center suffice to clear any pair outside the reserved endpoints.
 
+**A packing test on the original graph.** For a maximum independent set $I$, let $S=V(G)\setminus I$ and $H=\{x\in S:k+|N(x)\cap I|>|S|\}$. If $2n\le 5k+13$ or $2n\le 2k+3i+1$, [traceability follows](WOW199.lean) whenever there are $b$ vertex-disjoint three-vertex paths with ends in $I$, centers in $S\setminus H$ and $|H|+1+b\ge i$. [The proof](paper/strict-closure.md) gives a stronger completion inequality and checks all degrees in the input graph. Existence of the required packing beyond the uniform bound is open.
+
 **Using several omitted vertices at once.** Under the original hypotheses, [a longest path](WOW199.lean) has order $p\ge\min\{n,\lceil(5k+4)/2\rceil\}$. For arbitrary connected graphs, if $p<n$, $2p\le 5k+2$ and $i\le n-p+k+1$, all omitted vertices have the same $k$ neighbors. [The proof](paper/joint-replacements.md) combines replacement chains from different vertices and uses a common replacement position to insert two vertices while removing one.
 
 **Edges missed by longest paths.** In any finite connected graph, [a longest path missing both ends of an edge](WOW199/OutsideOrder.lean) has order at least $3k+2$. Thus every longest path meets every edge if $n\le3k+3$. If the smallest exterior component over all longest paths has order at least three, a longest path has order at least $4k+3$. The [proof](paper/longest-exterior.md) counts the shortest gaps by modifying the cut that separates the exterior from the path.
@@ -49,7 +51,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
 
 together with **unconditional all-$\kappa$ general-graph traceability for $\alpha(G) \le \kappa(G) + 3$** (`WOW199.wow199_traceable_of_alpha_le_kappa_add_three`) and **$|V(G)| \le 2\kappa(G) + 8$** (`WOW199.wow199_traceable_of_card_le_two_kappa_add_seven`, `wow199_traceable_of_card_le_two_kappa_add_eight`, strictly surpassing Jung's sharp 1-tough-join threshold $2\kappa + 5$ by $3$), **Universal Toughness** (all $\kappa \ge 1$), the **General-Separator Plotkin Defect Inequality**, the **Universal Non-Clique & Weighted Branch-Weight Bounds**, **Universal-Vertex Bigalke–Jung Hamiltonicity** ($\alpha \le \kappa + 2$), **Tight Scattering-1 & Extended Balanced-Partition Traceability** (including $(\kappa = 5, |I| = 9)$ and $(\kappa = 4, |I| = 8)$ via Strict Hall Expansion), **Generalized Bauer–Broersma–Veldman Impossibility** (all $\kappa \ge 3$), the **All-$\kappa$ $m = 1$ Structural Suite & Universal $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ Barriers**, and explicit infinite sharpness families ($M_m$, $G_k$ traceable-yet-non-Hamiltonian split graphs for all $k \ge 4$, cycle-blowup graphs $C_L(t; m)$ proving Universal Toughness slope $1$ is asymptotically sharp, and $K_s - P_3$ Jung-net graphs).
 
-All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **157 files / 164,045 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **159 files / 164,414 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
@@ -139,14 +141,14 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 - `WOW199Challenge.conjecture199_of_universal_vertex`
 - `WOW199Challenge.unbounded_alpha_family`
 
-## Module Architecture (`157` Lean files, `164,045` lines total)
+## Module Architecture (`159` Lean files, `164,414` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
 | [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification ($\kappa \le 2$ baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
-| [`AxiomAudit.lean`](AxiomAudit.lean) | 635 | Kernel `#print axioms` audit across 562 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
-| [`WOW199.lean`](WOW199.lean) | 1,161 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
+| [`AxiomAudit.lean`](AxiomAudit.lean) | 647 | Kernel `#print axioms` audit across 574 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
+| [`WOW199.lean`](WOW199.lean) | 1,193 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
 | [`WOW199/TightCutBound.lean`](WOW199/TightCutBound.lean) | 560 | Size bound via two maximum rows of the component incidence matrix |
 | [`WOW199/TightCutCycle.lean`](WOW199/TightCutCycle.lean) | 185 | Alternating Hamiltonian cycle after protecting one row |
 | [`WOW199/TightCutLift.lean`](WOW199/TightCutLift.lean) | 226 | Opening the auxiliary cycle and orienting clique paths |
@@ -240,11 +242,13 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/BlockGrowth.lean`](WOW199/BlockGrowth.lean) | 258 | Extending a path by whole parts and finding a common obstruction for all omitted parts |
 | [`WOW199/ThreeParts.lean`](WOW199/ThreeParts.lean) | 363 | The middle part of a chain, restrictions on cyclic successors and counting isolated vertices |
 | [`WOW199/ThreeFactor.lean`](WOW199/ThreeFactor.lean) | 148 | Order bounds for partitions into three Hamiltonian parts and 2-factors with three cycles |
-| [`WOW199/IndependentClosure.lean`](WOW199/IndependentClosure.lean) | 223 | Degree-sum bound by reversing path segments at a missing edge |
+| [`WOW199/IndependentClosure.lean`](WOW199/IndependentClosure.lean) | 268 | Degree-sum bound by reversing path segments at a missing edge |
 | [`WOW199/AnchoredPaths.lean`](WOW199/AnchoredPaths.lean) | 226 | Independent initial vertices and Hall matching into a maximum independent set |
 | [`WOW199/PairPacking.lean`](WOW199/PairPacking.lean) | 203 | A path cover with one fewer part per disjoint triple and a complete join construction |
 | [`WOW199/PackingExchange.lean`](WOW199/PackingExchange.lean) | 174 | Releasing two prescribed endpoints by relocating triples |
 | [`WOW199/ExchangeBound.lean`](WOW199/ExchangeBound.lean) | 166 | Counting unused anchors to bound the number of centers with few available neighbors |
+| [`WOW199/StrictClosure.lean`](WOW199/StrictClosure.lean) | 178 | A stronger closure inequality using the head of the first path and all endpoints of the second |
+| [`WOW199/RowPacking.lean`](WOW199/RowPacking.lean) | 102 | Traceability from disjoint three-vertex paths chosen before completing the join |
 | [`WOW199/JoinBound.lean`](WOW199/JoinBound.lean) | 300 | Traceability from independent-set degrees and either of the two packing inequalities |
 | [`WOW199/ApexBridge.lean`](WOW199/ApexBridge.lean) | 300 | Induced five-vertex paths with private leaves and forced equalities for disjoint neighborhoods |
 | [`WOW199/ApexDisjoint.lean`](WOW199/ApexDisjoint.lean) | 160 | Uncovered columns and pairwise intersection of rows on a large side |
@@ -309,7 +313,7 @@ lake build Challenge
 lake env lean AxiomAudit.lean | diff -u AXIOM_AUDIT.log -
 ```
 
-The 562 audited theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Nine avoid `Classical.choice`, including four that require no axioms (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
+The 574 audited theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Nine avoid `Classical.choice`, including four that require no axioms (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
 
 The seven placeholders in `Challenge.lean` belong to the original specification. They produce warnings in its separate build. `Solution.lean` proves those seven statements and the audit checks their dependencies alongside the structural theorems.
 
