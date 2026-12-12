@@ -75,20 +75,22 @@ private lemma orient (D : Finset α) (hne : D.Nonempty) (hcl : G.IsClique (D : S
     · exact ((h x (.inr hx)).2 he _ ((hmem _).mp (List.getLast_mem hb))).symm
 
 
-/-- Expand each column once. Prepend its preceding row except for the
-initial dummy, so that all junctions are genuine edges of G. -/
-theorem lift_cycle [Nonempty α] {m : ℕ} (hm : 2 ≤ m)
+/-- Open a cyclic order at index zero and traverse the clique blocks.
+The optional first row lets the same proof handle a padded cycle.
+Each block can have its own exceptional neighbor. -/
+theorem lift_order [Nonempty α] {m : ℕ} [NeZero m] (hm : 2 ≤ m)
     (D : Y → Finset α) (hne : ∀ c, (D c).Nonempty)
     (hcl : ∀ c, G.IsClique (D c : Set α)) (hout : ∀ c, Disjoint (D c) S)
     (hsep : ∀ c d, c ≠ d → Disjoint (D c) (D d))
     (hcov : ∀ u, u ∉ S → ∃ c, u ∈ D c)
-    (a : ↥S) (N : ↥S → Finset Y)
-    (hadj : ∀ x c, c ∈ N x → (∃ u ∈ D c, G.Adj x.1 u) ∧
-      (x ≠ a → ∀ u ∈ D c, G.Adj x.1 u))
-    (hh : HasBipHamCycle m (padded N)) : HasHamiltonianPath G := by
+    (f : Fin m → Option ↥S) (g : Fin m ≃ Y)
+    (hinj : Function.Injective f) (hcovS : ∀ x, ∃ i, f i = some x)
+    (hpos : ∀ i, i ≠ 0 → ∃ x, f i = some x)
+    (hadj : ∀ i, ∃ a : ↥S, ∀ x : ↥S,
+      f i = some x ∨ (finNext i ≠ 0 ∧ f (finNext i) = some x) →
+      (∃ u ∈ D (g i), G.Adj x.1 u) ∧
+        (x ≠ a → ∀ u ∈ D (g i), G.Adj x.1 u)) : HasHamiltonianPath G := by
   classical
-  let : NeZero m := ⟨by omega⟩
-  obtain ⟨f,g,hf,hcy⟩ := start_at_dummy N hh
   have hnext (i : Fin m) : i ≠ finNext i := by
     intro h
     have he := congrArg Fin.val h
@@ -98,15 +100,19 @@ theorem lift_cycle [Nonempty α] {m : ℕ} (hm : 2 ≤ m)
       omega
     · rw [show i.val + 1 = m by omega, Nat.mod_self] at he
       omega
-  have hor (i : Fin m) := orient (G := G) (D (g i)) (hne _) (hcl _) a (f i) (f (finNext i))
-    (fun h => hnext i (f.injective h)) (fun x hx => hadj x _ (by
-      rcases hx with hx | hx
-      · have hv := (hcy i).1
-        rw [hx] at hv
-        exact hv
-      · have hv := (hcy i).2
-        rw [hx] at hv
-        exact hv))
+  let r (i : Fin m) := if finNext i = 0 then none else f (finNext i)
+  have hr (i : Fin m) (x : ↥S) : r i = some x ↔ finNext i ≠ 0 ∧ f (finNext i) = some x := by
+    by_cases hi : finNext i = 0 <;> simp [r,hi]
+  have hdiff (i : Fin m) : f i ≠ r i := by
+    unfold r
+    split
+    · rename_i he
+      obtain ⟨x,hx⟩ := hpos i (he ▸ hnext i)
+      simp [hx]
+    · exact fun h => hnext i (hinj h)
+  choose a ha using hadj
+  have hor (i : Fin m) := orient (G := G) (D (g i)) (hne _) (hcl _) (a i) (f i) (r i)
+    (hdiff i) (fun x hx => ha i x (hx.imp id (hr i x).mp))
   choose B hB hnd hch hmem hleft hright using hor
   let row : Option ↥S → List α := fun o => (o.map Subtype.val).toList
   let block := fun i => row (f i) ++ B i
@@ -150,7 +156,7 @@ theorem lift_cycle [Nonempty α] {m : ℕ} (hm : 2 ≤ m)
       obtain ⟨y,hy,huy⟩ := (hrow j u).mp hj
       have he : x = y := Subtype.ext (hux.symm.trans huy)
       subst y
-      exact hneij (f.injective (hx.trans hy.symm))
+      exact hneij (hinj (hx.trans hy.symm))
     · exact disjoint_left.mp (hout _) ((hmem j _).mp hj) (hrout i _ hi)
     · exact disjoint_left.mp (hout _) ((hmem i _).mp hi) (hrout j _ hj)
     · exact disjoint_left.mp (hsep _ _ (fun h => hneij (g.injective h)))
@@ -165,12 +171,8 @@ theorem lift_cycle [Nonempty α] {m : ℕ} (hm : 2 ≤ m)
     let j : Fin m := ⟨i,by omega⟩
     let t : Fin m := ⟨i+1,hi'⟩
     have hj : finNext j = t := Fin.ext (Nat.mod_eq_of_lt hi')
-    obtain ⟨x,hx⟩ : ∃ x, f t = some x := by
-      cases he : f t with
-      | some x => exact ⟨x,rfl⟩
-      | none =>
-        have ht := congrArg Fin.val (f.injective (he.trans hf.symm))
-        simp [t] at ht
+    have ht : t ≠ 0 := by intro h; have := congrArg Fin.val h; simp [t] at this
+    obtain ⟨x,hx⟩ := hpos t ht
     intro u hu v hv
     simp only [L,List.getElem_ofFn] at hu hv
     change u ∈ (block j).getLast? at hu
@@ -181,15 +183,44 @@ theorem lift_cycle [Nonempty α] {m : ℕ} (hm : 2 ≤ m)
     have hu' := (Option.mem_some_iff.mp hu).symm
     simp [block,hx,row] at hv
     rw [hu',← hv]
-    exact hright j x (hj.symm ▸ hx)
+    exact hright j x ((hr j x).mpr (by rw [hj]; exact ⟨ht,hx⟩))
   · intro u
     apply List.mem_flatten.mpr
     by_cases hu : u ∈ S
-    · obtain ⟨i,hi⟩ := f.surjective (some ⟨u,hu⟩)
+    · obtain ⟨i,hi⟩ := hcovS ⟨u,hu⟩
       exact ⟨block i, List.mem_ofFn.mpr ⟨i,rfl⟩,
         List.mem_append.mpr (.inl ((hrow i u).mpr ⟨⟨u,hu⟩,hi,rfl⟩))⟩
     · obtain ⟨c,hc⟩ := hcov u hu
       obtain ⟨i,rfl⟩ := g.surjective c
       exact ⟨block i, List.mem_ofFn.mpr ⟨i,rfl⟩, List.mem_append.mpr (.inr ((hmem i _).mpr hc))⟩
+
+/-- Expand each column once. Prepend its preceding row except for the
+initial dummy, so that all junctions are genuine edges of G. -/
+theorem lift_cycle [Nonempty α] {m : ℕ} (hm : 2 ≤ m)
+    (D : Y → Finset α) (hne : ∀ c, (D c).Nonempty)
+    (hcl : ∀ c, G.IsClique (D c : Set α)) (hout : ∀ c, Disjoint (D c) S)
+    (hsep : ∀ c d, c ≠ d → Disjoint (D c) (D d))
+    (hcov : ∀ u, u ∉ S → ∃ c, u ∈ D c)
+    (a : ↥S) (N : ↥S → Finset Y)
+    (hadj : ∀ x c, c ∈ N x → (∃ u ∈ D c, G.Adj x.1 u) ∧
+      (x ≠ a → ∀ u ∈ D c, G.Adj x.1 u))
+    (hh : HasBipHamCycle m (padded N)) : HasHamiltonianPath G := by
+  classical
+  let : NeZero m := ⟨by omega⟩
+  obtain ⟨f,g,hf,hcy⟩ := start_at_dummy N hh
+  apply lift_order hm D hne hcl hout hsep hcov f g f.injective (fun x => f.surjective (some x))
+  · intro i hi
+    cases he : f i with
+    | some x => exact ⟨x,rfl⟩
+    | none => exact (hi (f.injective (he.trans hf.symm))).elim
+  intro i
+  refine ⟨a,fun x hx => hadj x _ ?_⟩
+  rcases hx with hx | ⟨_,hx⟩
+  · have hv := (hcy i).1
+    rw [hx] at hv
+    exact hv
+  · have hv := (hcy i).2
+    rw [hx] at hv
+    exact hv
 
 end WOW199.TightCut

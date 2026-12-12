@@ -6,7 +6,7 @@ module
 public import WOW199.TightCutBound
 
 /-!
-# Incidences of an equality cut larger than twice the connectivity
+# Incidences of an equality cut of size at least twice the connectivity
 
 The rows are the deleted vertices and the columns are the components.
 A full row meets k+1 columns. The natural-number statements here are
@@ -23,7 +23,6 @@ variable {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
 
 structure Rows (M : X → Finset Y) (k r : ℕ) : Prop where
   hk : 4 ≤ k
-  hr : 1 ≤ r
   rows : Fintype.card X = 2*k+r
   cols : Fintype.card Y = 2*k+r
   lower : ∀ c, k ≤ (univ.filter fun x => c ∈ M x).card

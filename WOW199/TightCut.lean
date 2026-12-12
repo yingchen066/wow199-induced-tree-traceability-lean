@@ -97,6 +97,69 @@ private lemma tight_branch (G : SimpleGraph α) (S : Finset α) (x : ↥S)
   apply le_csSup _ (show ∃ U : Finset α, U.card = T.card ∧ _ from ⟨T,rfl,hc,ht⟩)
   exact ⟨Fintype.card α, fun n ⟨U,hu,_⟩ => hu ▸ card_le_univ _⟩
 
+omit [Nontrivial α] in
+/-- Each contact with a clique costs one vertex of a branch, and each
+contact missing part of the clique costs at least one more. -/
+lemma clique_incidence_bound (G : SimpleGraph α)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (S : Finset α) (D : (G.induce ((S : Set α)ᶜ)).ConnectedComponent → Finset α)
+    (hD : ∀ c u, u ∈ D c ↔ ∃ hu : u ∉ S,
+      (G.induce ((S : Set α)ᶜ)).connectedComponentMk ⟨u,hu⟩ = c)
+    (hcl : ∀ c, G.IsClique (D c : Set α)) :
+    open scoped Classical in
+    let M := fun x : ↥S => compNbhd G S x.1
+    let F := fun x : ↥S => (M x).filter fun c => ∀ u ∈ D c, G.Adj x.1 u
+    ∀ x, (M x).card + ((M x).card - (F x).card) ≤ vertexConnectivity G + 1 := by
+  classical
+  intro M F
+  have hadj : ∀ x c, c ∈ M x → ∃ u ∈ D c, G.Adj x.1 u := by
+    intro x c h
+    obtain ⟨u,hu,ha⟩ := mem_compNbhd.mp h
+    exact ⟨u.1,(hD _ _).mpr ⟨u.2,hu⟩,ha⟩
+  intro x
+  have hpt : ∀ c ∈ M x, 1 + (if c ∈ M x \ F x then 1 else 0 : ℕ) ≤
+      compBranchWeight G S x.1 c := by
+    intro c hcm
+    obtain ⟨u,hu,hxu⟩ := hadj x c hcm
+    have ht : (G.induce ((insert x.1 {u} : Finset α) : Set α)).IsTree :=
+      isTree_induce_star _ _ (by simpa using hxu) (by
+        intro a ha b hb hab
+        exact (hab ((mem_singleton.mp ha).trans (mem_singleton.mp hb).symm)).elim)
+    split
+    · rename_i hmiss
+      have hnot : ¬∀ v ∈ D c, G.Adj x.1 v :=
+        fun h => (mem_sdiff.mp hmiss).2 (mem_filter.mpr ⟨hcm,h⟩)
+      push Not at hnot
+      obtain ⟨v,hv,hxv⟩ := hnot
+      have hvu : v ≠ u := fun he => hxv (he.symm ▸ hxu)
+      have hvx : v ≠ x.1 := fun he => ((hD _ _).mp hv).choose (he.symm ▸ x.2)
+      have ht' := isTree_induce_insert_of_unique_adj ht
+        (show v ∉ (insert x.1 {u} : Finset α) by simp [hvu,hvx])
+        (mem_insert_of_mem (mem_singleton_self u)) (hcl c hv hu hvu) (by
+          intro b hb ha
+          rcases mem_insert.mp hb with rfl | hb
+          · exact (hxv ha.symm).elim
+          · exact mem_singleton.mp hb)
+      rw [insert_comm] at ht'
+      have hle := tight_branch G S x c {v,u} (by
+        intro b hb
+        apply (hD _ _).mp
+        rcases mem_insert.mp hb with rfl | hb
+        · exact hv
+        · exact (mem_singleton.mp hb).symm ▸ hu) ht'
+      rw [card_pair hvu] at hle
+      exact hle
+    · have hle := tight_branch G S x c {u} (by
+        intro b hb
+        rw [mem_singleton.mp hb]
+        exact (hD _ _).mp hu) ht
+      simpa using hle
+  have hsum := (sum_le_sum hpt).trans (universal_branch_weight_bound G hκ S x.1 x.2)
+  rw [sum_add_distrib, sum_const, smul_eq_mul, mul_one, sum_boole, Nat.cast_id,
+    filter_mem_eq_inter, inter_eq_right.mpr sdiff_subset,
+    card_sdiff_of_subset (show F x ⊆ M x from filter_subset _ _)] at hsum
+  exact hsum
+
 /-- WOWII 199 holds for every graph with a nonempty cut attaining the
 traceability component bound, including non-clique cuts and nonuniform attachments. -/
 theorem wow199_traceable_of_scattering_one (G : SimpleGraph α) (hconn : G.Connected)
@@ -130,50 +193,7 @@ theorem wow199_traceable_of_scattering_one (G : SimpleGraph α) (hconn : G.Conne
     intro x c h
     obtain ⟨u,hu,ha⟩ := mem_compNbhd.mp h
     exact ⟨u.1,(hD _ _).mpr ⟨u.2,hu⟩,ha⟩
-  have hw : ∀ x, (M x).card + ((M x).card - (F x).card) ≤ k+1 := by
-    intro x
-    have hpt : ∀ c ∈ M x, 1 + (if c ∈ M x \ F x then 1 else 0 : ℕ) ≤
-        compBranchWeight G S x.1 c := by
-      intro c hcm
-      obtain ⟨u,hu,hxu⟩ := hadj x c hcm
-      have ht : (G.induce ((insert x.1 {u} : Finset α) : Set α)).IsTree :=
-        isTree_induce_star _ _ (by simpa using hxu) (by
-          intro a ha b hb hab
-          exact (hab ((mem_singleton.mp ha).trans (mem_singleton.mp hb).symm)).elim)
-      split
-      · rename_i hmiss
-        have hnot : ¬∀ v ∈ D c, G.Adj x.1 v :=
-          fun h => (mem_sdiff.mp hmiss).2 (mem_filter.mpr ⟨hcm,h⟩)
-        push Not at hnot
-        obtain ⟨v,hv,hxv⟩ := hnot
-        have hvu : v ≠ u := fun he => hxv (he.symm ▸ hxu)
-        have hvx : v ≠ x.1 := fun he => ((hD _ _).mp hv).choose (he.symm ▸ x.2)
-        have ht' := isTree_induce_insert_of_unique_adj ht
-          (show v ∉ (insert x.1 {u} : Finset α) by simp [hvu,hvx])
-          (mem_insert_of_mem (mem_singleton_self u)) (hcl c hv hu hvu) (by
-            intro b hb ha
-            rcases mem_insert.mp hb with rfl | hb
-            · exact (hxv ha.symm).elim
-            · exact mem_singleton.mp hb)
-        rw [insert_comm] at ht'
-        have hle := tight_branch G S x c {v,u} (by
-          intro b hb
-          apply (hD _ _).mp
-          rcases mem_insert.mp hb with rfl | hb
-          · exact hv
-          · exact (mem_singleton.mp hb).symm ▸ hu) ht'
-        rw [card_pair hvu] at hle
-        exact hle
-      · have hle := tight_branch G S x c {u} (by
-          intro b hb
-          rw [mem_singleton.mp hb]
-          exact (hD _ _).mp hu) ht
-        simpa using hle
-    have hsum := (sum_le_sum hpt).trans (universal_branch_weight_bound G hκ S x.1 x.2)
-    rw [sum_add_distrib, sum_const, smul_eq_mul, mul_one, sum_boole, Nat.cast_id,
-      filter_mem_eq_inter, inter_eq_right.mpr sdiff_subset,
-      card_sdiff_of_subset (show F x ⊆ M x from filter_subset _ _)] at hsum
-    exact hsum
+  have hw := clique_incidence_bound G hκ S D hD hcl
   obtain ⟨a,N,hN,hfull,hham⟩ := TightCut.protected_cycle (k := k) (by omega)
     (by rw [Fintype.card_coe]; exact hs) (by rw [Fintype.card_coe]; exact hc)
     M F (fun _ => filter_subset _ _) hw (tight_column_degree G S hsep)

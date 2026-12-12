@@ -26,7 +26,7 @@ variable {M : X → Finset Y} {k r : ℕ} (h : Rows M k r)
 
 include h
 
-private lemma short_block {x y : X} (hy : Extreme M k y)
+private lemma short_block (hr : 1 ≤ r) {x y : X} (hy : Extreme M k y)
     (hx : x ∈ big M k) (hxy : Disjoint (M x) (M y))
     (U : Finset Y) (hu : 3 ≤ U.card) (hsmall : U.card ≤ k)
     (hu₁ : ∀ u, k ≤ (M u).card → Disjoint (M u) (M y) → U ⊆ M u)
@@ -79,14 +79,14 @@ private lemma short_block {x y : X} (hy : Extreme M k y)
     apply Nat.le_of_mul_le_mul_left _ (show 0 < k-1 by omega)
     linarith only [ht, Nat.mul_le_mul_left U.card h₁, Nat.mul_le_mul_left U.card h₂,
       Nat.mul_le_mul_left (k-1) (h.upper_cols U)]
-  have hh := h.scarce hy
+  have hh := h.scarce hr hy
   have hlow : (low M k).card ≤ k := by omega
   linarith only [hl,hh,Nat.mul_le_mul_right k hu,
     Nat.mul_le_mul_left (U.card-3) hlow,congrArg (· * k) (Nat.sub_add_cancel hu),
     congrArg (· * (low M k).card) (Nat.sub_add_cancel hu)]
 
-theorem impossible : False := by
-  obtain ⟨y,hy₁,hy₂⟩ := h.extreme
+theorem impossible (hr : 1 ≤ r) : False := by
+  obtain ⟨y,hy₁,hy₂⟩ := h.extreme hr
   have hy : Extreme M k y := ⟨hy₁,hy₂⟩
   obtain ⟨x,hx,hxy⟩ := in_bad.mp hy₁
   let A := (big M k).filter fun u => ¬ Disjoint (M u) (M y)
@@ -106,11 +106,10 @@ theorem impossible : False := by
     have := h.hk
     omega
   by_cases hs : U.card ≤ k
-  · exact h.short_block hy hx hxy U hu hs hu₁ hu₂
+  · exact h.short_block hr hy hx hxy U hu hs hu₁ hu₂
   have he : U = M x := eq_of_subset_of_card_le hsub (by omega)
   have hlt : (M x ∪ M y).card < (univ : Finset Y).card := by
     rw [card_union_of_disjoint hxy, card_univ, h.cols]
-    have := h.hr
     omega
   obtain ⟨c,_,hc⟩ := exists_mem_notMem_of_card_lt_card hlt
   have hlow : (univ.filter fun u => c ∈ M u) ⊆ low M k := by
@@ -125,7 +124,7 @@ theorem impossible : False := by
     · have hc' : c ∈ M u \ M y := mem_sdiff.mpr ⟨hcu, fun hg => hc (mem_union_right _ hg)⟩
       exact mem_union_left _ (hsub (hu₂ u (h.cross_full hy ha hd) hd hc'))
   have := (h.lower c).trans (card_le_card hlow)
-  have := h.scarce hy
+  have := h.scarce hr hy
   omega
 
 end Equality.Rows
@@ -133,19 +132,19 @@ end Equality.Rows
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
 
-/-- Every equality cut has at most twice the connectivity many vertices.
-There is no hypothesis of nontraceability or of independence on either side. -/
-theorem wow199_equality_cut_size (G : SimpleGraph α) (hconn : G.Connected)
+/-- Translate the graph bounds to a family of rows. This includes the boundary
+at precisely twice the connectivity. -/
+lemma Equality.rows_of_cut (G : SimpleGraph α) (hconn : G.Connected)
     (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
     (hk : 4 ≤ vertexConnectivity G) (S : Finset α)
-    (he : Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card) :
-    S.card ≤ 2*vertexConnectivity G := by
+    (he : Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card)
+    [Fintype (G.induce ((S : Set α)ᶜ)).ConnectedComponent]
+    {r : ℕ} (hr : S.card = 2*vertexConnectivity G+r) :
+    Rows (fun x : ↥S => compNbhd G S x.1) (vertexConnectivity G) r := by
   classical
   let H := G.induce ((S : Set α)ᶜ)
-  let : Finite H.ConnectedComponent := Finite.of_surjective H.connectedComponentMk Quot.exists_rep
-  let : Fintype H.ConnectedComponent := Fintype.ofFinite _
   set k := vertexConnectivity G
-  by_contra! hs
+  have hs : 2*k ≤ S.card := by omega
   have ht : largestInducedTreeSize G ≤ k+2 := by omega
   have hsep : 2 ≤ Nat.card H.ConnectedComponent := by rw [he]; omega
   have hu : ∀ x ∈ S, (compNbhd G S x).card ≤ k+1 :=
@@ -153,8 +152,6 @@ theorem wow199_equality_cut_size (G : SimpleGraph α) (hconn : G.Connected)
   obtain ⟨hp,_,hd⟩ := componentNeighborhood_bounds_with_bridge G hconn
     (by omega : 1 ≤ k) ht S hu
   let M := fun x : ↥S => compNbhd G S x.1
-  let r := S.card - 2*k
-  have hr : S.card = 2*k+r := by unfold r; omega
   have hf : (big M k).Nonempty := by
     by_contra! hn
     have hle : ∀ x ∈ S, (compNbhd G S x).card ≤ k := by
@@ -176,8 +173,8 @@ theorem wow199_equality_cut_size (G : SimpleGraph α) (hconn : G.Connected)
     have heq : M x = ∅ := disjoint_self.mp hdis
     rw [heq,card_empty] at this
     omega
-  apply Equality.Rows.impossible (M := M) (k := k) (r := r)
-  refine ⟨hk,by omega,by rw [Fintype.card_coe, hr], ?_, tight_column_degree G S hsep,
+  change Equality.Rows M k r
+  refine ⟨hk,by rw [Fintype.card_coe, hr], ?_, tight_column_degree G S hsep,
     fun x => hu x.1 x.2, hf, ?_, ?_, ?_, ?_⟩
   · change Fintype.card H.ConnectedComponent = _
     rw [← Nat.card_eq_fintype_card,he,hr]
@@ -208,6 +205,23 @@ theorem wow199_equality_cut_size (G : SimpleGraph α) (hconn : G.Connected)
     have hx' := in_big.mp hx
     obtain ⟨z,hz,hz',hzy⟩ := (hd _ x.2 _ y.2 (hne x hx y hdis) hdis).2 rfl hx' hh
     exact ⟨⟨z,hz⟩,in_big.mpr hz',hzy⟩
+
+/-- Every equality cut has at most twice the connectivity many vertices.
+There is no hypothesis of nontraceability or of independence on either side. -/
+theorem wow199_equality_cut_size (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hk : 4 ≤ vertexConnectivity G) (S : Finset α)
+    (he : Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card) :
+    S.card ≤ 2*vertexConnectivity G := by
+  classical
+  let H := G.induce ((S : Set α)ᶜ)
+  let : Finite H.ConnectedComponent := Finite.of_surjective H.connectedComponentMk Quot.exists_rep
+  let : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  set k := vertexConnectivity G
+  by_contra! hs
+  let r := S.card - 2*k
+  have hr : S.card = 2*k+r := by unfold r; omega
+  exact (Equality.rows_of_cut G hconn hκ hk S he hr).impossible (by omega)
 
 /-- Strict component inequality on the entire range |S| > 2κ. -/
 theorem wow199_large_cut_strict (G : SimpleGraph α) (hconn : G.Connected)

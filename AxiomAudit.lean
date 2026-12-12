@@ -362,3 +362,13 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_equality_cut_pair
 #print axioms WOW199.wow199_equality_cut_branch
 #print axioms WOW199.wow199_equality_cut_attachments
+-- Traceability at c(G−S) = |S| = 2κ
+#print axioms WOW199.Equality.Rows.majority
+#print axioms WOW199.Equality.Rows.deficit
+#print axioms WOW199.Equality.Rows.protected_cycle
+#print axioms WOW199.TightCut.lift_two
+#print axioms WOW199.wow199_boundary_full_rows
+#print axioms WOW199.wow199_boundary_attachments
+#print axioms WOW199.wow199_traceable_of_boundary_equality
+#print axioms WOW199.wow199_strict_of_large_cut_of_not_traceable
+#print axioms WOW199.wow199_traceable_of_large_cut

@@ -59,6 +59,7 @@ public import WOW199.Expansion
 public import WOW199.CutIncidence
 public import WOW199.EqualityCut
 public import WOW199.EqualityPair
+public import WOW199.BoundaryCut
 public import WOW199.PrescribedCycle
 public import WOW199.MinimumCut
 public import WOW199.BalancedClosure
@@ -201,6 +202,7 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
    `WOW199.MinimumCut` settles equality at minimum vertex cuts for κ ≥ 4.
    `WOW199.EqualityPair` proves that all but at most one component of any
    equality cut are cliques with a complete attachment in a row of degree at least κ.
+   `WOW199.BoundaryCut` proves traceability whenever c(G−S) = |S| = 2κ.
    `WOW199.ComponentBudget` counts groups of deleted vertices by incidences.
    `WOW199.Expansion` proves the independent set expansion below.
    `WOW199.FactorCut`, `WOW199.ToughBudget` and `WOW199.FactorCriterion`
@@ -442,6 +444,20 @@ theorem wow199_strict_independent_expansion
   rw [he heq, Finset.card_univ] at hc
   omega
 
+/-- Deleting at least twice the connectivity and leaving at least
+as many components as deleted vertices forces traceability. -/
+theorem wow199_traceable_of_large_cut
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (S : Finset α) (hs : 2*vertexConnectivity G ≤ S.card)
+    (hc : S.card ≤ Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent) :
+    HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_contra hno
+  exact hc.not_gt (wow199_strict_of_large_cut_of_not_traceable G hconn hκ (by omega) S hno hs)
+
 /-- An equality cut in a counterexample must have a row touching κ+1
 components and has fewer than 4κ vertices. -/
 theorem wow199_equality_cut_of_not_traceable
@@ -520,7 +536,7 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
   equality_cut : ∀ S : Finset α, 2 ≤ S.card →
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card →
       let k := vertexConnectivity G
-      S.card ≤ 2*k ∧ ∃ x ∈ S, (compNbhd G S x).card = k+1
+      S.card < 2*k ∧ ∃ x ∈ S, (compNbhd G S x).card = k+1
   one_tough : ∀ S : Finset α, S.Nonempty →
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent ≤ S.card
   minimum_cut : ∀ S : Finset α, S.card = vertexConnectivity G →
@@ -564,7 +580,7 @@ theorem wow199_counterexample_constraints
   have ht := wow199_one_tough_of_not_traceable G hconn hκ hno
   refine ⟨hk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     wow199_independent_ratio G hconn hκ (by omega),
-    fun S hs hc => ⟨wow199_equality_cut_size G hconn hκ hk S hc,
+    fun S hs hc => ⟨lt_of_not_ge fun h => hno (wow199_traceable_of_large_cut G hconn hκ S h hc.ge),
       (wow199_equality_cut_of_not_traceable G hconn hκ hno S hs hc).2⟩,
     ht, ?_, wow199_strict_independent_expansion G hconn hκ hno,
     wow199_one_tough_two_factor_criterion G hconn hκ hk ht,

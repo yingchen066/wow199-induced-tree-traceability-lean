@@ -280,7 +280,7 @@ lemma edge_contra (hn : ∀ v ∈ bad M k, (M v).card + 2 ≤ k) : False := by
 
 end Rows
 
-lemma Rows.extreme {r : ℕ} (h : Rows M k r) :
+lemma Rows.extreme {r : ℕ} (h : Rows M k r) (hr : 1 ≤ r) :
     ∃ y ∈ bad M k, (M y).card + 1 = k := by
   by_contra! hn
   have hd : ∀ y ∈ bad M k, (M y).card + 2 ≤ k := by
@@ -289,7 +289,7 @@ lemma Rows.extreme {r : ℕ} (h : Rows M k r) :
     obtain ⟨x,hx,ha⟩ := in_bad.mp hy
     have := h.far _ hx _ ha
     omega
-  rcases (show r = 1 ∨ 2 ≤ r by have := h.hr; omega) with he|he
+  rcases (show r = 1 ∨ 2 ≤ r by omega) with he|he
   · subst r; exact h.edge_contra hd
   · exact h.large_contra he hd
 

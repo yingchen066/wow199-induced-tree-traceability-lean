@@ -73,7 +73,7 @@ lemma contains (hy : Extreme M k y) (hz : z ∈ big M k)
   rw [← he]
   exact inter_subset_right
 
-private lemma common_impossible (U : Finset Y) (hu : 3 ≤ U.card)
+private lemma common_impossible (hr : 1 ≤ r) (U : Finset Y) (hu : 3 ≤ U.card)
     (hs : ∀ v, k ≤ (M v).card → U ⊆ M v) : False := by
   have hpt : ∀ v, U.card ≤ (U ∩ M v).card + (if v ∈ low M k then U.card else 0) := by
     intro v
@@ -88,10 +88,10 @@ private lemma common_impossible (U : Finset Y) (hu : 3 ≤ U.card)
   have hl := h.debt_bound ∅ (by simp)
   rw [card_empty] at hl
   have he : 2*E M k ≤ U.card * E M k := Nat.mul_le_mul_right _ (by omega)
-  have hr := Nat.mul_pos h.hr (by omega : 0 < U.card)
+  have hr := Nat.mul_pos hr (by omega : 0 < U.card)
   linarith only [h.upper_cols U, hh, Nat.mul_le_mul_right U.card hl, he,hr]
 
-private lemma separate (hy : Extreme M k y) (hv : Extreme M k v)
+private lemma separate (hr : 1 ≤ r) (hy : Extreme M k y) (hv : Extreme M k v)
     (hz : z ∈ big M k) (hzy : ¬ Disjoint (M z) (M y)) (hzv : Disjoint (M z) (M v))
     (hn : ∀ w ∈ big M k, ¬ Disjoint (M w) (M y) → Disjoint (M w) (M v)) :
     False := by
@@ -103,7 +103,7 @@ private lemma separate (hy : Extreme M k y) (hv : Extreme M k v)
     exact mem_sdiff.mpr ⟨h.contains hy hz hzy hb' hby hc,
       disjoint_left.mp hzv (mem_sdiff.mp hc).1⟩
   have hsize := (h.split_row hy hz hzy).2
-  apply h.common_impossible (M z \ M y) (by have := h.hk; omega)
+  apply h.common_impossible hr (M z \ M y) (by have := h.hk; omega)
   intro u hu
   by_cases huy : Disjoint (M u) (M y)
   · exact h.contains hy hz hzy hu huy
@@ -139,7 +139,7 @@ private lemma excluded (hy : Extreme M k y) (hv : Extreme M k v)
     exact hsub u z hu huv hz hzv hcu'
 
 
-lemma same_pattern (hy : Extreme M k y) (hv : Extreme M k v)
+lemma same_pattern (hr : 1 ≤ r) (hy : Extreme M k y) (hv : Extreme M k v)
     (hz : z ∈ big M k) (hzy : ¬ Disjoint (M z) (M y)) :
     ¬ Disjoint (M z) (M v) := by
   intro hzv
@@ -152,7 +152,7 @@ lemma same_pattern (hy : Extreme M k y) (hv : Extreme M k v)
   obtain ⟨w,hw,hwy,hwv⟩ : ∃ w ∈ big M k, ¬ Disjoint (M w) (M y) ∧
       ¬ Disjoint (M w) (M v) := by
     by_contra! hn
-    exact h.separate hy hv hz hzy hzv hn
+    exact h.separate hr hy hv hz hzy hzv hn
   obtain ⟨x,hx,hxy⟩ := in_bad.mp hy.miss
   have hxv : ¬ Disjoint (M x) (M v) := by
     obtain ⟨c,hcw,hcv⟩ := not_disjoint_iff.mp hwv
@@ -193,14 +193,14 @@ lemma same_pattern (hy : Extreme M k y) (hv : Extreme M k v)
   have := h.full_upper
   omega
 
-lemma scarce (hy : Extreme M k y) : 3*(low M k).card + E M k < 3*k := by
+lemma scarce (hr : 1 ≤ r) (hy : Extreme M k y) : 3*(low M k).card + E M k < 3*k := by
   obtain ⟨z,hz,hzy⟩ := h.met hy
   apply h.few_low hz
   intro v hd
   have := h.far z hz v hd
   by_contra! hn
   have hv : Extreme M k v := ⟨in_bad.mpr ⟨z,hz,hd⟩,by omega⟩
-  exact h.same_pattern hy hv hz hzy hd
+  exact h.same_pattern hr hy hv hz hzy hd
 
 end Rows
 end WOW199.Equality

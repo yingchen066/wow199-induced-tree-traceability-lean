@@ -220,7 +220,7 @@ private lemma branch_one (ha : c ∈ compNbhd G S x) :
       exact (hab ((mem_singleton.mp ha).trans (mem_singleton.mp hb).symm)).elim))
 
 omit [Nontrivial α] in
-private lemma complete (hx : x ∈ S) (hdeg : vertexConnectivity G ≤ (compNbhd G S x).card)
+lemma complete (hx : x ∈ S) (hdeg : vertexConnectivity G ≤ (compNbhd G S x).card)
     (ha : c ∈ compNbhd G S x) (hw : compBranchWeight G S x c ≤ 1) :
     HasCompleteAttachment G S c := by
   classical
