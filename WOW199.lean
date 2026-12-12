@@ -80,6 +80,7 @@ public import WOW199.OuterPaths
 public import WOW199.DuoEndpoints
 public import WOW199.LocalDeletions
 public import WOW199.ForestBudget
+public import WOW199.OutsideOrder
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
