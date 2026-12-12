@@ -67,19 +67,17 @@ private lemma glue {D : List α} (hd : D ≠ []) (ha : A.IsChain G.Adj)
 
 variable [DecidableEq α]
 
-private lemma both (ha : A.IsChain G.Adj) (hb : B.IsChain G.Adj) (e : G.Adj x y)
+private lemma separate (ha : A.IsChain G.Adj) (hb : B.IsChain G.Adj)
     (hl : ∀ h, G.Adj (A.getLast h) x) (hr : ∀ h, G.Adj y (B.head h))
     (hn : ∀ v, A.count v + B.count v + [x].count v + [y].count v = 1) :
-    HasHamiltonianPath G := by
-  have h : [x,y].IsChain G.Adj := .cons_cons e (List.IsChain.singleton _)
-  have hc := glue (by simp : [x,y] ≠ []) ha hb h hl hr
-  have h1 (v) : (A ++ [x,y] ++ B).count v = 1 := by
-    have := hn v
-    simp only [List.count_append,List.count_cons,List.count_nil] at this ⊢
+    PathDuo G (x :: A.reverse) (y :: B) := by
+  have hleft := MinimumCut.append_chain ha (List.IsChain.singleton x) (fun h _ => hl h)
+  have hright := MinimumCut.append_chain (List.IsChain.singleton y) hb (fun _ h => hr h)
+  refine ⟨?_,hright,fun v => ?_⟩
+  · simpa using List.isChain_reverse.mpr (hleft.imp fun _ _ e => e.symm)
+  · have h := hn v
+    simp only [List.count_cons,List.count_reverse,List.count_nil] at h ⊢
     omega
-  let : Nonempty α := ⟨x⟩
-  exact hasHamiltonianPath_of_chain _ (List.nodup_iff_count_le_one.mpr fun v => (h1 v).le)
-    hc (fun v => List.count_pos_iff.mp (by rw [h1]; omega))
 
 private lemma one (ha : A.IsChain G.Adj) (hb : B.IsChain G.Adj)
     (hl : ∀ h, G.Adj (A.getLast h) x) (hr : ∀ h, G.Adj x (B.head h))
@@ -96,8 +94,10 @@ private lemma one (ha : A.IsChain G.Adj) (hb : B.IsChain G.Adj)
     exact disjoint_left.mp h.disjoint (List.mem_toFinset.mpr hv) (by simp)
   · exact (h.mem v).resolve_right (fun h' => hv (List.mem_singleton.mp h'))
 
-theorem open_path (hxy : G.Adj x y) (hp : HasHamiltonianPath (contractEdge G x y)) :
-    HasHamiltonianPath G ∨ TraceableWithout G x ∨ TraceableWithout G y := by
+/-- Opening a contracted vertex either exposes both vertices at
+the ends of separate paths or omits one vertex. -/
+theorem cut_path (hxy : G.Adj x y) (hp : HasHamiltonianPath (contractEdge G x y)) :
+    (∃ L R, PathDuo G (x :: L) (y :: R)) ∨ TraceableWithout G x ∨ TraceableWithout G y := by
   obtain ⟨_,_,p,hp⟩ := hp
   let L := p.support.map Subtype.val
   have hc : L.IsChain (step G x y) := (List.isChain_map _).mpr
@@ -125,9 +125,22 @@ theorem open_path (hxy : G.Adj x y) (hp : HasHamiltonianPath (contractEdge G x y
     have := h2 v; omega
   rcases left hc hl with l|l <;> rcases right hc.right_of_append hr with r|r
   · exact .inr (.inr (one ha hb l r h2))
-  · exact .inl (both ha hb hxy l r h2)
-  · exact .inl (both ha hb hxy.symm l r h3)
+  · exact .inl ⟨_,_,separate ha hb l r h2⟩
+  · exact .inl ⟨_,_,(separate ha hb l r h3).swap⟩
   · exact .inr (.inl (one ha hb l r h3))
+
+theorem open_path (hxy : G.Adj x y) (hp : HasHamiltonianPath (contractEdge G x y)) :
+    HasHamiltonianPath G ∨ TraceableWithout G x ∨ TraceableWithout G y := by
+  refine (cut_path hxy hp).imp_left ?_
+  rintro ⟨L,R,s⟩
+  have hc := MinimumCut.append_chain
+    (List.isChain_reverse.mpr (s.first.imp fun _ _ e => e.symm)) s.second
+    (fun _ _ => by rw [List.getLast_reverse]; exact hxy)
+  have hc1 (v) : ((x :: L).reverse ++ y :: R).count v = 1 := by
+    rw [List.count_append,List.count_reverse,s.cover]
+  let : Nonempty α := ⟨x⟩
+  exact hasHamiltonianPath_of_chain _ (List.nodup_iff_count_le_one.mpr fun v => (hc1 v).le)
+    hc (fun v => List.count_pos_iff.mp (by rw [hc1]; decide))
 
 end Contract
 end WOW199

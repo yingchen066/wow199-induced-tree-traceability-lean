@@ -84,7 +84,7 @@ public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
 public import WOW199.JointOrder
 public import WOW199.RowPacking
-public import WOW199.LeafSet
+public import WOW199.NonleafEndpoints
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -1449,14 +1449,14 @@ theorem wow199_independent_reduction.{u} :
 
 /-- The restrictions on cuts and walks can be imposed simultaneously
 with maximality under arbitrary sets of added edges. -/
-theorem wow199_edge_counterexample.{u}
+theorem wow199_minimal_counterexample.{u}
     {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α)
     (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
     (hn : ¬HasHamiltonianPath G) :
     ∃ (β : Type u) (_ : Fintype β) (_ : DecidableEq β) (_ : Nontrivial β) (H : SimpleGraph β),
       H.indepNum ≤ G.indepNum ∧ H.Connected ∧
       largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧
-        ¬HasHamiltonianPath H ∧ IndependentCritical H ∧ ThresholdMaximal H := by
+        ¬HasHamiltonianPath H ∧ IndependentCritical H ∧ ThresholdMaximal H ∧ MinimalIndependence H := by
   let P := fun a => ∃ (V : Type u) (_ : Fintype V) (_ : DecidableEq V) (_ : Nontrivial V)
     (H : SimpleGraph V), H.indepNum = a ∧ H.Connected ∧
       largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧ ¬HasHamiltonianPath H
@@ -1468,13 +1468,27 @@ theorem wow199_edge_counterexample.{u}
   obtain ⟨β,i,j,m,K,hiK',_,hcK,htK,hnK,hv,ho,hs⟩ :=
     saturate_visits hcF htF hnF hF.visits hF.deletions
   have hiK : K.indepNum ≤ a := hiK'.trans (hi.trans_eq he)
-  refine ⟨β,i,j,m,K,hiK.trans ha,hcK,htK,hnK,
-    wow199_independent_minimum hcK htK hnK hv (fun x hx => (ho x hx).induced) ?_,hs⟩
-  · intro U hu D hiD hcD htD
-    have heU : Fintype.card ↥(U : Set β) = U.card := Fintype.card_coe _
-    let : Nontrivial ↥(U : Set β) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  have minimal : MinimalIndependence K := by
+    intro X _ _ _ D hiD hcD htD
     by_contra hnD
-    exact Nat.find_min hp (hiD.trans_le hiK) ⟨↥(U : Set β),_,_,inferInstance,D,rfl,hcD,htD,hnD⟩
+    exact Nat.find_min hp (hiD.trans_le hiK) ⟨X,_,_,inferInstance,D,rfl,hcD,htD,hnD⟩
+  refine ⟨β,i,j,m,K,hiK.trans ha,hcK,htK,hnK,
+    wow199_independent_minimum hcK htK hnK hv (fun x hx => (ho x hx).induced) ?_,hs,minimal⟩
+  intro W hw D hiD
+  have heW : Fintype.card ↥(W : Set β) = W.card := Fintype.card_coe _
+  let : Nontrivial ↥(W : Set β) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  exact minimal D hiD
+
+theorem wow199_edge_counterexample.{u}
+    {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α)
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬HasHamiltonianPath G) :
+    ∃ (β : Type u) (_ : Fintype β) (_ : DecidableEq β) (_ : Nontrivial β) (H : SimpleGraph β),
+      H.indepNum ≤ G.indepNum ∧ H.Connected ∧
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧
+        ¬HasHamiltonianPath H ∧ IndependentCritical H ∧ ThresholdMaximal H := by
+  obtain ⟨V,f,d,t,H,hi,hc',ht',hn',h,he,_⟩ := wow199_minimal_counterexample G hc ht hn
+  exact ⟨V,f,d,t,H,hi,hc',ht',hn',h,he⟩
 
 /-- It suffices to join the two paths in a maximal graph satisfying
 the combined restrictions. -/
@@ -1562,5 +1576,97 @@ theorem leaves (h : IndependentCritical G) (hc : G.Connected)
   refine ⟨a,b,c,r,ha',hb',hc'',r.pair,r.rotate.pair,r.rotate.rotate.pair,fun _ hZ => ?_⟩
   exact ⟨r.pair.first.avoid hZ,r.rotate.pair.first.avoid hZ,r.rotate.rotate.pair.first.avoid hZ⟩
 
+theorem leaf_independence (h : IndependentCritical G) (hc : G.Connected)
+    (hn : ¬HasHamiltonianPath G) (hi : G.IsIndepSet (leafSet G : Set α)) :
+    LeafBudget G ∧
+    (∀ I : Finset α, G.IsNIndepSet G.indepNum I → I = leafSet G) ∧
+    ∀ s ∈ leafSet G, (G.induce ({s}ᶜ : Set α)).indepNum < G.indepNum := by
+  have he := (h.independent_leaves hc hn hi).1
+  have hs (s) : s ∈ leafSet G ↔ G.IsClique {v | G.Adj s v} := by
+    rw [he,mem_simplicialSet]
+  have hb : LeafBudget G := fun _ => independent_double_count (fun s => (hs s).mp)
+    (fun x hx => h.visits.two_leaves hn (by have := h.connectivity; omega)
+      (fun e => hx ((hs x).mpr e)))
+  exact ⟨hb,fun _ => hb.unique hi,fun _ => hb.delete hi⟩
+
+/-- In the independent case the tree bound is sharp and it remains
+sharp after deleting a leaf and one of its neighbors. The second
+deletion costs a unit of connectivity, the first costs none. -/
+theorem leaf_deletion (h : IndependentCritical G) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G)
+    (hm : MinimalIndependence G) (hi : G.IsIndepSet (leafSet G : Set α))
+    {s : α} (hs : s ∈ leafSet G) (x : ↥({s}ᶜ : Set α)) (ex : G.Adj x.val s) :
+    let H := G.induce ({s}ᶜ : Set α)
+    let D := H.induce ({x}ᶜ : Set ↥({s}ᶜ : Set α))
+    HasHamiltonianPath H ∧ ¬HasHamiltonianPath D ∧
+      vertexConnectivity H = vertexConnectivity G ∧ CommonMinCut H x x ∧
+      vertexConnectivity D + 1 = vertexConnectivity G ∧
+      largestInducedTreeSize D = largestInducedTreeSize G ∧
+      largestInducedTreeSize G = vertexConnectivity G + 2 := by
+  have e := mem_simplicialSet.mp ((h.independent_leaves hc hn hi).1 ▸ hs : s ∈ simplicialSet G)
+  have hx : x.val ∉ leafSet G := fun he => hi he hs ex.ne ex
+  have hk : 2 ≤ vertexConnectivity G := by have := h.connectivity; omega
+  exact ⟨(h.deletions s e).induced,fun hp => nonleaf_pair hn hk hx ex (Contract.deletion_path hp),
+    hm.neighbor hn hk ht (by have := h.order; omega) e
+      ((h.leaf_independence hc hn hi).2.2 _ hs) hx ex⟩
+
+theorem leaf_contraction (h : IndependentCritical G) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G)
+    (hm : MinimalIndependence G) (hi : G.IsIndepSet (leafSet G : Set α))
+    {s : α} (hs : s ∈ leafSet G) (x y : ↥({s}ᶜ : Set α))
+    (ex : G.Adj x.val s) (ey : G.Adj y.val s) (ne : x ≠ y) :
+    let H := G.induce ({s}ᶜ : Set α)
+    let D := contractEdge H x y
+    ¬HasHamiltonianPath D ∧
+      (CommonMinCut H x y ∨ (vertexConnectivity G + 3 ≤ largestInducedTreeSize D ∧ BullEdge H x y)) :=
+  hm.neighbors hn (by have := h.connectivity; omega) ht (by have := h.order; omega)
+    (mem_simplicialSet.mp ((h.independent_leaves hc hn hi).1 ▸ hs : s ∈ simplicialSet G))
+    ((h.leaf_independence hc hn hi).2.2 _ hs)
+    (fun he => hi he hs ex.ne ex) (fun he => hi he hs ey.ne ey) ex ey ne
+
+theorem sharp_or_adjacent (h : IndependentCritical G) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G)
+    (hm : MinimalIndependence G) :
+    largestInducedTreeSize G = vertexConnectivity G + 2 ∨
+      ∃ x ∈ leafSet G, ∃ y ∈ leafSet G, G.Adj x y := by
+  apply or_iff_not_imp_right.mpr
+  intro hno
+  have hi : G.IsIndepSet (leafSet G : Set α) :=
+    fun x hx y hy _ e => hno ⟨x,hx,y,hy,e⟩
+  obtain ⟨s,hs⟩ := card_pos.mp (show 0 < (leafSet G).card by
+    have := h.leaf_count hc ht hn
+    omega)
+  obtain ⟨x,e⟩ := hc.preconnected.exists_adj_of_nontrivial s
+  exact (h.leaf_deletion hc ht hn hm hi hs ⟨x,e.ne.symm⟩ e.symm).2.2.2.2.2.2
+
+theorem three_neighbors (h : IndependentCritical G) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G)
+    (ho : Fintype.card α < 2 * vertexConnectivity G + 1 + pathOrderBound (vertexConnectivity G))
+    {x : α} (hx : x ∉ leafSet G) :
+    ∃ a b c, a ∈ leafSet G ∧ b ∈ leafSet G ∧ c ∈ leafSet G ∧
+      a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ G.Adj x a ∧ G.Adj x b ∧ G.Adj x c ∧
+      ¬G.Adj a b ∧ ¬G.Adj a c ∧ ¬G.Adj b c := by
+  have he (u) (hu : DuoEnd G u) : u ∈ leafSet G := by
+    by_contra hh
+    exact ho.not_ge (Nonleaf.order h.connectivity hc ht hn hh hu)
+  obtain ⟨a,b,c,ha,hb,hd,hrest⟩ := h.ends x (fun h => hx (he _ h))
+  exact ⟨a,b,c,he _ ha,he _ hb,he _ hd,hrest⟩
+
 end IndependentCritical
+
+/-- The same counterexample may be required to be minimal in
+independence number, with all the preceding closure conditions. -/
+theorem wow199_minimal_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      IndependentCritical G → ThresholdMaximal G → MinimalIndependence G →
+      HasHamiltonianPath G) := by
+  refine ⟨fun h _ _ _ _ G hc ht _ _ _ => h G hc ht,fun h α _ _ _ G hc ht => ?_⟩
+  by_contra hn
+  obtain ⟨V,f,d,t,H,_,hc',ht',hn',hi,he,hm⟩ := wow199_minimal_counterexample G hc ht hn
+  exact hn' (h H hc' ht' hi he hm)
+
 end WOW199
