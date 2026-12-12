@@ -728,3 +728,27 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.IndependentCritical.ends
 #print axioms WOW199.IndependentCritical.cut_claw
 #print axioms WOW199.wow199_independent_reduction
+
+#print axioms WOW199.CriticalVisits.fixed_weights
+#print axioms WOW199.CriticalVisits.fixed_blowup
+#print axioms WOW199.DuoEnd.of_edge
+#print axioms WOW199.RootPair.of_growth
+#print axioms WOW199.RootPair.flip
+#print axioms WOW199.RootPair.join
+#print axioms WOW199.RootPair.threshold
+#print axioms WOW199.RootPair.extra_contact
+#print axioms WOW199.RootPair.one_side
+#print axioms WOW199.EdgeCopies.deletion
+#print axioms WOW199.EdgeCopies.base_clique
+#print axioms WOW199.mem_simplicialSet
+#print axioms WOW199.simplicialSet_copies
+#print axioms WOW199.HasSpanningWalks.simplicial_subset
+#print axioms WOW199.TraceableWithout.induced
+#print axioms WOW199.saturated_extension
+#print axioms WOW199.ThresholdMaximal.walks
+#print axioms WOW199.ThresholdMaximal.single
+#print axioms WOW199.ThresholdMaximal.unavailable
+#print axioms WOW199.ThresholdMaximal.cut
+#print axioms WOW199.saturate_visits
+#print axioms WOW199.wow199_edge_counterexample
+#print axioms WOW199.wow199_edge_reduction

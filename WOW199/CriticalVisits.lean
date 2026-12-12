@@ -29,12 +29,12 @@ def HasDoubleVisits (G : SimpleGraph α) : Prop :=
 namespace CriticalVisits
 
 private lemma cap (ha : HasSpanningWalks G) (x : α) :
-    ∃ m : ℕ, 1 ≤ m ∧ (¬G.IsClique {y | G.Adj x y} →
+    ∃ m : ℕ, 1 ≤ m ∧ (G.IsClique {y | G.Adj x y} → m = 1) ∧ (¬G.IsClique {y | G.Adj x y} →
       VisitWeights G (fun y => if x = y then m else 1)) := by
   by_cases h : G.IsClique {y | G.Adj x y}
-  · exact ⟨1,le_rfl,fun hn => (hn h).elim⟩
+  · exact ⟨1,le_rfl,fun _ => rfl,fun hn => (hn h).elim⟩
   obtain ⟨L,hc,hm,hn⟩ := ha x h
-  refine ⟨L.count x,List.count_pos_iff.mpr (hm x),fun _ =>
+  refine ⟨L.count x,List.count_pos_iff.mpr (hm x),fun he => (h he).elim,fun _ =>
     ⟨L,hc.imp (fun _ _ e => .inr e),fun y => ?_⟩⟩
   by_cases he : x = y
   · subst y; simp
@@ -42,17 +42,18 @@ private lemma cap (ha : HasSpanningWalks G) (x : α) :
 
 variable [Fintype α]
 
-theorem maximal_weights [Nonempty α] (ha : HasSpanningWalks G) (hno : ¬HasHamiltonianPath G) :
-    ∃ w : α → ℕ, (∀ v, 1 ≤ w v) ∧ ¬VisitWeights G w ∧
+theorem fixed_weights [Nonempty α] (ha : HasSpanningWalks G) (hno : ¬HasHamiltonianPath G) :
+    ∃ w : α → ℕ, (∀ v, 1 ≤ w v) ∧ (∀ x, G.IsClique {y | G.Adj x y} → w x = 1) ∧
+      ¬VisitWeights G w ∧
       ∀ x, ¬G.IsClique {y | G.Adj x y} →
         VisitWeights G (fun y => w y + if x = y then 1 else 0) := by
-  choose c h1 hc using cap ha
+  choose c h1 hs hc using cap ha
   let P := fun n : ℕ => ∃ w : α → ℕ, (∀ v, 1 ≤ w v) ∧ w ≤ c ∧
     ¬VisitWeights G w ∧ (∑ v, (c v - w v)) = n
   have hp : ∃ n, P n :=
     ⟨_,fun _ => 1,fun _ => le_rfl,h1,fun h => hno (VisitWeights.unit_iff.mp h),rfl⟩
   obtain ⟨w,hw,hle,hn,hcst⟩ := Nat.find_spec hp
-  refine ⟨w,hw,hn,fun x hx => ?_⟩
+  refine ⟨w,hw,fun x hx => le_antisymm ((hle x).trans_eq (hs x hx)) (hw x),hn,fun x hx => ?_⟩
   have hlt : w x < c x := by
     by_contra! h
     apply hn
@@ -78,6 +79,13 @@ theorem maximal_weights [Nonempty α] (ha : HasSpanningWalks G) (hno : ¬HasHami
   by_contra h
   exact Nat.find_min hp hl ⟨u,fun y => (hw y).trans (hu y),hub,h,rfl⟩
 
+theorem maximal_weights [Nonempty α] (ha : HasSpanningWalks G) (hno : ¬HasHamiltonianPath G) :
+    ∃ w : α → ℕ, (∀ v, 1 ≤ w v) ∧ ¬VisitWeights G w ∧
+      ∀ x, ¬G.IsClique {y | G.Adj x y} →
+        VisitWeights G (fun y => w y + if x = y then 1 else 0) := by
+  obtain ⟨w,hw,_,hn,hx⟩ := fixed_weights ha hno
+  exact ⟨w,hw,hn,hx⟩
+
 omit [Fintype α] [DecidableEq α] in
 theorem clique_lift {z : Σ v, Fin (w v)} (hx : G.IsClique {y | G.Adj z.1 y}) :
     (cliqueBlowup G w).IsClique {a | (cliqueBlowup G w).Adj z a} := by
@@ -91,14 +99,22 @@ theorem clique_lift {z : Σ v, Fin (w v)} (hx : G.IsClique {y | G.Adj z.1 y}) :
   · rw [← eb]; exact .inr ea.symm
   exact or_iff_not_imp_left.mpr fun h => hx ea eb h
 
+/-- Only nonsimplicial vertices need more than one copy. -/
+theorem fixed_blowup [Nonempty α] (ha : HasSpanningWalks G) (hno : ¬HasHamiltonianPath G) :
+    ∃ w : α → ℕ, (∀ v, 1 ≤ w v) ∧ (∀ x, G.IsClique {y | G.Adj x y} → w x = 1) ∧
+      ¬HasHamiltonianPath (cliqueBlowup G w) ∧
+      HasDoubleVisits (cliqueBlowup G w) := by
+  obtain ⟨w,hw,hs,hn,hx⟩ := fixed_weights ha hno
+  have h : ¬HasHamiltonianPath (cliqueBlowup G w) := fun he =>
+    hn ((VisitWeights.blowup_iff hw).mpr he)
+  exact ⟨w,hw,hs,h,fun z hz =>
+    VisitWeights.extra_visit z h (hx z.1 (fun hc => hz (clique_lift hc)))⟩
+
 theorem blowup [Nonempty α] (ha : HasSpanningWalks G) (hno : ¬HasHamiltonianPath G) :
     ∃ w : α → ℕ, (∀ v, 1 ≤ w v) ∧ ¬HasHamiltonianPath (cliqueBlowup G w) ∧
       HasDoubleVisits (cliqueBlowup G w) := by
-  obtain ⟨w,hw,hn,hx⟩ := maximal_weights ha hno
-  have h : ¬HasHamiltonianPath (cliqueBlowup G w) := fun he =>
-    hn ((VisitWeights.blowup_iff hw).mpr he)
-  exact ⟨w,hw,h,fun z hz =>
-    VisitWeights.extra_visit z h (hx z.1 (fun hc => hz (clique_lift hc)))⟩
+  obtain ⟨w,hw,_,hn,hx⟩ := fixed_blowup ha hno
+  exact ⟨w,hw,hn,hx⟩
 
 end CriticalVisits
 

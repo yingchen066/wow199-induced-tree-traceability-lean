@@ -84,7 +84,7 @@ public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
 public import WOW199.JointOrder
 public import WOW199.RowPacking
-public import WOW199.DuoCut
+public import WOW199.EdgeSaturation
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -1446,5 +1446,48 @@ theorem wow199_independent_reduction.{u} :
   by_contra hn
   obtain ⟨V,f,d,t,H,_,hc',ht',hn',hi⟩ := wow199_independent_counterexample G hc ht hn
   exact hn' (h H hc' ht' hi)
+
+/-- The restrictions on cuts and walks can be imposed simultaneously
+with maximality under arbitrary sets of added edges. -/
+theorem wow199_edge_counterexample.{u}
+    {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α)
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬HasHamiltonianPath G) :
+    ∃ (β : Type u) (_ : Fintype β) (_ : DecidableEq β) (_ : Nontrivial β) (H : SimpleGraph β),
+      H.indepNum ≤ G.indepNum ∧ H.Connected ∧
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧
+        ¬HasHamiltonianPath H ∧ IndependentCritical H ∧ ThresholdMaximal H := by
+  let P := fun a => ∃ (V : Type u) (_ : Fintype V) (_ : DecidableEq V) (_ : Nontrivial V)
+    (H : SimpleGraph V), H.indepNum = a ∧ H.Connected ∧
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧ ¬HasHamiltonianPath H
+  have hp : ∃ a, P a := ⟨_,α,_,_,inferInstance,G,rfl,hc,ht,hn⟩
+  let a := Nat.find hp
+  have ha : a ≤ G.indepNum := Nat.find_min' hp ⟨α,_,_,inferInstance,G,rfl,hc,ht,hn⟩
+  obtain ⟨V,f,d,t,H,he,hcH,htH,hnH⟩ := Nat.find_spec hp
+  obtain ⟨U,g,e,r,F,hi,hcF,htF,hnF,hF⟩ := wow199_independent_counterexample H hcH htH hnH
+  obtain ⟨β,i,j,m,K,hiK',_,hcK,htK,hnK,hv,ho,hs⟩ :=
+    saturate_visits hcF htF hnF hF.visits hF.deletions
+  have hiK : K.indepNum ≤ a := hiK'.trans (hi.trans_eq he)
+  refine ⟨β,i,j,m,K,hiK.trans ha,hcK,htK,hnK,
+    wow199_independent_minimum hcK htK hnK hv (fun x hx => (ho x hx).induced) ?_,hs⟩
+  · intro U hu D hiD hcD htD
+    have heU : Fintype.card ↥(U : Set β) = U.card := Fintype.card_coe _
+    let : Nontrivial ↥(U : Set β) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    by_contra hnD
+    exact Nat.find_min hp (hiD.trans_le hiK) ⟨↥(U : Set β),_,_,inferInstance,D,rfl,hcD,htD,hnD⟩
+
+/-- It suffices to join the two paths in a maximal graph satisfying
+the combined restrictions. -/
+theorem wow199_edge_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      IndependentCritical G → ThresholdMaximal G → HasHamiltonianPath G) := by
+  refine ⟨fun h _ _ _ _ G hc ht _ _ => h G hc ht,fun h α _ _ _ G hc ht => ?_⟩
+  by_contra hn
+  obtain ⟨V,f,d,t,H,_,hc',ht',hn',hi,he⟩ := wow199_edge_counterexample G hc ht hn
+  exact hn' (h H hc' ht' hi he)
 
 end WOW199
