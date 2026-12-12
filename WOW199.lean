@@ -78,7 +78,7 @@ public import WOW199.EndpointExterior
 public import WOW199.ThreeFactor
 public import WOW199.OuterPaths
 public import WOW199.DuoEndpoints
-public import WOW199.OmittedVertex
+public import WOW199.LocalDeletions
 public import WOW199.ForestBudget
 
 /-!
@@ -1007,15 +1007,50 @@ theorem wow199_minimum_order_strict
   have ho := hs.order
   exact ht.ne ((hmin x).vertex hle (by omega) (by omega) h).2.2.2
 
-/-- A second reduction by strong induction on the number of vertices.
-All recursive instances have exactly one fewer vertex. -/
-theorem wow199_deletion_reduction.{u} :
+/-- Conditions that can be imposed simultaneously. Local completion
+acts on the same vertex set, so the induction on the order still applies. -/
+structure LocalDeletions {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) : Prop where
+  walks : HasSpanningWalks G
+  local_cases : ∀ x, TraceableWithout G x ∨
+    (∃ y, G.Adj x y ∧ TraceableWithout G y) ∨ AnticompletePairs G x
+  alternative : (∃ x, TraceableWithout G x) ∨ (TightDeletions G ∧ ∀ x, AnticompletePairs G x)
+
+/-- Without changing the order of a minimum counterexample we may
+arrange the neighborhood restriction at every vertex at once. -/
+theorem wow199_local_minimum
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬HasHamiltonianPath G) (hmin : ∀ x : α, SmallerAt x) :
+    ∃ H : SimpleGraph α, G ≤ H ∧ H.Connected ∧
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧
+      ¬ HasHamiltonianPath H ∧ LocalDeletions H := by
+  obtain ⟨H,hle,hsize,hk,hno,hw⟩ := nontraceable_local_extension G hn
+  have hc' := hc.mono hle
+  have ht' : largestInducedTreeSize H - 2 ≤ vertexConnectivity H := by omega
+  have h := wow199_counterexample_constraints H hc' ht' hno
+  have hn' := h.order
+  have hk' := h.connectivity
+  have cases' (x : α) : TraceableWithout H x ∨
+      (∃ y, H.Adj x y ∧ TraceableWithout H y) ∨ AnticompletePairs H x :=
+    or_iff_not_imp_left.mpr fun hx =>
+      (hmin x).contacts hw ht' (by omega) (by omega) hno hx
+  refine ⟨H,hle,hc',ht',hno,hw,cases',?_⟩
+  apply or_iff_not_imp_left.mpr
+  intro hne
+  refine ⟨(wow199_minimum_order_alternative hc' ht' hno hmin).resolve_left hne,fun x => ?_⟩
+  exact ((cases' x).resolve_left (fun h => hne ⟨x,h⟩)).resolve_left
+    (fun ⟨y,_,hy⟩ => hne ⟨y,hy⟩)
+
+/-- In the case without a traceable deletion, every neighborhood
+complement may be required to contain a four-cycle. -/
+theorem wow199_local_deletion_reduction.{u} :
     (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
       G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
       HasHamiltonianPath G) ↔
     (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
       G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
-      ((∃ x, TraceableWithout G x) ∨ TightDeletions G) → HasHamiltonianPath G) := by
+      LocalDeletions G → HasHamiltonianPath G) := by
   constructor
   · exact fun h _ _ _ _ G hc ht _ => h G hc ht
   intro h
@@ -1029,11 +1064,27 @@ theorem wow199_deletion_reduction.{u} :
     intro α _ _ _ G he hc ht
     by_contra hn
     have ho := (wow199_counterexample_constraints G hc ht hn).order
-    refine hn (h _ hc ht (wow199_minimum_order_alternative hc ht hn ?_))
+    suffices hm : ∀ x : α, SmallerAt x by
+      obtain ⟨H,_,hc',ht',hn',ha⟩ := wow199_local_minimum hc ht hn hm
+      exact hn' (h H hc' ht' ha)
     intro x
     have hd := Contract.delete_card x
     let : Nontrivial ↥({x}ᶜ : Set α) :=
       Fintype.one_lt_card_iff_nontrivial.mp (by omega)
     exact fun H => ih _ (show Fintype.card ↥({x}ᶜ : Set α) < n by omega) H rfl
+
+/-- A second reduction by strong induction on the number of vertices.
+All recursive instances have exactly one fewer vertex. -/
+theorem wow199_deletion_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      ((∃ x, TraceableWithout G x) ∨ TightDeletions G) → HasHamiltonianPath G) := by
+  refine ⟨fun h _ _ _ _ G hc ht _ => h G hc ht,fun h => ?_⟩
+  apply wow199_local_deletion_reduction.mpr
+  intro α _ _ _ G hc ht hl
+  exact h G hc ht (hl.alternative.imp_right And.left)
 
 end WOW199

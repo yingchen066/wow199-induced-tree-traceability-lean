@@ -493,3 +493,8 @@
 'WOW199.wow199_feedback_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WOW199.wow199_traceable_of_feedback' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WOW199.wow199_traceable_of_large_forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.HasSpanningWalkAt.contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.CommonMinCut.not_clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.SmallerAt.contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.wow199_local_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.wow199_local_deletion_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]

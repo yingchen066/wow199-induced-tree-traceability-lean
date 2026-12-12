@@ -558,3 +558,8 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_feedback_bound
 #print axioms WOW199.wow199_traceable_of_feedback
 #print axioms WOW199.wow199_traceable_of_large_forest
+#print axioms WOW199.HasSpanningWalkAt.contacts
+#print axioms WOW199.CommonMinCut.not_clique
+#print axioms WOW199.SmallerAt.contacts
+#print axioms WOW199.wow199_local_minimum
+#print axioms WOW199.wow199_local_deletion_reduction
