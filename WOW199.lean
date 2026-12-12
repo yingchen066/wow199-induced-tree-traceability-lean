@@ -56,7 +56,10 @@ public import WOW199.AlphaK3CaseA
 public import WOW199.AlphaK3Main
 public import WOW199.ComponentBudget
 public import WOW199.Expansion
+public import WOW199.CutIncidence
+public import WOW199.PrescribedCycle
 public import WOW199.MinimumCut
+public import WOW199.BalancedClosure
 public import WOW199.FactorCriterion
 public import WOW199.CycleSplice
 public import WOW199.FactorComponents
@@ -167,10 +170,9 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
      all-`κ` general-graph order thresholds **`|V(G)| ≤ 2κ(G) + 7`**
      (`wow199_traceable_of_card_le_two_kappa_add_seven`) and **`|V(G)| ≤ 2κ(G) + 8`**
      (`wow199_traceable_of_card_le_two_kappa_add_eight`).
-   - `WOW199.BalancedIndepUpgrades`: Strict Hall Expansion (`balanced_strict_hall_expansion`),
-     unconditional balanced-partition closures at `(κ = 5, |I| = 9)` and `(κ = 4, |I| = 8)`
-     (`wow199_traceable_of_balanced_indep_k5_m9`, `wow199_traceable_of_balanced_indep_k4_m8`,
-     `wow199_traceable_of_balanced_indep_extended`), and exact order-threshold transfer lemmas.
+   - `WOW199.BalancedClosure` and `WOW199.BalancedIndepUpgrades`: one proof for a balanced
+     independent set of size at most 2κ (`wow199_traceable_of_balanced_independent`).
+     The earlier special cases and order transfers are corollaries.
    - `WOW199.ChordalGeneralClosure`: General all-`κ` chordal theorems — small-cut scattering-1
      clique-star classification and traceability (`chordal_scattering_one_le_3k_div_2_traceable`),
      universal branch-weight bound (`universal_branch_weight_bound`), twin-simplicial peeling
@@ -397,6 +399,63 @@ theorem wow199_traceable_of_three_cycle_factor
   · omega
   · have := hs v; omega
 
+/-- An equality cut in a counterexample must have a row touching κ+1
+components and has fewer than 4κ vertices. -/
+theorem wow199_equality_cut_of_not_traceable
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hno : ¬ HasHamiltonianPath G)
+    (S : Finset α) (hs : 2 ≤ S.card)
+    (hc : Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card) :
+    let k := vertexConnectivity G
+    (k+2)*S.card ≤ (4*k+2)*k ∧
+      ∃ x ∈ S, (compNbhd G S x).card = k+1 := by
+  intro k
+  have hk : 4 ≤ k := by
+    by_contra! h
+    exact hno (conjecture199_of_vertexConnectivity_le_three G hconn hκ (by omega))
+  constructor
+  · have h := wow199_component_bound G hconn hκ (show 2 ≤ k by omega) S
+    dsimp only at h
+    rw [hc] at h
+    change (k+2)*(k*S.card) ≤ (k+2)*((k-1)*S.card) + (4*k+2)*k at h
+    have he : k*S.card = (k-1)*S.card + S.card := by
+      exact (congrArg (· * S.card) (Nat.sub_add_cancel (by omega : 1 ≤ k)).symm).trans
+        (Nat.succ_mul (k-1) S.card)
+    rw [he,mul_add] at h
+    omega
+  · by_contra! h
+    exact hno (wow199_traceable_of_cut_no_full_row G hκ hk S hs hc
+      (fun x hx => by
+        have := nonClique_component_nbhd_bound G hκ S x hx
+        have := h x hx
+        unfold k at *
+        omega))
+
+/-- A size bound on every independent set, including sets of
+less than half the order, obtained by deleting its complement. -/
+theorem wow199_independent_ratio
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hk : 2 ≤ vertexConnectivity G)
+    (I : Finset α) (hi : G.IsIndepSet (I : Set α)) :
+    let k := vertexConnectivity G
+    (k+2)*((2*k-1)*I.card) ≤ (k+2)*((k-1)*Fintype.card α) + (4*k+2)*k := by
+  intro k
+  let S := Finset.univ \ I
+  have hc := (BalancedClosure.isolated hi (S := S) Finset.disjoint_sdiff
+    (Finset.union_sdiff_of_subset (Finset.subset_univ _))).1
+  have h := wow199_component_bound G hconn hκ hk S
+  dsimp only at h
+  rw [hc] at h
+  have he : S.card + I.card = Fintype.card α := by
+    rw [Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _),Finset.card_univ]
+  rw [← he,show 2*k-1 = k+(k-1) by unfold k; omega]
+  change (k+2)*(k*I.card) ≤ (k+2)*((k-1)*S.card) + (4*k+2)*k at h
+  linarith only [h]
+
 /-- Necessary conditions for a counterexample to the full conjecture.
 These conditions do not assume minimality of the counterexample. -/
 structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
@@ -412,6 +471,15 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
     3 * vertexConnectivity G + 2 * I.card ≤ 2 * Fintype.card α + 1
   large_independent : ∃ I : Finset α, G.IsIndepSet (I : Set α) ∧ vertexConnectivity G + 4 ≤ I.card
   no_majority : ∀ I : Finset α, G.IsIndepSet (I : Set α) → 2 * I.card ≤ Fintype.card α
+  independent_ratio : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
+    let k := vertexConnectivity G
+    (k+2)*((2*k-1)*I.card) ≤ (k+2)*((k-1)*Fintype.card α) + (4*k+2)*k
+  balanced : ∀ I : Finset α, G.IsIndepSet (I : Set α) → 2*I.card = Fintype.card α →
+    2*vertexConnectivity G < I.card
+  equality_cut : ∀ S : Finset α, 2 ≤ S.card →
+    Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card →
+      let k := vertexConnectivity G
+      (k+2)*S.card ≤ (4*k+2)*k ∧ ∃ x ∈ S, (compNbhd G S x).card = k+1
   one_tough : ∀ S : Finset α, S.Nonempty →
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent ≤ S.card
   minimum_cut : ∀ S : Finset α, S.card = vertexConnectivity G →
@@ -453,7 +521,11 @@ theorem wow199_counterexample_constraints
     by_contra! h
     exact hno (conjecture199_of_vertexConnectivity_le_three G hconn hκ (by omega))
   have ht := wow199_one_tough_of_not_traceable G hconn hκ hno
-  refine ⟨hk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ht, ?_, wow199_independent_expansion G hconn hκ hno,
+  refine ⟨hk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    wow199_independent_ratio G hconn hκ (by omega),
+    fun I hi he => Nat.lt_of_not_le fun h =>
+      hno (wow199_traceable_of_balanced_independent G hconn hκ I hi he h),
+    wow199_equality_cut_of_not_traceable G hconn hκ hno, ht, ?_, wow199_independent_expansion G hconn hκ hno,
     wow199_one_tough_two_factor_criterion G hconn hκ hk ht,
     wow199_one_tough_two_factor G hconn hκ hk ht,
     fun _ hf h2 => Nat.le_of_not_lt fun h =>

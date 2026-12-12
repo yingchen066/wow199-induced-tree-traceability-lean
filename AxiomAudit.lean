@@ -331,3 +331,18 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_traceable_of_part_avoidance
 #print axioms WOW199.wow199_traceable_of_factor_avoidance
 #print axioms WOW199.wow199_traceable_of_three_cycle_factor
+-- Incidence counts, forced endpoints and uniform balanced closure
+#print axioms WOW199.CutIncidence.count
+#print axioms WOW199.wow199_component_bound
+#print axioms WOW199.wow199_component_bound_of_no_full_row
+#print axioms WOW199.PrescribedCycle.force
+#print axioms WOW199.PrescribedCycle.lift
+#print axioms WOW199.wow199_traceable_of_cut_no_full_row
+#print axioms WOW199.BalancedClosure.overlap
+#print axioms WOW199.BalancedClosure.Data.low
+#print axioms WOW199.BalancedClosure.Data.strict
+#print axioms WOW199.BalancedClosure.Data.impossible
+#print axioms WOW199.wow199_traceable_of_balanced_indep_two_kappa
+#print axioms WOW199.wow199_traceable_of_balanced_independent
+#print axioms WOW199.wow199_equality_cut_of_not_traceable
+#print axioms WOW199.wow199_independent_ratio

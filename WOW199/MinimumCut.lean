@@ -4,14 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import WOW199.AlphaK3Subcases
-public import WOW199.TightCut
+public import WOW199.CutIncidence
+public import WOW199.PrescribedCycle
 
 /-!
-# Equality at a minimum vertex cut
+# Equality cuts with no row meeting κ+1 components
 
-A minimum cut with as many components as vertices has at most one non-clique
-component. Its rooted branch weights are at most two. Use the two-path
-cover theorem there and thread the other cliques between the cut vertices.
+Suppose deleting s vertices leaves s components, s ≥ 2, and each cut
+vertex meets at most κ of them. The incidence graph is then κ-regular
+and s < 2κ. Two columns have a common row, so at most one column can
+be a non-clique. Reserve that column for the ends of the path and
+force the two required incidences in a Hamiltonian cycle.
 -/
 
 @[expose] public section
@@ -19,7 +22,7 @@ cover theorem there and thread the other cliques between the cut vertices.
 namespace WOW199
 open Finset SimpleGraph
 namespace MinimumCut
-variable {α ι : Type*} [DecidableEq α] {G : SimpleGraph α}
+variable {α : Type*} [DecidableEq α] {G : SimpleGraph α}
 
 omit [DecidableEq α] in
 lemma append_chain {L R : List α} (hl : L.IsChain G.Adj) (hr : R.IsChain G.Adj)
@@ -33,75 +36,29 @@ lemma append_chain {L R : List α} (hl : L.IsChain G.Adj) (hr : R.IsChain G.Adj)
   · simp [hR]
   simpa [List.getLast?_eq_some_getLast hL,List.head?_eq_some_head hR] using h hL hR
 
-private lemma through (D : ι → Finset α)
-    (hsep : ∀ i j, i ≠ j → Disjoint (D i) (D j))
-    (C : Finset ι) (S : Finset α) (hsize : S.card = C.card+1)
-    (hout : ∀ i ∈ C, Disjoint (D i) S)
-    (hpass : ∀ i ∈ C, ∀ x ∈ S, ∀ y ∈ S, x ≠ y →
-      ∃ B : List α, ∃ hb : B ≠ [], B.Nodup ∧ B.IsChain G.Adj ∧
-        (∀ u, u ∈ B ↔ u ∈ D i) ∧ G.Adj x (B.head hb) ∧ G.Adj (B.getLast hb) y)
-    (x y : α) (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y ∨ C = ∅) :
-    ∃ L : List α, ∃ hl : L ≠ [], L.Nodup ∧ L.IsChain G.Adj ∧
-      (∀ u, u ∈ L ↔ u ∈ S ∨ ∃ i ∈ C, u ∈ D i) ∧ L.head hl = x ∧ L.getLast hl = y := by
-  classical
-  induction C using Finset.induction_on generalizing S x with
-  | empty =>
-    have he := eq_singleton_iff_unique_mem.mpr
-      (show x ∈ S ∧ ∀ z ∈ S, z = x from ⟨hx,fun _ hz =>
-        card_le_one_iff.mp (by simpa using hsize.le) hz hx⟩)
-    have : y = x := mem_singleton.mp (he ▸ hy)
-    exact ⟨[x],by simp,by simp,by simp,by simp [he],rfl,this.symm⟩
-  | @insert i C hi ih =>
-    rw [card_insert_of_notMem hi] at hsize
-    have hne := hxy.resolve_right (insert_ne_empty _ _)
-    have hys : y ∈ S.erase x := mem_erase.mpr ⟨hne.symm,hy⟩
-    have hs : (S.erase x).card = C.card+1 := by rw [card_erase_of_mem hx]; omega
-    obtain ⟨z,hz,hzy⟩ : ∃ z ∈ S.erase x, z ≠ y ∨ C = ∅ := by
-      by_cases hc : C = ∅
-      · exact ⟨y,hys,.inr hc⟩
-      have hpos := card_pos.mpr (nonempty_iff_ne_empty.mpr hc)
-      obtain ⟨z,hz⟩ := card_pos.mp (show 0 < ((S.erase x).erase y).card by
-        rw [card_erase_of_mem hys]; omega)
-      exact ⟨z,mem_of_mem_erase hz,.inl (ne_of_mem_erase hz)⟩
-    obtain ⟨B,hb,hbn,hbc,hbm,hxb,hbz⟩ := hpass i (mem_insert_self _ _) x hx z
-      (mem_of_mem_erase hz) (ne_of_mem_erase hz).symm
-    obtain ⟨L,hl,hln,hlc,hlm,hlx,hly⟩ := ih (S.erase x) hs
-      (fun j hj => (hout j (mem_insert_of_mem hj)).mono_right (erase_subset _ _))
-      (fun j hj u hu v hv => hpass j (mem_insert_of_mem hj) u (mem_of_mem_erase hu)
-        v (mem_of_mem_erase hv)) z hz hys hzy
-    have hbl : List.Disjoint B L := by
-      intro u hu hv
-      rcases (hlm u).mp hv with hv | ⟨j,hj,hvj⟩
-      · exact Finset.disjoint_left.mp (hout i (mem_insert_self _ _)) ((hbm u).mp hu)
-          (mem_of_mem_erase hv)
-      · exact Finset.disjoint_left.mp (hsep i j (fun he => hi (he.symm ▸ hj)))
-          ((hbm u).mp hu) hvj
-    have hxB : x ∉ B := fun h => Finset.disjoint_left.mp (hout i (mem_insert_self _ _))
-      ((hbm x).mp h) hx
-    have hxL : x ∉ L := by
-      intro h
-      rcases (hlm x).mp h with ht | ⟨j,hj,ht⟩
-      · exact notMem_erase _ _ ht
-      · exact Finset.disjoint_left.mp (hout j (mem_insert_of_mem hj)) ht hx
-    have hpre : (x :: B).IsChain G.Adj := hbc.cons (by
-      simpa [List.head?_eq_some_head hb] using hxb)
-    refine ⟨(x :: B) ++ L,by simp,?_,?_,?_,rfl,?_⟩
-    · apply List.nodup_append.mpr
-      refine ⟨List.nodup_cons.mpr ⟨hxB,hbn⟩,hln,?_⟩
-      intro u hu v hv he
-      subst v
-      rcases List.mem_cons.mp hu with rfl | hu
-      · exact hxL hv
-      · exact hbl hu hv
-    · apply append_chain hpre hlc
-      intro h1 h2
-      rw [List.getLast_cons hb,hlx]
-      exact hbz
-    · intro u
-      simp only [List.mem_append,List.mem_cons,hbm,hlm,mem_erase,mem_insert]
-      grind
-    · rw [List.getLast_append_of_ne_nil _ hl]
-      exact hly
+private lemma regular {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
+    {k : ℕ} (M : X → Finset Y) (hs : Fintype.card X = Fintype.card Y)
+    (hr : ∀ x, (M x).card ≤ k)
+    (hc : ∀ c, k ≤ (univ.filter fun x => c ∈ M x).card) :
+    (∀ x, (M x).card = k) ∧ (∀ c, (univ.filter fun x => c ∈ M x).card = k) := by
+  have he := TightCut.total M
+  have hl := sum_le_sum (s := univ) (fun c _ => hc c)
+  have hu := sum_le_sum (s := univ) (fun x _ => hr x)
+  rw [sum_const, smul_eq_mul, card_univ] at hl hu
+  rw [hs] at hu
+  constructor
+  · intro x
+    by_contra h
+    have ht := sum_lt_sum (s := univ) (fun v _ => hr v)
+      ⟨x,mem_univ _,lt_of_le_of_ne (hr x) h⟩
+    rw [sum_const,smul_eq_mul,card_univ,hs,he] at ht
+    exact (not_lt.mpr hl) ht
+  · intro c
+    by_contra h
+    have ht := sum_lt_sum (s := univ) (fun v _ => hc v)
+      ⟨c,mem_univ _,lt_of_le_of_ne (hc c) (Ne.symm h)⟩
+    rw [sum_const,smul_eq_mul,card_univ,← he] at ht
+    exact (not_lt.mpr hu) ht
 
 private lemma passage (D S : Finset α) (hcl : G.IsClique (D : Set α)) (hds : Disjoint D S)
     (hsee : ∀ x ∈ S, ∃ u ∈ D, G.Adj x u)
@@ -217,16 +174,17 @@ private lemma stitch [Nonempty α] (S D : Finset α)
 
 end MinimumCut
 
-/-- At a minimum cut with k components, the k attachments of each
-component allow every pair of distinct cut vertices as terminals for
-a clique. The possible non-clique supplies at most two end paths. -/
-theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
+/-- In a cut with as many components as vertices removed, it suffices that
+every removed vertex touches at most κ components. There is no restriction
+on the sizes of the components or on edges within the cut. -/
+theorem wow199_traceable_of_cut_no_full_row {α : Type*}
     [Fintype α] [DecidableEq α] [Nontrivial α]
     (G : SimpleGraph α)
     (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
     (hk : 4 ≤ vertexConnectivity G) (S : Finset α)
-    (hs : S.card = vertexConnectivity G)
-    (hc : Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card) :
+    (hs : 2 ≤ S.card)
+    (hc : Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card)
+    (hr : ∀ x ∈ S, (compNbhd G S x).card ≤ vertexConnectivity G) :
     HasHamiltonianPath G := by
   classical
   let H := G.induce ((S : Set α)ᶜ)
@@ -251,15 +209,41 @@ theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
     obtain ⟨_,h1⟩ := (hmem _ _).mp hu
     obtain ⟨_,h2⟩ := (hmem _ _).mp hv
     exact hcd (h1.symm.trans h2)
-  have hnb (c) : ∀ u ∈ D c, ∀ w, G.Adj u w → w ∈ D c ∨ w ∈ S := by
+  let M (x : ↥S) := compNbhd G S x.1
+  let X (c : H.ConnectedComponent) := S.filter fun x => c ∈ compNbhd G S x
+  have hsub (c) : X c ⊆ S := filter_subset _ _
+  have hconn := connected_of_one_le_vertexConnectivity (G := G) (by omega)
+  have hsmall : S.card < 2 * vertexConnectivity G := by
+    have h := wow199_component_bound_of_no_full_row G hconn hκ (by omega) S hr
+    dsimp only at h
+    rw [hc, Nat.sub_mul, one_mul] at h
+    have := Nat.mul_le_mul_right S.card (show 1 ≤ vertexConnectivity G by omega)
+    rw [one_mul] at this
+    omega
+  obtain ⟨hrow,hcol⟩ := MinimumCut.regular M (by rw [Fintype.card_coe,hn])
+    (fun x => hr x x.2) (tight_column_degree G S hsep)
+  have hcol' (c) : (X c).card = vertexConnectivity G := by
+    rw [← hcol c]
+    symm
+    exact card_bij (fun x _ => x.1)
+      (fun x hx => mem_filter.mpr ⟨x.2,(mem_filter.mp hx).2⟩)
+      (fun _ _ _ _ h => Subtype.ext h)
+      (fun v hv => ⟨⟨v,(mem_filter.mp hv).1⟩,
+        mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hv).2⟩,rfl⟩)
+  have hsee (c) : ∀ x ∈ X c, ∃ u ∈ D c, G.Adj x u := by
+    intro x hx
+    obtain ⟨u,hu,hxu⟩ := mem_compNbhd.mp (mem_filter.mp hx).2
+    exact ⟨u.1,(hmem _ _).mpr ⟨u.2,hu⟩,hxu⟩
+  have hnb (c) : ∀ u ∈ D c, ∀ w, G.Adj u w → w ∈ D c ∨ w ∈ X c := by
     intro u hu w huw
-    by_cases hw : w ∈ S
-    · exact .inr hw
     obtain ⟨hu',he⟩ := (hmem c u).mp hu
+    by_cases hw : w ∈ S
+    · exact .inr (mem_filter.mpr ⟨hw,mem_compNbhd.mpr ⟨⟨u,hu'⟩,he,huw.symm⟩⟩)
     have ha : H.Adj ⟨u,hu'⟩ ⟨w,hw⟩ := huw
     exact .inl ((hmem c _).mpr ⟨hw,(ConnectedComponent.sound ha.reachable).symm.trans he⟩)
-  have hcut (c) : ∀ A R : Finset α, A ⊆ D c → A.Nonempty → R ⊆ D c ∪ S → Disjoint A R →
-      (∀ a ∈ A, ∀ w, G.Adj a w → w ∈ A ∨ w ∈ R) → S.card ≤ R.card := by
+  have hcut (c) : ∀ A R : Finset α, A ⊆ D c → A.Nonempty → R ⊆ D c ∪ X c → Disjoint A R →
+      (∀ a ∈ A, ∀ w, G.Adj a w → w ∈ A ∨ w ∈ R) → (X c).card ≤ R.card := by
+    rw [hcol']
     intro A R ha hane hr had hclosed
     by_contra! hlt
     have hcon := connected_induce_compl_of_card_lt_vertexConnectivity (G := G) (S := R) (by omega)
@@ -268,7 +252,7 @@ theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
     obtain ⟨u,hu⟩ := hne d
     have hu' := Finset.disjoint_left.mp (hdis d c hd) hu
     have hur : u ∉ R := fun h => (mem_union.mp (hr h)).elim hu'
-      (Finset.disjoint_left.mp (hout d) hu)
+      (fun hw => Finset.disjoint_left.mp (hout d) hu (hsub c hw))
     obtain ⟨a,ha'⟩ := hane
     obtain ⟨p⟩ := hcon ⟨a,Finset.disjoint_left.mp had ha'⟩ ⟨u,hur⟩
     have hstay : ∀ {b z : ↥((R : Set α)ᶜ)}, (G.induce ((R : Set α)ᶜ)).Walk b z →
@@ -279,57 +263,59 @@ theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
       | @cons b y z h _ ih =>
         exact fun hb => ih ((hclosed b.1 hb y.1 h).resolve_right y.2)
     exact hu' (ha (hstay p ha'))
-  have hall (x) (hx : x ∈ S) (c : H.ConnectedComponent) : c ∈ compNbhd G S x := by
-    have hge := cgc_kappa_le_comp_deg G S hsep c
-    rw [← hs] at hge
-    have he := eq_of_subset_of_card_le (filter_subset _ _) hge
-    exact mem_compNbhd.mpr (mem_filter.mp (he.symm ▸ hx : x ∈ S.filter (fun v => adjComp G S v c))).2
-  have hsee (c) : ∀ x ∈ S, ∃ u ∈ D c, G.Adj x u := by
-    intro x hx
-    obtain ⟨u,hu,hxu⟩ := mem_compNbhd.mp (hall x hx c)
-    exact ⟨u.1,(hmem _ _).mpr ⟨u.2,hu⟩,hxu⟩
-  have hcard (x) (hx : x ∈ S) : (compNbhd G S x).card = S.card := by
-    rw [eq_univ_of_forall (hall _ hx),card_univ]
-    exact hn
-  obtain ⟨x,hx⟩ := card_pos.mp (by omega : 0 < S.card)
-  have hnc := nonClique_component_nbhd_bound G hκ S x hx
-  rw [hcard x hx] at hnc
-  let bad := (compNbhd G S x).filter fun c =>
-    ¬ G.IsClique {v : α | ∃ hv : v ∉ S, H.connectedComponentMk ⟨v,hv⟩ = c}
-  have hbad : bad.card ≤ 1 := by change S.card + bad.card ≤ _ at hnc; omega
+  have hbad (c d : H.ConnectedComponent) (hnc : ¬G.IsClique (D c : Set α))
+      (hnd : ¬G.IsClique (D d : Set α)) : c = d := by
+    obtain ⟨x,hxc,hxd⟩ : ∃ x, x ∈ X c ∧ x ∈ X d := by
+      by_contra h
+      have hd : Disjoint (X c) (X d) := Finset.disjoint_left.mpr fun x hx hy => h ⟨x,hx,hy⟩
+      have hu := card_le_card (union_subset (hsub c) (hsub d))
+      rw [card_union_of_disjoint hd,hcol',hcol'] at hu
+      omega
+    have hx := hsub c hxc
+    have hw := nonClique_component_nbhd_bound G hκ S x hx
+    have hdeg : (compNbhd G S x).card = vertexConnectivity G := hrow ⟨x,hx⟩
+    rw [hdeg] at hw
+    let bad := (compNbhd G S x).filter fun i =>
+      ¬ G.IsClique {v : α | ∃ hv : v ∉ S, H.connectedComponentMk ⟨v,hv⟩ = i}
+    have hh : bad.card ≤ 1 := by
+      change vertexConnectivity G + bad.card ≤ _ at hw
+      omega
+    have hb (i) (hi : x ∈ X i) (hn : ¬G.IsClique (D i : Set α)) : i ∈ bad := by
+      refine mem_filter.mpr ⟨(mem_filter.mp hi).2,fun h => hn ?_⟩
+      exact fun u hu v hv huv => h ((hmem _ _).mp hu) ((hmem _ _).mp hv) huv
+    exact card_le_one_iff.mp hh (hb c hxc hnc) (hb d hxd hnd)
   obtain ⟨e,he⟩ : ∃ e : H.ConnectedComponent, ∀ c, c ≠ e → G.IsClique (D c : Set α) := by
-    obtain ⟨e,he⟩ : ∃ e : H.ConnectedComponent, ∀ c ∈ bad, c = e := by
-      by_cases hb : bad.Nonempty
-      · obtain ⟨e,he⟩ := hb
-        exact ⟨e,fun _ hc' => card_le_one_iff.mp hbad hc' he⟩
-      obtain ⟨e⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card H.ConnectedComponent)
-      exact ⟨e,fun c hc' => (hb ⟨c,hc'⟩).elim⟩
-    refine ⟨e,fun c hce => ?_⟩
-    have hgc : G.IsClique {v : α | ∃ hv : v ∉ S, H.connectedComponentMk ⟨v,hv⟩ = c} := by
-      by_contra hno
-      exact hce (he c (mem_filter.mpr ⟨hall x hx c,hno⟩))
-    exact fun u hu v hv huv => hgc ((hmem _ _).mp hu) ((hmem _ _).mp hv) huv
-  apply MinimumCut.stitch S (D e) (by omega)
+    by_cases h : ∃ e, ¬ G.IsClique (D e : Set α)
+    · obtain ⟨e,he⟩ := h
+      exact ⟨e,fun c hce => Classical.byContradiction fun hcg => hce (hbad c e hcg he)⟩
+    · obtain ⟨e⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card H.ConnectedComponent)
+      exact ⟨e,fun c _ => Classical.byContradiction fun hcg => h ⟨c,hcg⟩⟩
+  apply MinimumCut.stitch (X e) (D e) (by rw [hcol']; omega)
   · intro a ha b hb hab
-    let C := univ.erase e
-    have hsize : S.card = C.card + 1 := by
-      unfold C
-      rw [card_erase_add_one (mem_univ e),card_univ,hn]
+    let R := fun (x : ↥S) c => c ∈ M x
+    have hrow' (x) : (univ.filter (R x)).card = vertexConnectivity G := by
+      have h : univ.filter (R x) = M x := by ext; simp [R]
+      rw [h,hrow]
+    have hpass (c) (hce : c ≠ e) (x y : ↥S) (hx : R x c) (hy : R y c) (hxy : x ≠ y) :=
+      MinimumCut.passage _ _ (he c hce) ((hout c).mono_right (hsub c))
+        (hsee c) (hnb c) (hcut c) x.1 (mem_filter.mpr ⟨x.2,hx⟩) y.1
+        (mem_filter.mpr ⟨y.2,hy⟩) (fun h => hxy (Subtype.ext h))
     obtain ⟨L,hl,hln,hlc,hlm,hla,hlb⟩ :=
-      MinimumCut.through D hdis C S hsize (fun c _ => hout c)
-        (fun c hc' => MinimumCut.passage _ _ (he c (ne_of_mem_erase hc')) (hout c)
-          (hsee c) (hnb c) (hcut c)) a b ha hb (.inl hab)
+      PrescribedCycle.lift (by omega) hsmall hn R (by intro x; convert hrow' x using 2; ext; simp)
+        (by intro c; convert hcol c using 2; ext; simp [R]) e
+        ⟨a,hsub e ha⟩ ⟨b,hsub e hb⟩ (fun h => hab (congrArg Subtype.val h))
+        (mem_filter.mp ha).2 (mem_filter.mp hb).2 D hout hdis hpass
     refine ⟨L,hl,hln,hlc,fun v => ?_,hla,hlb⟩
     rw [hlm]
     constructor
     · rintro (hv | ⟨c,hc',hv⟩)
       · exact fun h => Finset.disjoint_left.mp (hout e) h hv
-      · exact Finset.disjoint_left.mp (hdis c e (ne_of_mem_erase hc')) hv
+      · exact Finset.disjoint_left.mp (hdis c e hc') hv
     · intro hv
       by_cases hs' : v ∈ S
       · exact .inl hs'
       have hvm := (hmem (H.connectedComponentMk ⟨v,hs'⟩) v).mpr ⟨hs',rfl⟩
-      exact .inr ⟨_,mem_erase.mpr ⟨fun h => hv (h ▸ hvm),mem_univ _⟩,hvm⟩
+      exact .inr ⟨_,fun h => hv (h ▸ hvm),hvm⟩
   · have hcon : (G.induce (D e : Set α)).Connected := by
       let : Nonempty ↥(D e : Set α) := ⟨⟨_,(hne e).choose_spec⟩⟩
       constructor
@@ -345,14 +331,16 @@ theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
         | nil => exact fun h => ⟨h,Reachable.refl _⟩
         | @cons a z b ha _ ih =>
           intro h
-          have hz := (hnb e _ h _ ha).resolve_right z.2
+          have hz := (hnb e _ h _ ha).resolve_right (fun h => z.2 (hsub e h))
           obtain ⟨hb,hr⟩ := ih hz
           exact ⟨hb,(Adj.reachable (show (G.induce (D e : Set α)).Adj ⟨a.1,h⟩ ⟨z.1,hz⟩ from ha)).trans hr⟩
       exact (hreach p u.2).choose_spec
-    refine ak3_b_le_two_path_cover hk (hne e) hcon hs (hout e) (hnb e)
-      (by rw [← hs]; exact hcut e) (hsee e) ?_
+    refine ak3_b_le_two_path_cover hk (hne e) hcon (hcol' e) ((hout e).mono_right (hsub e)) (hnb e)
+      (by rw [← hcol' e]; exact hcut e) (hsee e) ?_
     intro a ha T ht htree
-    have hle := universal_branch_weight_bound G hκ S a ha
+    have ham := (mem_filter.mp ha).2
+    have has := hsub e ha
+    have hle := universal_branch_weight_bound G hκ S a has
     let w := compBranchWeight G S a
     have hT : T.card ≤ w e := by
       unfold w compBranchWeight
@@ -360,8 +348,8 @@ theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
         ⟨T,rfl,fun v hv => (hmem e _).mp (ht hv),htree⟩)
       exact ⟨Fintype.card α,fun n ⟨U,hu,_⟩ => hu ▸ card_le_univ U⟩
     have hpos : ∀ c ∈ (compNbhd G S a).erase e, 1 ≤ w c := by
-      intro c _
-      obtain ⟨u,hu,hau⟩ := hsee c a ha
+      intro c hc
+      obtain ⟨u,hu,hau⟩ := hsee c a (mem_filter.mpr ⟨has,mem_of_mem_erase hc⟩)
       unfold w compBranchWeight
       apply le_csSup _ (show ∃ U : Finset α, U.card = 1 ∧ _ from
         ⟨{u},card_singleton _,fun v hv => (hmem c v).mp ((mem_singleton.mp hv).symm ▸ hu),
@@ -370,9 +358,28 @@ theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
             exact (hbd ((mem_singleton.mp hb).trans (mem_singleton.mp hd).symm)).elim)⟩)
       exact ⟨Fintype.card α,fun n ⟨U,hu',_⟩ => hu' ▸ card_le_univ U⟩
     have hsum := sum_le_sum hpos
-    rw [sum_const,smul_eq_mul,mul_one,card_erase_of_mem (hall a ha e),hcard a ha] at hsum
+    rw [sum_const,smul_eq_mul,mul_one,card_erase_of_mem ham,show (compNbhd G S a).card = vertexConnectivity G from hrow ⟨a,has⟩] at hsum
     change ∑ c ∈ compNbhd G S a, w c ≤ _ at hle
-    rw [← add_sum_erase _ w (hall a ha e)] at hle
+    rw [← add_sum_erase _ w ham] at hle
     omega
+
+/-- At a minimum cut with k components, the k attachments of each
+component allow every pair of distinct cut vertices as terminals for
+a clique. The possible non-clique supplies at most two end paths. -/
+theorem wow199_traceable_of_minimum_cut_equality {α : Type*}
+    [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hk : 4 ≤ vertexConnectivity G) (S : Finset α)
+    (hs : S.card = vertexConnectivity G)
+    (hc : Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card) :
+    HasHamiltonianPath G := by
+  apply wow199_traceable_of_cut_no_full_row G hκ hk S (by omega) hc
+  intro x _
+  let H := G.induce ((S : Set α)ᶜ)
+  let : Finite H.ConnectedComponent := Finite.of_surjective H.connectedComponentMk Quot.exists_rep
+  let : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  have h := card_le_univ (compNbhd G S x)
+  rwa [← Nat.card_eq_fintype_card,hc,hs] at h
 
 end WOW199

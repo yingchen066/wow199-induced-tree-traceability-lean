@@ -21,7 +21,7 @@ open Finset SimpleGraph
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
 
-private lemma tight_column_degree (G : SimpleGraph α) (S : Finset α)
+lemma tight_column_degree (G : SimpleGraph α) (S : Finset α)
     (hsep : 2 ≤ Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent)
     (c : (G.induce ((S : Set α)ᶜ)).ConnectedComponent) :
     open scoped Classical in

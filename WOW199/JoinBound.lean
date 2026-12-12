@@ -120,7 +120,7 @@ lemma min_degree (G : SimpleGraph α) (x : α) :
   | @cons _ v _ h _ => exact v.2 (mem_filter.mpr ⟨mem_univ _,h⟩)
 
 /-- Deleting fewer than i-1 points leaves the join connected. -/
-private lemma large_join (hconn : G.Connected) (hcov : H ∪ L = univ)
+lemma large_join (hconn : G.Connected) (hcov : H ∪ L = univ)
     (hj : ∀ x ∈ H, ∀ v ∈ L, G.Adj x v) (i : ℕ)
     (hα : ∀ J : Finset α, G.IsIndepSet (J : Set α) → J.card ≤ i)
     (hh : i ≤ H.card+1) (hl : i ≤ L.card) : HasHamiltonianPath G := by
@@ -147,7 +147,7 @@ private lemma large_join (hconn : G.Connected) (hcov : H ∪ L = univ)
 
 omit [Nontrivial α] in
 open scoped Classical in
-private lemma column_bound (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = univ)
+lemma column_bound (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = univ)
     (hd : ∀ x, k ≤ (univ.filter (G.Adj x)).card) (x) (hx : x ∈ I) :
     k ≤ (S.filter (G.Adj x)).card := by
   classical
@@ -160,7 +160,7 @@ private lemma column_bound (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = un
 
 omit [Nontrivial α] in
 open scoped Classical in
-private lemma incidences (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = univ)
+lemma incidences (hi : G.IsIndepSet (I : Set α)) (hcov : I ∪ S = univ)
     (hd : ∀ x, k ≤ (univ.filter (G.Adj x)).card) :
     ∀ F ⊆ I, F.card*k ≤ ∑ x ∈ S, (F.filter (G.Adj x)).card := by
   classical
