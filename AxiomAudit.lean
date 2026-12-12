@@ -487,3 +487,28 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.HasDoubleVisits.nested
 #print axioms WOW199.wow199_critical_counterexample
 #print axioms WOW199.wow199_three_arm_reduction
+
+-- Position gaps and simultaneous length bounds for two covering paths
+#print axioms WOW199.ThreeArms.duo
+#print axioms WOW199.PathDuo.order
+#print axioms WOW199.PathDuo.minimize
+#print axioms WOW199.OptimalDuo.margin
+#print axioms WOW199.OptimalDuo.gap
+#print axioms WOW199.DuoSpacing.Ordered.basic
+#print axioms WOW199.DuoSpacing.Ordered.extra
+#print axioms WOW199.DuoSpacing.Ordered.dense
+#print axioms WOW199.OptimalDuo.hit_count
+#print axioms WOW199.OptimalDuo.spacing
+#print axioms WOW199.OptimalDuo.inside_sum
+#print axioms WOW199.OptimalDuo.degree
+#print axioms WOW199.OptimalDuo.margins_of_starts
+#print axioms WOW199.OptimalDuo.flexible_size
+#print axioms WOW199.OptimalDuo.small_size
+#print axioms WOW199.OptimalDuo.size
+#print axioms WOW199.ThreeArms.short_path
+#print axioms WOW199.ThreeArms.two_paths
+#print axioms WOW199.OptimalDuo.confined
+#print axioms WOW199.OptimalDuo.chord_gap
+#print axioms WOW199.OptimalDuo.long
+#print axioms WOW199.CriticalConditions.two_paths
+#print axioms WOW199.wow199_two_path_reduction

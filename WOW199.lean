@@ -77,6 +77,7 @@ public import WOW199.EndpointMatching
 public import WOW199.EndpointExterior
 public import WOW199.ThreeFactor
 public import WOW199.OuterPaths
+public import WOW199.DuoEndpoints
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -878,5 +879,44 @@ theorem wow199_three_arm_reduction.{u} :
       fun e => he (.inr (.inl e)),fun e => he (.inr (.inr e))⟩
   obtain ⟨A,B,C,s,hr⟩ := hs.arms x (fun hq => he (.inl (hq ha hb hab)))
   exact hno (h _ hc' ((Nat.sub_le_sub_right ht' 2).trans (ht.trans hk)) x A B C hx s hr)
+
+/-- A single pair suffices for all three size bounds, and minimizes
+the order of the short path among all covers by two paths. -/
+theorem CriticalConditions.two_paths
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    (h : CriticalConditions G) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G) :
+    ∃ P Q : List α, OptimalDuo G P Q ∧ Q ≠ [] ∧
+      3*Q.length+1 ≤ Fintype.card α ∧
+      Fintype.card α + 2*vertexConnectivity G ≤ 2*P.length ∧
+      pathOrderBound (vertexConnectivity G) ≤ P.length := by
+  by_contra hf
+  apply h.has_claw
+  intro x a b _ hab _ _ ha hb _
+  by_contra he
+  obtain ⟨_,_,_,s,_⟩ := h.arms x (fun hq => he (.inl (hq ha hb hab)))
+  obtain ⟨P,Q,hs,hq,hm,_,hp⟩ := s.two_paths hn
+  exact hf ⟨P,Q,hs,hq,hm,hp,hs.long hc ht h.connectivity hn⟩
+
+/-- It suffices to solve the joining problem for two disjoint paths
+of these orders. No minimality of the supplied cover is required. -/
+theorem wow199_two_path_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      ∀ P Q, PathDuo G P Q → Q ≠ [] → 3*Q.length+1 ≤ Fintype.card α →
+        Fintype.card α + 2*vertexConnectivity G ≤ 2*P.length →
+        pathOrderBound (vertexConnectivity G) ≤ P.length → HasHamiltonianPath G) := by
+  constructor
+  · exact fun h _ _ _ _ G hc ht _ _ _ _ _ _ _ => h G hc ht
+  intro h α _ _ _ G hc ht
+  by_contra hn
+  obtain ⟨H,w,_,hw,hc',hk,ht',hno,hs⟩ := wow199_critical_counterexample G hc ht hn
+  let : Nontrivial (Σ v, Fin (w v)) := cliqueBlowup_nontrivial hw
+  have hb := (Nat.sub_le_sub_right ht' 2).trans (ht.trans hk)
+  obtain ⟨P,Q,s,hq,hm,hp,hl⟩ := hs.two_paths hc' hb hno
+  exact hno (h _ hc' hb P Q s.toPathDuo hq hm hp hl)
 
 end WOW199
