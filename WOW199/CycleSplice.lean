@@ -23,16 +23,16 @@ namespace CycleSplice
 variable {α : Type*} [DecidableEq α] {G : SimpleGraph α} {B : Finset α}
 
 omit [DecidableEq α] in
-private def starts (G : SimpleGraph α) (B : Finset α) (x : α) : Prop :=
+def starts (G : SimpleGraph α) (B : Finset α) (x : α) : Prop :=
   ∃ (P : List α) (h : P ≠ []), P.Nodup ∧ P.IsChain G.Adj ∧
     (∀ v, v ∈ P ↔ v ∈ B) ∧ P.head h = x
 
 omit [DecidableEq α] in
-private lemma mem {x : α} (h : starts G B x) : x ∈ B := by
+lemma mem {x : α} (h : starts G B x) : x ∈ B := by
   obtain ⟨P,hp,_,_,hm,rfl⟩ := h
   exact (hm _).mp (List.head_mem hp)
 
-private lemma of_walk {x y : ↥(B : Set α)}
+lemma of_walk {x y : ↥(B : Set α)}
     {p : (G.induce (B : Set α)).Walk x y} (h : p.IsHamiltonian) : starts G B x.1 := by
   let e : (G.induce (B : Set α)) →g G := ⟨Subtype.val,fun h => h⟩
   refine ⟨(p.map e).support,(p.map e).support_ne_nil,?_,(p.map e).isChain_adj_support,?_,?_⟩
@@ -55,7 +55,7 @@ private lemma cycle (h : (G.induce (B : Set α)).IsHamiltonian) (x : α) (hx : x
     exact of_walk hp.isHamiltonian_dropLast
 
 omit [DecidableEq α] in
-private lemma start_any {P : List α} (hp : P ≠ []) (hn : P.Nodup) (hc : P.IsChain G.Adj)
+lemma start_any {P : List α} (hp : P ≠ []) (hn : P.Nodup) (hc : P.IsChain G.Adj)
     (hm : ∀ v, v ∈ P ↔ v ∈ B) (ha : G.Adj (P.head hp) (P.getLast hp)) :
     ∀ v ∈ B, starts G B v := by
   intro v hv
@@ -72,7 +72,7 @@ variable [Fintype α] [Nontrivial α]
 
 /-- A nonempty vertex set F separated from a nonempty set A by B ∖ F
 forces that difference to have at least κ vertices. -/
-private lemma cut {F : Finset α} (hne : F.Nonempty) (hf : F ⊆ B)
+lemma cut {F : Finset α} (hne : F.Nonempty) (hf : F ⊆ B)
     (hout : ∃ v, v ∉ B) (hnb : ∀ u ∈ F, ∀ v, G.Adj u v → v ∈ B) :
     vertexConnectivity G ≤ (B \ F).card := by
   apply vertexConnectivity_le_of_not_connected_compl
@@ -182,7 +182,7 @@ private lemma endpoints (E : Finset α) (he : ∀ v, v ∈ E ↔ starts G B v)
     have hz' := hpos _ hz
     exact (hiy y hy).symm.trans ((hn.getElem_inj_iff.mpr (by omega)).trans (hiy z hz))
 
-private lemma separation (hconn : G.Connected) (hno : ¬ HasHamiltonianPath G)
+lemma separation (hconn : G.Connected) (hno : ¬ HasHamiltonianPath G)
     (A B : Finset α) (hdis : Disjoint A B) (hcov : A ∪ B = univ)
     (ha : (G.induce (A : Set α)).IsHamiltonian)
     (hb : HasHamiltonianPath (G.induce (B : Set α))) :

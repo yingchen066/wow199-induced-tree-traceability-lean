@@ -62,6 +62,7 @@ public import WOW199.CycleSplice
 public import WOW199.FactorComponents
 public import WOW199.JoinBound
 public import WOW199.ApexBipartite
+public import WOW199.EndpointMatching
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -298,6 +299,44 @@ theorem wow199_traceable_of_vertex_deletion_bipartite
     ⟨by omega, by omega, le_rfl, IndependentClosure.min_degree G, hza,hzb,hd,hc,ha,hb⟩
   exact s.traceable hconn hκ
 
+/-- A Hamiltonian part can be joined to a complementary path on up to
+2κ+3 vertices. This also covers a singleton Hamiltonian part. -/
+theorem wow199_traceable_of_cycle_and_path_extended
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (A B : Finset α) (hdis : Disjoint A B) (hcov : A ∪ B = Finset.univ)
+    (ha : (G.induce (A : Set α)).IsHamiltonian)
+    (hb : HasHamiltonianPath (G.induce (B : Set α)))
+    (hsize : B.card ≤ 2 * vertexConnectivity G + 3) : HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_contra hno
+  obtain ⟨E,hne,_,he,hnb,_⟩ := CycleSplice.separation hconn hno A B hdis hcov ha hb
+  obtain ⟨a⟩ := ha.nonempty
+  have hout : ∃ v, v ∉ B := ⟨a.1,Finset.disjoint_left.mp hdis a.2⟩
+  have := Rotation.confined_order hconn hκ (by omega) hno he hne hout hnb
+  omega
+
+/-- A uniform lower bound on the number of vertices on a longest path. -/
+theorem wow199_long_path
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) :
+    ∃ P : List α, P.Nodup ∧ P.IsChain G.Adj ∧
+      min (Fintype.card α) (2 * vertexConnectivity G + 4) ≤ P.length := by
+  by_cases hh : HasHamiltonianPath G
+  · obtain ⟨_,_,p,hp⟩ := hh
+    have hnd := hp.isPath.support_nodup
+    refine ⟨p.support,hnd,p.isChain_adj_support,le_trans (min_le_left _ _) ?_⟩
+    rw [← List.toFinset_card_of_nodup hnd,← Finset.card_univ]
+    exact Finset.card_le_card (fun v _ => List.mem_toFinset.mpr (hp.mem_support v))
+  have hk : 4 ≤ vertexConnectivity G := by
+    by_contra! h
+    exact hh (conjecture199_of_vertexConnectivity_le_three G hconn hκ (by omega))
+  obtain ⟨P,hn,hc,hl⟩ := wow199_long_path_of_not_traceable G hconn hκ hk hh
+  exact ⟨P,hn,hc,le_trans (min_le_right _ _) hl⟩
+
 /-- Necessary conditions for a counterexample to the full conjecture.
 These conditions do not assume minimality of the counterexample. -/
 structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
@@ -328,7 +367,7 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
     (G.induce (A : Set α)).IsHamiltonian → ¬ (G.induce (B : Set α)).IsHamiltonian
   long_complement : ∀ A B : Finset α, Disjoint A B → A ∪ B = Finset.univ →
     (G.induce (A : Set α)).IsHamiltonian → HasHamiltonianPath (G.induce (B : Set α)) →
-      2 * vertexConnectivity G + 2 ≤ B.card
+      2 * vertexConnectivity G + 4 ≤ B.card
   has_claw : ¬ IsClawFree G
   has_P4 : ¬ IsP4Free G
   no_universal : ¬ ∃ u : α, ∀ v : α, v ≠ u → G.Adj u v
@@ -355,7 +394,7 @@ theorem wow199_counterexample_constraints
       hno (traceable_of_two_factor_le_two hconn hf h2 (by omega)),
     fun A B hd hc ha hb => hno (traceable_of_two_hamiltonian_parts G hconn A B hd hc ha hb),
     fun A B hd hc ha hb => Nat.le_of_not_lt fun h =>
-      hno (wow199_traceable_of_cycle_and_path G hconn hκ A B hd hc ha hb (by omega)),
+      hno (wow199_traceable_of_cycle_and_path_extended G hconn hκ A B hd hc ha hb (by omega)),
     fun h => hno (wow199_clawFree_complete G hconn hκ h),
     fun h => hno (cograph_wow199_complete G hconn hκ h),
     fun h => hno (conjecture199_of_universal_vertex G h hκ),

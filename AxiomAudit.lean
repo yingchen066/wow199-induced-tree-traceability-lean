@@ -302,3 +302,14 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.Apex.Sides.cycle
 #print axioms WOW199.Apex.Sides.traceable
 #print axioms WOW199.wow199_traceable_of_vertex_deletion_bipartite
+-- Fixed-endpoint rotations and sparse endpoint graphs
+#print axioms WOW199.Rotation.Tight.third
+#print axioms WOW199.Rotation.Tight.external
+#print axioms WOW199.Rotation.Tight.contradiction
+#print axioms WOW199.Rotation.fixed_endpoint
+#print axioms WOW199.Rotation.confined
+#print axioms WOW199.Rotation.sparse_bound
+#print axioms WOW199.Rotation.confined_order
+#print axioms WOW199.wow199_long_path_of_not_traceable
+#print axioms WOW199.wow199_long_path
+#print axioms WOW199.wow199_traceable_of_cycle_and_path_extended
