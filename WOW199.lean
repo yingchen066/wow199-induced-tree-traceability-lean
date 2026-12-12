@@ -81,6 +81,7 @@ public import WOW199.DuoEndpoints
 public import WOW199.LocalDeletions
 public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
+public import WOW199.JointOrder
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -814,6 +815,78 @@ theorem wow199_counterexample_constraints
     have := ht S (Finset.card_pos.mp (by omega))
     by_contra! h
     exact hno (wow199_traceable_of_minimum_cut_equality G hκ hk S hs (by omega))
+
+/-- For a longest path of order p ≤ 3κ+1, either the entire exterior
+neighborhood S is small or the joint replacement pool bounds p. -/
+theorem wow199_longest_alternatives
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬ HasHamiltonianPath G) {P : List α} (s : LongestChain G P)
+    (hp : P.length ≤ 3 * vertexConnectivity G + 1) :
+    (∃ S : Finset α, (∀ u, u ∈ S ↔ ∃ x ∉ P, G.Adj x u) ∧
+        vertexConnectivity G ≤ S.card ∧
+        3 * vertexConnectivity G + 2 * S.card + 1 ≤ 2 * P.length ∧
+        2 * S.card + Fintype.card α + 3 ≤ 2 * P.length ∧
+        2 * vertexConnectivity G + 5 * S.card + 2 * Fintype.card α + 3 ≤ 5 * P.length) ∨
+      (15 * vertexConnectivity G + 7 ≤ 6 * P.length ∧
+        12 * vertexConnectivity G + Fintype.card α + 9 ≤ 6 * P.length ∧
+        32 * vertexConnectivity G + 2 * Fintype.card α + 18 ≤ 15 * P.length) := by
+  have hs := wow199_counterexample_constraints G hc ht hn
+  obtain ⟨I,hi,h⟩ := s.alternatives hc hn hp
+  have ha := hs.independent_exchange I hi
+  have hb := hs.below_half I hi
+  have hd := hs.independent_order I hi
+  rcases h with ⟨S,hS,hk,he⟩ | h
+  · exact Or.inl ⟨S,hS,hk,by omega,by omega,by omega⟩
+  · exact Or.inr ⟨by omega,by omega,by omega⟩
+
+/-- The two smallest possible values of 2p - 5κ force all omitted
+vertices to have exactly the same κ neighbors. -/
+theorem wow199_longest_common_neighborhood
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬ HasHamiltonianPath G) {P : List α} (s : LongestChain G P)
+    (hp : 2 * P.length ≤ 5 * vertexConnectivity G + 2) :
+    ∃ S : Finset α, S.card = vertexConnectivity G ∧
+      ∀ x ∉ P, ∀ u, G.Adj x u ↔ u ∈ S := by
+  classical
+  rcases wow199_longest_alternatives G hc ht hn s (by omega) with
+    ⟨S,hs,hk,hu,_⟩ | ⟨h,_⟩
+  · have he : S.card = vertexConnectivity G := by omega
+    refine ⟨S,he,fun x hx u => ?_⟩
+    have hsub : Finset.univ.filter (G.Adj x) ⊆ S := fun v hv =>
+      (hs v).mpr ⟨x,hx,(Finset.mem_filter.mp hv).2⟩
+    rw [← Finset.eq_of_subset_of_card_le hsub (he.le.trans (IndependentClosure.min_degree G x))]
+    simp
+  · omega
+
+/-- A path of order at least ⌈(5κ+1)/2⌉, or a spanning path if the
+graph has fewer vertices. The earlier bound L(κ) is retained for small κ. -/
+theorem wow199_long_path_linear
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) :
+    ∃ P : List α, P.Nodup ∧ P.IsChain G.Adj ∧
+      min (Fintype.card α) (max (pathOrderBound (vertexConnectivity G))
+        ((5 * vertexConnectivity G + 2) / 2)) ≤ P.length := by
+  obtain ⟨P,s⟩ := exists_longest_chain G
+  refine ⟨P,s.simple,s.chain,?_⟩
+  by_cases hn : HasHamiltonianPath G
+  · obtain ⟨_,_,p,hp⟩ := hn
+    have hnd := hp.isPath.support_nodup
+    apply le_trans (min_le_left _ _)
+    apply le_trans _ (s.longest p.support hnd p.isChain_adj_support)
+    rw [← List.toFinset_card_of_nodup hnd,← Finset.card_univ]
+    exact Finset.card_le_card (fun v _ => List.mem_toFinset.mpr (hp.mem_support v))
+  obtain ⟨Q,hq,hc',hl⟩ := wow199_long_path_bound G hc ht
+  have ha := hl.trans (s.longest Q hq hc')
+  have hb : 5 * vertexConnectivity G + 1 ≤ 2 * P.length := by
+    by_contra! h
+    rcases wow199_longest_alternatives G hc ht hn s (by omega) with
+      ⟨S,_,hS,hs,_⟩ | ⟨h',_⟩ <;> omega
+  omega
 
 /-- Deleting s vertices to leave a forest with o odd components suffices
 for traceability if n+o exceeds 3s+2. -/
