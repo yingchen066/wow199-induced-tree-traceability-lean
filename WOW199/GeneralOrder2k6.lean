@@ -314,7 +314,7 @@ private lemma go26_bip_closure_step
 
 /-- Batch Bondy–Chvátal bipartite closure step: if `B ≤ B'` and every added edge `(x, y)` in
 `B' \ B` satisfies `deg_B(x) + deg_B(y) ≥ m + 1`, then `HasBipHamCycle m B' → HasBipHamCycle m B`. -/
-private lemma go26_bip_closure_monotone
+lemma go26_bip_closure_monotone
     {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
     {m : ℕ} (hm2 : 2 ≤ m)
     {B B' : X → Y → Prop}
@@ -479,7 +479,7 @@ private lemma go26_hamPath_of_bipHamCycle [Nonempty α]
 If `P₀` is a `Nodup` `G.Adj`-chain covering `S₀ ∪ I₀` (`S₀ ⊆ S`, `I₀ ⊆ I`), `(S \ S₀, I \ I₀)`
 has a bipartite Hamiltonian cycle `C`, and `P₀.getLast` is adjacent to some `y ∈ S \ S₀`, then
 rotating `C` to start at `y` and appending it to `P₀` yields `HasHamiltonianPath G`! -/
-private lemma go26_hamPath_of_prefix_and_bipHamCycle [Nonempty α]
+lemma go26_hamPath_of_prefix_and_bipHamCycle [Nonempty α]
     {G : SimpleGraph α} {S I S₀ I₀ : Finset α}
     (hdisj : Disjoint S I) (hcov : S ∪ I = Finset.univ)
     (hS₀ : S₀ ⊆ S) (hI₀ : I₀ ⊆ I)
@@ -530,7 +530,7 @@ private lemma go26_hamPath_of_prefix_and_bipHamCycle [Nonempty α]
     · exact Or.inr (Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hvI, hv0⟩))
 
 omit [Fintype α] [DecidableEq α] in
-private lemma go26_sub_degX_eq {G : SimpleGraph α} {S' I' : Finset α} (x : ↥S') :
+lemma go26_sub_degX_eq {G : SimpleGraph α} {S' I' : Finset α} (x : ↥S') :
     open scoped Classical in
     (Finset.univ.filter (fun y : ↥I' => G.Adj x.1 y.1)).card = (I'.filter (G.Adj x.1)).card := by
   classical
@@ -541,7 +541,7 @@ private lemma go26_sub_degX_eq {G : SimpleGraph α} {S' I' : Finset α} (x : ↥
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hu).2⟩, rfl⟩)
 
 omit [Fintype α] [DecidableEq α] in
-private lemma go26_sub_degY_eq {G : SimpleGraph α} {S' I' : Finset α} (y : ↥I') :
+lemma go26_sub_degY_eq {G : SimpleGraph α} {S' I' : Finset α} (y : ↥I') :
     open scoped Classical in
     (Finset.univ.filter (fun x : ↥S' => G.Adj x.1 y.1)).card = (S'.filter (G.Adj y.1)).card := by
   classical
