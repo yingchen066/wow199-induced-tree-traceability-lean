@@ -60,6 +60,9 @@ public import WOW199.CutIncidence
 public import WOW199.EqualityCut
 public import WOW199.EqualityPair
 public import WOW199.BoundaryCut
+public import WOW199.MaximalCut
+public import WOW199.PrivateBranches
+public import WOW199.BranchCount
 public import WOW199.PrescribedCycle
 public import WOW199.MinimumCut
 public import WOW199.BalancedClosure
@@ -203,6 +206,8 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
    `WOW199.EqualityPair` proves that all but at most one component of any
    equality cut are cliques with a complete attachment in a row of degree at least κ.
    `WOW199.BoundaryCut` proves traceability whenever c(G−S) = |S| = 2κ.
+   `WOW199.MaximalCut` and `WOW199.BranchCount` give an extension of
+   every separating set controlling the components without an accessible path.
    `WOW199.ComponentBudget` counts groups of deleted vertices by incidences.
    `WOW199.Expansion` proves the independent set expansion below.
    `WOW199.FactorCut`, `WOW199.ToughBudget` and `WOW199.FactorCriterion`
@@ -457,6 +462,51 @@ theorem wow199_traceable_of_large_cut
   · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
   by_contra hno
   exact hc.not_gt (wow199_strict_of_large_cut_of_not_traceable G hconn hκ (by omega) S hno hs)
+
+/-- A spanning path inside a single component, accessible from some vertex
+of the cut. No choice of entrances in other components is implied. -/
+def HasEntrancePath {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) (S : Finset α)
+    (c : (G.induce ((S : Set α)ᶜ)).ConnectedComponent) : Prop :=
+  ∃ x ∈ S, ∃ (P : List α) (hp : P ≠ []), P.Nodup ∧ P.IsChain G.Adj ∧
+    (∀ v, v ∈ P ↔ v ∈ cutPart G S c) ∧ G.Adj x (P.head hp)
+
+/-- Starting at any separating set R, enlarge it without increasing
+the difference |R|−c(G−R). In a counterexample, at most the new
+difference many components can lack an accessible spanning path. -/
+theorem wow199_separator_paths
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hno : ¬ HasHamiltonianPath G)
+    (R : Finset α) (hr : R.Nonempty)
+    (hc : 2 ≤ Nat.card (G.induce ((R : Set α)ᶜ)).ConnectedComponent) :
+    ∃ S : Finset α, R ⊆ S ∧
+      Nat.card (G.induce ((R : Set α)ᶜ)).ConnectedComponent + S.card ≤
+        Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent + R.card ∧
+      (∀ c, NoCutVertexOn G (cutPart G S c)) ∧
+      Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent +
+        Nat.card {c // ¬ HasEntrancePath G S c} ≤ S.card := by
+  classical
+  have hk : 4 ≤ vertexConnectivity G := by
+    by_contra! h
+    exact hno (conjecture199_of_vertexConnectivity_le_three G hconn hκ (by omega))
+  obtain ⟨S,hrs,hg,hstable⟩ := exists_stable_cut G R
+  refine ⟨S,hrs,hg,hstable,?_⟩
+  have hs := Finset.card_le_card hrs
+  have ht := wow199_one_tough_of_not_traceable G hconn hκ hno S (hr.mono hrs)
+  let H := G.induce ((S : Set α)ᶜ)
+  let : Finite H.ConnectedComponent := Finite.of_surjective H.connectedComponentMk Quot.exists_rep
+  let : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  let B := Finset.univ.filter fun c => ¬ HasEntrancePath G S c
+  have hB : Nat.card {c // ¬ HasEntrancePath G S c} = B.card := by
+    rw [Nat.card_eq_fintype_card,Fintype.card_subtype]
+  rw [hB]
+  apply wow199_heavy_component_count G hconn hκ hk S (by omega) ht B
+  intro c hcb x hx hxc
+  by_contra! hn
+  exact (Finset.mem_filter.mp hcb).2 ⟨x,hx,
+    cutPart_chain_of_branch (hstable c) hx hxc (by omega)⟩
 
 /-- An equality cut in a counterexample must have a row touching κ+1
 components and has fewer than 4κ vertices. -/

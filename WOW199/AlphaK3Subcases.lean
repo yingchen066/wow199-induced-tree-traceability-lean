@@ -5101,22 +5101,33 @@ private lemma ak3_b_le_two_r_eq_one {α : Type*} [Fintype α] [DecidableEq α]
         rw [List.head_append_of_ne_nil (List.append_ne_nil_of_left_ne_nil hP1ne _), List.head_append_of_ne_nil hP1ne]
         exact hA_adj _ (hS₁A ((hP1mem _).mp (List.head_mem hP1ne)))⟩
 
+/-- Removing a single vertex of D never separates two other vertices of D.
+The separation formulation also covers sets of size at most two. -/
+def NoCutVertexOn {α : Type*} [DecidableEq α] (G : SimpleGraph α) (D : Finset α) : Prop :=
+  ∀ z ∈ D, ∀ K : Finset α, K ⊆ D → z ∉ K → K.Nonempty →
+    (∀ u ∈ K, ∀ v ∈ D, G.Adj u v → v ∈ K ∨ v = z) → D ⊆ insert z K
+
+private structure CoverBoundary {α : Type*} [DecidableEq α]
+    (G : SimpleGraph α) (D X : Finset α) : Prop where
+  large : 4 ≤ X.card
+  outside : ∀ d ∈ D, ∀ w, G.Adj d w → w ∈ D ∨ w ∈ X
+  separate : ∀ A S : Finset α, A ⊆ D → A.Nonempty → S ⊆ D ∪ X → Disjoint A S →
+    (∀ a ∈ A, ∀ w, G.Adj a w → w ∈ A ∨ w ∈ S) → X.card ≤ S.card
+
 open scoped Classical in
-/-- Helper for `ak3_b_le_two_path_cover`: `r ≥ 2` (`G[B]` has `≥ 2` connected components). -/
-private lemma ak3_b_le_two_r_ge_two {α : Type*} [Fintype α] [DecidableEq α]
-    {G : SimpleGraph α} {D X_D A B : Finset α} {k : ℕ} (hk4 : 4 ≤ k)
-    (hXD_card : X_D.card = k) (hdisj : Disjoint D X_D)
+/-- Concatenate the clique blocks. The boundary hypotheses and a
+second component are needed only for a block with a single attachment. -/
+private lemma ak3_b_le_two_blocks {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} {D X_D A B : Finset α} (hdisj : Disjoint D X_D)
     {x : α} (hxX : x ∈ X_D)
     (hAD : A ⊆ D) (hBD : B ⊆ D) (hAB_disj : Disjoint A B) (hAB_union : A ∪ B = D) (hBne : B.Nonempty)
     (hA_adj : ∀ a ∈ A, G.Adj x a) (hB_notAdj : ∀ b ∈ B, ¬ G.Adj x b)
     (hαA : ∀ I : Finset α, I ⊆ A → G.IsIndepSet (I : Set α) → I.card ≤ 2)
-    (hD_nbhd : ∀ d ∈ D, ∀ w, G.Adj d w → w ∈ D ∨ w ∈ X_D)
-    (hsep_ge_k : ∀ A' S : Finset α, A' ⊆ D → A'.Nonempty → S ⊆ D ∪ X_D → Disjoint A' S →
-      (∀ a ∈ A', ∀ w, G.Adj a w → w ∈ A' ∨ w ∈ S) → k ≤ S.card)
     (hb2 : ∀ x' ∈ X_D, ∀ T : Finset α, T ⊆ D →
       (G.induce ((insert x' T : Finset α) : Set α)).IsTree → T.card ≤ 2)
-    (hr2 : ∃ c₁ c₂ : (G.induce (B : Set α)).ConnectedComponent, c₁ ≠ c₂)
     {K_of A_of : (G.induce (B : Set α)).ConnectedComponent → Finset α}
+    (hcrit : (∃ c, (A_of c).card = 1) → CoverBoundary G D X_D ∧
+      ∃ c₁ c₂ : (G.induce (B : Set α)).ConnectedComponent, c₁ ≠ c₂)
     (hK_def : ∀ c, K_of c = B.filter (fun b => ∃ hb : b ∈ B, (G.induce (B : Set α)).connectedComponentMk ⟨b, hb⟩ = c))
     (hA_def : ∀ c, A_of c = A.filter (fun a => ∃ b ∈ K_of c, G.Adj a b))
     (hK_subB : ∀ c, K_of c ⊆ B) (hK_ne : ∀ c, (K_of c).Nonempty)
@@ -5141,6 +5152,7 @@ private lemma ak3_b_le_two_r_ge_two {α : Type*} [Fintype α] [DecidableEq α]
   have h1attach_all_X : ∀ c : GB.ConnectedComponent, (A_of c).card = 1 →
       ∀ x₂ ∈ X_D, x₂ ≠ x → ∃ b ∈ K_of c, G.Adj x₂ b := by
     intro c hc1 x₂ hx2X hx2ne
+    obtain ⟨⟨_,hD_nbhd,hsep_ge_k⟩,_⟩ := hcrit ⟨c,hc1⟩
     by_contra hno; push Not at hno
     let S : Finset α := A_of c ∪ ((X_D.erase x).erase x₂)
     have hSsub : S ⊆ D ∪ X_D := by
@@ -5164,7 +5176,7 @@ private lemma ak3_b_le_two_r_ge_two {α : Type*} [Fintype α] [DecidableEq α]
           Finset.mem_erase.mpr ⟨fun h => hB_notAdj b (hK_subB c hbK) (h ▸ hbw.symm), hwX⟩⟩))
     have hge := hsep_ge_k (K_of c) S (Finset.Subset.trans (hK_subB c) hBD) (hK_ne c) hSsub hdisjKS hsep
     have hSle : S.card ≤ (A_of c).card + ((X_D.erase x).erase x₂).card := Finset.card_union_le _ _
-    rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hx2ne, hx2X⟩), Finset.card_erase_of_mem hxX, hXD_card, hc1] at hSle
+    rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hx2ne, hx2X⟩), Finset.card_erase_of_mem hxX, hc1] at hSle
     omega
   let C1 : Finset GB.ConnectedComponent := Finset.univ.filter (fun c => (A_of c).card = 1)
   let C2 : Finset GB.ConnectedComponent := Finset.univ.filter (fun c => 2 ≤ (A_of c).card)
@@ -5178,7 +5190,8 @@ private lemma ak3_b_le_two_r_ge_two {α : Type*} [Fintype α] [DecidableEq α]
     have hc3_in : c₃ ∈ C1 := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hc3)
     have h13 : c₁ ≠ c₃ := (Finset.mem_erase.mp (Finset.mem_of_mem_erase hc3)).1.symm
     have h23 : c₂ ≠ c₃ := (Finset.mem_erase.mp hc3).1.symm
-    obtain ⟨x₂, hx2er⟩ := Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hxX, hXD_card]; omega : 0 < (X_D.erase x).card)
+    have hx4 := (hcrit ⟨c₁,(Finset.mem_filter.mp hc1).2⟩).1.large
+    obtain ⟨x₂, hx2er⟩ := Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hxX]; omega : 0 < (X_D.erase x).card)
     obtain ⟨hx2ne, hx2X⟩ := Finset.mem_erase.mp hx2er
     obtain ⟨b₁, hb1K, hx2b1⟩ := h1attach_all_X c₁ (Finset.mem_filter.mp hc1).2 x₂ hx2X hx2ne
     obtain ⟨b₂, hb2K, hx2b2⟩ := h1attach_all_X c₂ (Finset.mem_filter.mp hc2).2 x₂ hx2X hx2ne
@@ -5436,7 +5449,7 @@ private lemma ak3_b_le_two_r_ge_two {α : Type*} [Fintype α] [DecidableEq α]
     have ha1_Ac1 : a₁ ∈ A_of c₁ := ha1_eq.symm ▸ Finset.mem_singleton_self a₁
     have hMne : M ≠ [] := by
       obtain ⟨c₂, hc2ne⟩ : ∃ c₂ : GB.ConnectedComponent, c₂ ≠ c₁ := by
-        obtain ⟨ca, cb, hne⟩ := hr2
+        obtain ⟨ca, cb, hne⟩ := (hcrit ⟨c₁,(Finset.mem_filter.mp hc1_in).2⟩).2
         by_cases h1 : ca = c₁
         · exact ⟨cb, h1 ▸ hne.symm⟩
         · exact ⟨ca, h1⟩
@@ -5513,7 +5526,8 @@ private lemma ak3_b_le_two_r_ge_two {α : Type*} [Fintype α] [DecidableEq α]
     have ha2_Ac2 : a₂ ∈ A_of c₂ := ha2_eq.symm ▸ Finset.mem_singleton_self a₂
     let B₂ := a₂ :: PK₂
     have hB2ne : B₂ ≠ [] := List.cons_ne_nil _ _
-    obtain ⟨x₂, hx2er⟩ := Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hxX, hXD_card]; omega : 0 < (X_D.erase x).card)
+    have hx4 := (hcrit ⟨c₁,(Finset.mem_filter.mp hc1_in).2⟩).1.large
+    obtain ⟨x₂, hx2er⟩ := Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hxX]; omega : 0 < (X_D.erase x).card)
     obtain ⟨hx2ne, hx2X⟩ := Finset.mem_erase.mp hx2er
     obtain ⟨b₁, hb1, hx2b1⟩ := h1attach_all_X c₁ (Finset.mem_filter.mp hc1_in).2 x₂ hx2X hx2ne
     obtain ⟨PK₁, hPK1ne, hPK1nd, hPK1ch, hPK1mem, hPK1h⟩ := ak3_clique_ham_start (hK_clq c₁) hb1
@@ -5636,18 +5650,11 @@ private lemma ak3_b_le_two_r_ge_two {α : Type*} [Fintype α] [DecidableEq α]
           rw [List.head_append_of_ne_nil (List.append_ne_nil_of_left_ne_nil hP01e _), List.head_append_of_ne_nil hP01e]
         rw [hh]; exact hA_adj _ (hA₀A ((hP0_mem _).mp (Or.inl (List.head_mem hP01e))))
 
-/-- **Shared `b(x, D) ≤ 2` Structure Theorem** (used in BOTH Subcase B1(b) `u = k + 1` AND
-Subcase B2 `s = 3`): if `D` is a connected induced subgraph with `N_G(D) ⊆ X_D`, `|X_D| = k ≥ 4`,
-every `x ∈ X_D` touches `D`, every cut `S ⊆ D ∪ X_D` separating a nonempty `A ⊆ D` has `|S| ≥ k`,
-and every induced tree on `insert x T` (`x ∈ X_D, T ⊆ D`) satisfies `|T| ≤ 2`, then `D` admits
-either a 1-path cover attached to `X_D` or a 2-path cover attached to two distinct vertices of `X_D`. -/
-lemma ak3_b_le_two_path_cover {α : Type*} [Fintype α] [DecidableEq α]
-    {G : SimpleGraph α} {k : ℕ} (hk4 : 4 ≤ k)
+private lemma ak3_b_le_two_core {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α}
     {D X_D : Finset α} (hDne : D.Nonempty) (hDconn : (G.induce (D : Set α)).Connected)
-    (hXD_card : X_D.card = k) (hdisj : Disjoint D X_D)
-    (hD_nbhd : ∀ d ∈ D, ∀ w, G.Adj d w → w ∈ D ∨ w ∈ X_D)
-    (hsep_ge_k : ∀ A S : Finset α, A ⊆ D → A.Nonempty → S ⊆ D ∪ X_D → Disjoint A S →
-      (∀ a ∈ A, ∀ w, G.Adj a w → w ∈ A ∨ w ∈ S) → k ≤ S.card)
+    (hxne : X_D.Nonempty) (hdisj : Disjoint D X_D)
+    (hcase : CoverBoundary G D X_D ∨ (NoCutVertexOn G D ∧ ¬ G.IsClique (D : Set α)))
     (hsee_D : ∀ x ∈ X_D, ∃ d ∈ D, G.Adj x d)
     (hb2 : ∀ x ∈ X_D, ∀ T : Finset α, T ⊆ D →
       (G.induce ((insert x T : Finset α) : Set α)).IsTree → T.card ≤ 2) :
@@ -5658,7 +5665,7 @@ lemma ak3_b_le_two_path_cover {α : Type*} [Fintype α] [DecidableEq α]
       Q₁.IsChain G.Adj ∧ Q₂.IsChain G.Adj ∧ (∀ v, v ∈ Q₁ → v ∉ Q₂) ∧
       (∀ v, (v ∈ Q₁ ∨ v ∈ Q₂) ↔ v ∈ D) ∧ G.Adj x₁ (Q₁.head h₁) ∧ G.Adj x₂ (Q₂.head h₂)) := by
   classical
-  obtain ⟨x, hxX⟩ := Finset.card_pos.mp (by omega : 0 < X_D.card)
+  obtain ⟨x, hxX⟩ := hxne
   let A : Finset α := D.filter (fun v => G.Adj x v)
   let B : Finset α := D \ A
   have hAD : A ⊆ D := Finset.filter_subset _ _
@@ -5871,8 +5878,37 @@ lemma ak3_b_le_two_path_cover {α : Type*} [Fintype α] [DecidableEq α]
       exact hno_K13 (hAD haA) (hBD (hK_subB c₁ hb1)) (hBD (hK_subB c₂ hb2))
         (hA_adj a haA).symm (hAK_complete c₁ a ha1 b₁ hb1) (hAK_complete c₂ a ha2 b₂ hb2) hne12
         (hB_notAdj b₁ (hK_subB c₁ hb1)) (hB_notAdj b₂ (hK_subB c₂ hb2)) (hK_no_cross c₁ c₂ hne b₁ hb1 b₂ hb2)
-  by_cases hr1 : Fintype.card GB.ConnectedComponent = 1
-  · obtain ⟨b₀, hb₀B⟩ := hBne
+  have hbd : (∃ c, (A_of c).card = 1) → CoverBoundary G D X_D := by
+    rintro ⟨c,hc⟩
+    rcases hcase with h | ⟨hstable,hncl⟩
+    · exact h
+    obtain ⟨a,ha⟩ := Finset.card_eq_one.mp hc
+    have hac : a ∈ A_of c := ha.symm ▸ Finset.mem_singleton_self _
+    have haA := (Finset.mem_filter.mp hac).1
+    have hsub : D ⊆ insert a (K_of c) := by
+      apply hstable a (hAD haA) _ (Finset.Subset.trans (hK_subB c) hBD)
+        (fun hm => Finset.disjoint_left.mp hAB_disj haA (hK_subB c hm)) (hK_ne c)
+      intro u hu v hv huv
+      by_cases hvA : v ∈ A
+      · have hvc : v ∈ A_of c := Finset.mem_filter.mpr ⟨hvA,u,hu,huv.symm⟩
+        exact .inr (Finset.mem_singleton.mp (ha ▸ hvc))
+      have hvB : v ∈ B := (Finset.mem_union.mp (hAB_union.symm ▸ hv)).resolve_left hvA
+      obtain ⟨huB,heq⟩ := (Finset.mem_filter.mp hu).2
+      have hed : GB.Adj ⟨v,hvB⟩ ⟨u,huB⟩ := huv.symm
+      exact .inl (Finset.mem_filter.mpr ⟨hvB,hvB,
+        (SimpleGraph.ConnectedComponent.sound hed.reachable).trans heq⟩)
+    apply False.elim
+    apply hncl
+    intro u hu v hv huv
+    rcases Finset.mem_insert.mp (hsub hu) with rfl|hu'
+    · exact hAK_complete c u hac v ((Finset.mem_insert.mp (hsub hv)).resolve_left huv.symm)
+    rcases Finset.mem_insert.mp (hsub hv) with rfl|hv'
+    · exact (hAK_complete c v hac u hu').symm
+    · exact hK_clq c hu' hv' huv
+  by_cases hr1 : (∃ c, (A_of c).card = 1) ∧ Fintype.card GB.ConnectedComponent = 1
+  · obtain ⟨hk4,hD_nbhd,hsep_ge_k⟩ := hbd hr1.1
+    let hr := hr1.2
+    obtain ⟨b₀, hb₀B⟩ := hBne
     let c₁ : GB.ConnectedComponent := GB.connectedComponentMk ⟨b₀, hb₀B⟩
     have hc_eq : ∀ c : GB.ConnectedComponent, c = c₁ := fun c => by
       have : Subsingleton GB.ConnectedComponent := Fintype.card_le_one_iff_subsingleton.mp (by omega)
@@ -5885,13 +5921,66 @@ lemma ak3_b_le_two_path_cover {α : Type*} [Fintype α] [DecidableEq α]
       (fun a haA ⟨b, hbB, hab⟩ => Finset.mem_filter.mpr ⟨haA, b, hKB_eq.symm ▸ hbB, hab⟩)
       (fun a ha b hb => hAK_complete c₁ a ha b (hKB_eq.symm ▸ hb))
       (hKB_eq ▸ hK_clq c₁) (hA_complete_compl c₁)
-  · have hr2_ex : ∃ c₁ c₂ : (G.induce (B : Set α)).ConnectedComponent, c₁ ≠ c₂ := by
+  · have hcrit : (∃ c, (A_of c).card = 1) → CoverBoundary G D X_D ∧
+        ∃ c₁ c₂ : (G.induce (B : Set α)).ConnectedComponent, c₁ ≠ c₂ := by
+      intro hc
+      refine ⟨hbd hc,?_⟩
+      have hn : Fintype.card GB.ConnectedComponent ≠ 1 := fun h => hr1 ⟨hc,h⟩
       obtain ⟨b₀, hb₀B⟩ := hBne
       have hpos : 0 < Fintype.card GB.ConnectedComponent := Fintype.card_pos_iff.mpr ⟨GB.connectedComponentMk ⟨b₀, hb₀B⟩⟩
       exact Fintype.exists_pair_of_one_lt_card (by omega : 1 < Fintype.card GB.ConnectedComponent)
-    exact ak3_b_le_two_r_ge_two hk4 hXD_card hdisj hxX hAD hBD hAB_disj hAB_union hBne hA_adj hB_notAdj
-      hαA hD_nbhd hsep_ge_k hb2 hr2_ex (fun _ => rfl) (fun _ => rfl)
+    exact ak3_b_le_two_blocks hdisj hxX hAD hBD hAB_disj hAB_union hBne hA_adj hB_notAdj
+      hαA hb2 hcrit (fun _ => rfl) (fun _ => rfl)
       hK_subB hK_ne hK_disj hK_no_cross hA_ne hAK_complete hK_clq hA_complete_compl hA_disj
+
+/-- **Shared `b(x, D) ≤ 2` Structure Theorem** (used in BOTH Subcase B1(b) `u = k + 1` AND
+Subcase B2 `s = 3`): if `D` is a connected induced subgraph with `N_G(D) ⊆ X_D`, `|X_D| = k ≥ 4`,
+every `x ∈ X_D` touches `D`, every cut `S ⊆ D ∪ X_D` separating a nonempty `A ⊆ D` has `|S| ≥ k`,
+and every induced tree on `insert x T` (`x ∈ X_D, T ⊆ D`) satisfies `|T| ≤ 2`, then `D` admits
+either a 1-path cover attached to `X_D` or a 2-path cover attached to two distinct vertices of `X_D`. -/
+lemma ak3_b_le_two_path_cover {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} {k : ℕ} (hk4 : 4 ≤ k)
+    {D X_D : Finset α} (hDne : D.Nonempty) (hDconn : (G.induce (D : Set α)).Connected)
+    (hXD_card : X_D.card = k) (hdisj : Disjoint D X_D)
+    (hD_nbhd : ∀ d ∈ D, ∀ w, G.Adj d w → w ∈ D ∨ w ∈ X_D)
+    (hsep_ge_k : ∀ A S : Finset α, A ⊆ D → A.Nonempty → S ⊆ D ∪ X_D → Disjoint A S →
+      (∀ a ∈ A, ∀ w, G.Adj a w → w ∈ A ∨ w ∈ S) → k ≤ S.card)
+    (hsee_D : ∀ x ∈ X_D, ∃ d ∈ D, G.Adj x d)
+    (hb2 : ∀ x ∈ X_D, ∀ T : Finset α, T ⊆ D →
+      (G.induce ((insert x T : Finset α) : Set α)).IsTree → T.card ≤ 2) :
+    (∃ (Q : List α) (hQ : Q ≠ []) (x₁ : α), x₁ ∈ X_D ∧ Q.Nodup ∧ Q.IsChain G.Adj ∧
+      (∀ v, v ∈ Q ↔ v ∈ D) ∧ G.Adj x₁ (Q.head hQ)) ∨
+    (∃ (Q₁ Q₂ : List α) (h₁ : Q₁ ≠ []) (h₂ : Q₂ ≠ []) (x₁ x₂ : α),
+      x₁ ∈ X_D ∧ x₂ ∈ X_D ∧ x₁ ≠ x₂ ∧ Q₁.Nodup ∧ Q₂.Nodup ∧
+      Q₁.IsChain G.Adj ∧ Q₂.IsChain G.Adj ∧ (∀ v, v ∈ Q₁ → v ∉ Q₂) ∧
+      (∀ v, (v ∈ Q₁ ∨ v ∈ Q₂) ↔ v ∈ D) ∧ G.Adj x₁ (Q₁.head h₁) ∧ G.Adj x₂ (Q₂.head h₂)) := by
+  subst k
+  exact ak3_b_le_two_core hDne hDconn (Finset.card_pos.mp (by omega)) hdisj
+    (.inl ⟨hk4,hD_nbhd,hsep_ge_k⟩) hsee_D hb2
+
+/-- At a component with no cut vertex, the branch bound at just one
+outside vertex gives a single spanning path accessible from that vertex. -/
+theorem chain_of_branch_le_two {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} {D : Finset α} {x : α}
+    (hconn : (G.induce (D : Set α)).Connected) (hs : NoCutVertexOn G D)
+    (hx : x ∉ D) (ha : ∃ d ∈ D, G.Adj x d)
+    (hb : ∀ T : Finset α, T ⊆ D → (G.induce ((insert x T : Finset α) : Set α)).IsTree →
+      T.card ≤ 2) :
+    ∃ (Q : List α) (hQ : Q ≠ []), Q.Nodup ∧ Q.IsChain G.Adj ∧
+      (∀ v, v ∈ Q ↔ v ∈ D) ∧ G.Adj x (Q.head hQ) := by
+  classical
+  obtain ⟨d,hd,hxd⟩ := ha
+  by_cases hcl : G.IsClique (D : Set α)
+  · obtain ⟨L,hl,hnd,hch,hm,he⟩ := ak3_clique_ham_start hcl hd
+    exact ⟨L,hl,hnd,hch,hm,he.symm ▸ hxd⟩
+  have hdis : Disjoint D {x} := Finset.disjoint_singleton_right.mpr hx
+  have hh := ak3_b_le_two_core (D := D) ⟨d,hd⟩ hconn (Finset.singleton_nonempty _) hdis
+    (.inr ⟨hs,hcl⟩) (by simpa using (show ∃ u ∈ D, G.Adj x u from ⟨d,hd,hxd⟩))
+    (by simpa using hb)
+  rcases hh with ⟨L,hl,y,hy,h⟩ | ⟨_,_,_,_,u,v,hu,hv,hn,_⟩
+  · rw [Finset.mem_singleton.mp hy] at h
+    exact ⟨L,hl,h⟩
+  · exact (hn ((Finset.mem_singleton.mp hu).trans (Finset.mem_singleton.mp hv).symm)).elim
 
 /-- **K_{k+1, k} - M' Stitcher** (Subcase B1(b) `u = k + 1`): stitches a 1-path or 2-path cover of
 `Dstar` with `X_G = insert x° X_D` (`|X_D| = k ≥ 4`) and `k` clique components `C : Fin k → Finset α`

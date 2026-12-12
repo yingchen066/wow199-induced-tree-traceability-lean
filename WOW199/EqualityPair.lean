@@ -201,7 +201,7 @@ variable {G : SimpleGraph α} {S : Finset α} {x : α}
     {c : (G.induce ((S : Set α)ᶜ)).ConnectedComponent}
 
 omit [Nontrivial α] in
-private lemma branch_le (T : Finset α)
+lemma branch_le (T : Finset α)
     (hc : ∀ v ∈ T, ∃ hv : v ∉ S, (G.induce ((S : Set α)ᶜ)).connectedComponentMk ⟨v,hv⟩ = c)
     (ht : (G.induce ((insert x T : Finset α) : Set α)).IsTree) :
     T.card ≤ compBranchWeight G S x c := by
@@ -210,7 +210,7 @@ private lemma branch_le (T : Finset α)
   exact ⟨Fintype.card α,fun n ⟨U,hu,_⟩ => hu ▸ card_le_univ _⟩
 
 omit [Nontrivial α] in
-private lemma branch_one (ha : c ∈ compNbhd G S x) :
+lemma branch_one (ha : c ∈ compNbhd G S x) :
     1 ≤ compBranchWeight G S x c := by
   obtain ⟨u,hu,hxu⟩ := mem_compNbhd.mp ha
   simpa only [card_singleton] using branch_le (G := G) (x := x) (c := c) {u.1}

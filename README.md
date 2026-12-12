@@ -6,6 +6,10 @@
 
 **The conjecture holds whenever an independent set covers at least half the graph**, with no upper bound on its size and arbitrary edges in its complement. The [weighted overlap proof](paper/equality-cut.md) shows that $c(G-S)<|S|$ for every $|S|>2k$ when $k\ge4$. Applied to the complement of an independent set of size $n/2$, this reduces the entire balanced case to the [uniform closure proof](paper/balanced-closure.md). The earlier separate cases for $(k,|I|)=(4,8),(5,9)$ are direct corollaries.
 
+For a putative counterexample, [`wow199_separator_paths`](WOW199.lean) starts with any separating set $R$. It gives a larger or equal set $S$ whose deletion leaves components without cut vertices. If $q(S)$ counts components without a spanning path starting next to a vertex of $S$, then
+$$q(S)\le |S|-c(G-S)\le |R|-c(G-R).$$
+The [proof](paper/separator-paths.md) gives one entrance per covered component. It leaves open how to choose compatible entrances and exits simultaneously.
+
 For any vertex set $S$ and $k\ge2$, the new bound on $c(S)$, the number of components after deleting $S$, is
 $$c(S)\le (1-1/k)|S|+4-6/(k+2).$$
 
@@ -28,7 +32,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
 
 together with **unconditional all-$\kappa$ general-graph traceability for $\alpha(G) \le \kappa(G) + 3$** (`WOW199.wow199_traceable_of_alpha_le_kappa_add_three`) and **$|V(G)| \le 2\kappa(G) + 8$** (`WOW199.wow199_traceable_of_card_le_two_kappa_add_seven`, `wow199_traceable_of_card_le_two_kappa_add_eight`, strictly surpassing Jung's sharp 1-tough-join threshold $2\kappa + 5$ by $3$), **Universal Toughness** (all $\kappa \ge 1$), the **General-Separator Plotkin Defect Inequality**, the **Universal Non-Clique & Weighted Branch-Weight Bounds**, **Universal-Vertex Bigalke–Jung Hamiltonicity** ($\alpha \le \kappa + 2$), **Tight Scattering-1 & Extended Balanced-Partition Traceability** (including $(\kappa = 5, |I| = 9)$ and $(\kappa = 4, |I| = 8)$ via Strict Hall Expansion), **Generalized Bauer–Broersma–Veldman Impossibility** (all $\kappa \ge 3$), the **All-$\kappa$ $m = 1$ Structural Suite & Universal $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ Barriers**, and explicit infinite sharpness families ($M_m$, $G_k$ traceable-yet-non-Hamiltonian split graphs for all $k \ge 4$, cycle-blowup graphs $C_L(t; m)$ proving Universal Toughness slope $1$ is asymptotically sharp, and $K_s - P_3$ Jung-net graphs).
 
-All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **101 files / 154,757 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **104 files / 155,519 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
@@ -50,6 +54,7 @@ The Lean proofs cover the following cases.
 - **Independent sets and equality cuts.** [`wow199_traceable_of_half_independent`](WOW199.lean) applies to $2|I|\ge n$. For $k\ge4$, [`wow199_equality_cut_size`](WOW199/EqualityCut.lean) gives $|S|\le2k$ whenever $c(G-S)=|S|$. Theorem [`wow199_traceable_of_cut_no_full_row`](WOW199/MinimumCut.lean) handles such cuts of size at least two where each deleted vertex touches at most $k$ components. The proof forces both ends of a path through a bipartite Hamiltonian cycle.
 - **The boundary at twice the connectivity.** [`wow199_traceable_of_large_cut`](WOW199.lean) combines the previous strict inequality for larger cuts with [`wow199_traceable_of_boundary_equality`](WOW199/BoundaryCut.lean). In the boundary case with $k\ge4$, more than $k$ vertices of $S$ meet $k+1$ components, and every component is a clique.
 - **Structure of equality cuts.** If $k\ge4$ and $c(G-S)=|S|\ge2$, any two components either have a common neighbor touching $k$ components or one has a neighbor touching $k+1$ components. The [pair and attachment theorems](WOW199/EqualityPair.lean) and their [proof](paper/equality-cut.md) also give a neighbor with branch weight at most two for each component.
+- **Paths in separated components.** [`wow199_heavy_component_count`](WOW199/BranchCount.lean) bounds the number of components for which every contact has branch weight at least three. With $2\le c(G-S)\le|S|$ and $k\ge4$, the bound is $|S|-c(G-S)$. In a counterexample, any equality cut extends to one with a specified choice of entrance in each component, by [`wow199_maximal_equality_paths`](WOW199/MaximalCut.lean).
 - **Three cycles.** If a spanning 2-factor has at most three cycles, each of order at most $2k+1$, and $n\le3k+5$, [`wow199_traceable_of_three_cycle_factor`](WOW199.lean) gives a Hamiltonian path.
 - **Any number of cycles.** Choose an edge $uv$ and a spanning 2-factor. For each cycle $C$ containing neither endpoint, count the vertices outside $C$ with no neighbor on $C$. If each count is at most $k+1$, [`wow199_traceable_of_factor_avoidance`](WOW199.lean) applies. [`wow199_traceable_of_part_avoidance`](WOW199.lean) allows a traceable initial union and a weaker condition based on degeneracy of the complement.
 - **Long paths and cycle splicing.** [Two rotations with one endpoint fixed](paper/fixed-endpoint.md) show that every graph under the original hypotheses has a path on at least $\min(n,2k+4)$ vertices (`wow199_long_path`). If a Hamiltonian part has a traceable complement of order at most $2k+3$, the whole graph is traceable (`wow199_traceable_of_cycle_and_path_extended`).
@@ -115,14 +120,14 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 - `WOW199Challenge.conjecture199_of_universal_vertex`
 - `WOW199Challenge.unbounded_alpha_family`
 
-## Module Architecture (`101` Lean files, `154,757` lines total)
+## Module Architecture (`104` Lean files, `155,519` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
 | [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification ($\kappa \le 2$ baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
-| [`AxiomAudit.lean`](AxiomAudit.lean) | 374 | Kernel `#print axioms` audit across 311 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
-| [`WOW199.lean`](WOW199.lean) | 644 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
+| [`AxiomAudit.lean`](AxiomAudit.lean) | 385 | Kernel `#print axioms` audit across 321 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
+| [`WOW199.lean`](WOW199.lean) | 694 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
 | [`WOW199/TightCutBound.lean`](WOW199/TightCutBound.lean) | 560 | Size bound via two maximum rows of the component incidence matrix |
 | [`WOW199/TightCutCycle.lean`](WOW199/TightCutCycle.lean) | 185 | Alternating Hamiltonian cycle after protecting one row |
 | [`WOW199/TightCutLift.lean`](WOW199/TightCutLift.lean) | 226 | Opening the auxiliary cycle and orienting clique paths |
@@ -139,6 +144,9 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/BoundaryCycle.lean`](WOW199/BoundaryCycle.lean) | 228 | Alternating Hamiltonian cycle with two protected rows |
 | [`WOW199/BoundaryLift.lean`](WOW199/BoundaryLift.lean) | 115 | Opening the cycle so each clique has at most one protected neighbor |
 | [`WOW199/BoundaryCut.lean`](WOW199/BoundaryCut.lean) | 123 | Traceability at equality for cuts of size twice the connectivity |
+| [`WOW199/MaximalCut.lean`](WOW199/MaximalCut.lean) | 200 | Enlargement of a separating set and paths in components without cut vertices |
+| [`WOW199/PrivateBranches.lean`](WOW199/PrivateBranches.lean) | 194 | Branch weights at equality in the two-row difference bound |
+| [`WOW199/BranchCount.lean`](WOW199/BranchCount.lean) | 218 | Counting components with all incident branch weights at least three |
 | [`WOW199/CutIncidence.lean`](WOW199/CutIncidence.lean) | 166 | Two incidence counts for the component bound at fixed connectivity |
 | [`WOW199/PrescribedCycle.lean`](WOW199/PrescribedCycle.lean) | 261 | Forcing two specified edges at a column and opening the cycle there |
 | [`WOW199/MinimumCut.lean`](WOW199/MinimumCut.lean) | 385 | Equality cuts without a row meeting $k+1$ components, including all minimum equality cuts |
@@ -203,7 +211,7 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/BigalkeJung.lean`](WOW199/BigalkeJung.lean) | 3,402 | Universal-Vertex Bigalke–Jung Hamiltonicity & all-$\kappa$ $\alpha \le \kappa + 2$ traceability |
 | [`WOW199/AlphaK3Context.lean`](WOW199/AlphaK3Context.lean) | 2,129 | Subcase B2 shared interface (`B2Setup`), path/rewiring engine, and $S^*$-cut double-counting |
 | [`WOW199/AlphaK3Base.lean`](WOW199/AlphaK3Base.lean) | 6,149 | Extremal cycle, contraction, `PathCore` engine, and Case C (`alpha_le_kappa_add_three_caseC`) |
-| [`WOW199/AlphaK3Subcases.lean`](WOW199/AlphaK3Subcases.lean) | 7,761 | `CaseACore`, Case A, shared $b \le 2$ path-cover engine, and Subcase B1 (`alpha_le_kappa_add_three_subcaseB1`) |
+| [`WOW199/AlphaK3Subcases.lean`](WOW199/AlphaK3Subcases.lean) | 7,850 | `CaseACore`, Case A, shared $b \le 2$ path-cover engine, and Subcase B1 (`alpha_le_kappa_add_three_subcaseB1`) |
 | [`WOW199/AlphaK3CaseB.lean`](WOW199/AlphaK3CaseB.lean) | 3,481 | Complete Case B elimination in Subcase B2 (`b2_not_all_segments_cliques`, `b2_nonHam_front_clique_cap`, `b2_exists_caseA`) |
 | [`WOW199/AlphaK3CaseACore.lean`](WOW199/AlphaK3CaseACore.lean) | 6,097 | Subcase B2 Case A core engine, `b2_caseA_Wplus_indep`, and Steps 1–5 |
 | [`WOW199/AlphaK3CaseA.lean`](WOW199/AlphaK3CaseA.lean) | 4,373 | Subcase B2 Case A Steps 6–8 and final elimination (`b2_not_caseA`) |
@@ -229,7 +237,7 @@ lake build Challenge
 lake env lean AxiomAudit.lean | diff -u AXIOM_AUDIT.log -
 ```
 
-All 311 audited headline theorems depend strictly on Lean 4's three standard logical axioms `[propext, Classical.choice, Quot.sound]` (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
+All 321 audited headline theorems depend strictly on Lean 4's three standard logical axioms `[propext, Classical.choice, Quot.sound]` (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
 
 The seven placeholders in `Challenge.lean` belong to the original specification. They produce warnings in its separate build. `Solution.lean` proves those seven statements and the audit checks their dependencies alongside the structural theorems.
 

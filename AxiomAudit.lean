@@ -372,3 +372,14 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_traceable_of_boundary_equality
 #print axioms WOW199.wow199_strict_of_large_cut_of_not_traceable
 #print axioms WOW199.wow199_traceable_of_large_cut
+-- Paths accessible from a separator
+#print axioms WOW199.chain_of_branch_le_two
+#print axioms WOW199.cutPart_no_cut_vertex
+#print axioms WOW199.cutPart_chain_of_branch
+#print axioms WOW199.exists_stable_cut
+#print axioms WOW199.wow199_maximal_equality_paths
+#print axioms WOW199.private_branch_one
+#print axioms WOW199.disjoint_extreme_branch_one
+#print axioms WOW199.BranchCount.outside
+#print axioms WOW199.wow199_heavy_component_count
+#print axioms WOW199.wow199_separator_paths
