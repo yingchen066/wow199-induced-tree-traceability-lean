@@ -3,15 +3,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import WOW199.FixedEndpoint
+public import WOW199.EndpointPrefix
 
 /-!
-# Endpoint sets of maximum degree one
+# Components of the endpoint graph
 
-When the possible endpoints induce only a matching and isolated vertices,
-one round of rotations supplies an independent set representing distinct
-components behind the cut. If any endpoint is isolated, one more vertex
-can be included.
+If every endpoint component is a clique, the variable-prefix argument
+gives at least κ + 1 components. The exterior supplies at least one
+further component after deleting all non-endpoints of the path.
 -/
 
 @[expose] public section
@@ -22,103 +21,43 @@ open scoped Classical
 variable {α : Type*} [DecidableEq α] {G : SimpleGraph α} {B E I : Finset α}
     {x : α} {n : ℕ}
 
+/-- Every connected component induced by E is a clique. -/
+def Clustered (G : SimpleGraph α) (E : Finset α) : Prop :=
+  ∀ u ∈ E, ∀ v ∈ E, ∀ w ∈ E, G.Adj u v → G.Adj v w → u = w ∨ G.Adj u w
+
 def Sparse (G : SimpleGraph α) (E : Finset α) : Prop :=
   ∀ u ∈ E, ∀ v ∈ E, ∀ w ∈ E, G.Adj u v → G.Adj u w → v = w
 
-omit [DecidableEq α] in
-private lemma pivot_mem (p : Path G B x n) (he : ∀ v, v ∈ E ↔ CycleSplice.starts G B v)
-    (hs : E ⊂ B) {i : ℕ} (hi : i ∈ p.pivots) :
-    p.v i ∈ E ∧ p.v i ≠ x ∧ ¬G.Adj x (p.v i) := by
-  have h := (p.rotate (mem_range.mp (mem_filter.mp hi).1)
-    (mem_filter.mp hi).2).endpoint he hs
-  change p.v (rev i 0) ∈ E ∧ p.v (rev i 0) ≠ x ∧ ¬G.Adj x (p.v (rev i 0)) at h
-  simpa [rev] using h
-
-/- If two exposed vertices are adjacent, pivoting at the later one
-and then through the earlier one exposes the earlier one's successor.
-In a matching that earlier vertex must have been the original start. -/
-omit [DecidableEq α] in
-private lemma conflict (p : Path G B x n) (he : ∀ v, v ∈ E ↔ CycleSplice.starts G B v)
-    (hs : E ⊂ B) (hm : Sparse G E) {i j} (hi : i ∈ p.pivots) (hj : j ∈ p.pivots)
-    (hij : i < j) (ha : G.Adj (p.v i) (p.v j)) : p.v i = p.v 0 := by
-  have hj' : j < n := mem_range.mp (mem_filter.mp hj).1
-  let q := p.rotate hj' (mem_filter.mp hj).2
-  have hq : G.Adj (q.v 0) (q.v (j-i-1+1)) := by
-    change G.Adj (p.v (rev j 0)) (p.v (rev j (j-i-1+1)))
-    rw [show rev j 0 = j by simp [rev],
-      show rev j (j-i-1+1) = i by unfold rev; split <;> omega]
-    exact ha.symm
-  have h := (pivot_mem q he hs (i := j-i-1)
-    (mem_filter.mpr ⟨mem_range.mpr (by omega),hq⟩)).1
-  change p.v (rev j (j-i-1)) ∈ E at h
-  rw [show rev j (j-i-1) = i+1 by unfold rev; split <;> omega] at h
-  exact hm _ h _ (pivot_mem p he hs hi).1 _ (p.endpoint he hs).1
-    (p.step i (by omega)).symm (mem_filter.mp hi).2.symm
+lemma Clustered.piece (hm : Clustered G E) {u : α} (hu : u ∈ E) :
+    ∃ C : Finset α, EndpointClique G E C ∧ u ∈ C := by
+  let C := E.filter fun v => u = v ∨ G.Adj u v
+  refine ⟨C,⟨filter_subset _ _,?_,?_⟩,mem_filter.mpr ⟨hu,.inl rfl⟩⟩
+  · intro v hv w hw hne
+    obtain ⟨hv',h1⟩ := mem_filter.mp hv
+    obtain ⟨hw',h2⟩ := mem_filter.mp hw
+    rcases h1 with rfl|h1 <;> rcases h2 with rfl|h2
+    · exact (hne rfl).elim
+    · exact h2
+    · exact h1.symm
+    · exact (hm _ hv' _ hu _ hw' h1.symm h2).resolve_left hne
+  · intro v hv w hw e
+    obtain ⟨hv',h1⟩ := mem_filter.mp hv
+    refine mem_filter.mpr ⟨hw,?_⟩
+    rcases h1 with rfl|h1
+    · exact .inr e
+    · exact hm _ hu _ hv' _ hw h1 e
 
 variable [Fintype α] [Nontrivial α]
 
-private lemma representatives (p : Path G B x n)
-    (he : ∀ v, v ∈ E ↔ CycleSplice.starts G B v) (hs : E ⊂ B) (hm : Sparse G E)
-    (hx : x ∈ E) (hnb : ∀ u ∈ E, ∀ v, G.Adj u v → v ∈ B) :
-    ∃ I : Finset α, I ⊆ E ∧ G.IsIndepSet (I : Set α) ∧ vertexConnectivity G ≤ I.card ∧
-      ((∀ v ∈ E, ¬G.Adj (p.v 0) v) → vertexConnectivity G + 1 ≤ I.card) := by
-  let Q := p.pivots.image p.v
-  let R := if ∀ v ∈ E, ¬G.Adj (p.v 0) v then Q else Q.erase (p.v 0)
-  have hQ : vertexConnectivity G ≤ Q.card := by
-    unfold Q
-    rw [p.pivot_count (hnb _ (p.endpoint he hs).1)]
-    exact IndependentClosure.min_degree G _
-  have hR : R ⊆ Q := by unfold R; split; exact Subset.rfl; exact erase_subset _ _
-  have hp (u) (hu : u ∈ R) : u ∈ E ∧ u ≠ x ∧ ¬G.Adj x u := by
-    obtain ⟨i,h,rfl⟩ := mem_image.mp (hR hu)
-    exact pivot_mem p he hs h
-  have hc {i j} (hi : i ∈ p.pivots) (hj : j ∈ p.pivots)
-      (hu : p.v i ∈ R) (hij : i < j) (ha : G.Adj (p.v i) (p.v j)) : False := by
-    have h := conflict p he hs hm hi hj hij ha
-    unfold R at hu
-    split at hu
-    · rename_i hz
-      exact hz _ (pivot_mem p he hs hj).1 (h ▸ ha)
-    · exact (mem_erase.mp hu).1 h
-  have hx' : x ∉ R := fun h => (hp x h).2.1 rfl
-  refine ⟨insert x R,insert_subset hx (fun u hu => (hp u hu).1),?_,?_,?_⟩
-  · intro u hu v hv _ h
-    rcases mem_insert.mp hu with rfl | hu
-    · rcases mem_insert.mp hv with rfl | hv
-      · exact h.ne rfl
-      · exact (hp _ hv).2.2 h
-    rcases mem_insert.mp hv with rfl | hv
-    · exact (hp _ hu).2.2 h.symm
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp (hR hu)
-    obtain ⟨j,hj,rfl⟩ := mem_image.mp (hR hv)
-    rcases lt_trichotomy i j with hij | rfl | hij
-    · exact hc hi hj hu hij h
-    · exact h.ne rfl
-    · exact hc hj hi hv hij h.symm
-  · rw [card_insert_of_notMem hx']
-    have : Q.card ≤ (Q.erase (p.v 0)).card + 1 := by
-      by_cases h : p.v 0 ∈ Q
-      · rw [card_erase_of_mem h]; omega
-      · rw [erase_eq_of_notMem h]; omega
-    unfold R
-    split <;> omega
-  · intro h
-    rw [card_insert_of_notMem hx']
-    unfold R
-    rw [ite_eq_left h]
-    omega
-
+omit [Nontrivial α] in
 /-- The members of I lie in distinct components after deleting B ∖ E.
 At least one further component contains a vertex outside B. -/
-private lemma separated (hconn : G.Connected)
-    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
-    (hno : ¬ HasHamiltonianPath G) (hm : Sparse G E) (hs : E ⊆ B) (hout : ∃ v, v ∉ B)
+lemma Clustered.separated (hm : Clustered G E) (hs : E ⊆ B) (hout : ∃ v, v ∉ B)
     (hnb : ∀ u ∈ E, ∀ v, G.Adj u v → v ∈ B)
-    (his : I ⊆ E) (hi : G.IsIndepSet (I : Set α)) (hpos : 0 < (B \ E).card) :
-    I.card < (B \ E).card := by
+    (his : I ⊆ E) (hi : G.IsIndepSet (I : Set α)) :
+    I.card < Nat.card (G.induce (((B \ E : Finset α) : Set α)ᶜ)).ConnectedComponent := by
   let S := B \ E
   let H := G.induce ((S : Set α)ᶜ)
-  have ht := wow199_one_tough_of_not_traceable G hconn hκ hno S (card_pos.mp hpos)
   let : Finite H.ConnectedComponent := Finite.of_surjective H.connectedComponentMk Quot.exists_rep
   let : Fintype H.ConnectedComponent := Fintype.ofFinite _
   let j : ↥I → ↥((S : Set α)ᶜ) := fun u => ⟨u.1,fun h => (mem_sdiff.mp h).2 (his u.2)⟩
@@ -136,7 +75,7 @@ private lemma separated (hconn : G.Connected)
       refine ⟨hw,?_⟩
       rcases ha.2 with h | h
       · exact Or.inr (h.symm ▸ (show G.Adj y.1 w.1 from e))
-      · exact Or.inl (hm _ ha.1 _ (his u.2) _ hw h.symm e)
+      · exact hm _ (his u.2) _ ha.1 _ hw h e
   have stay (u : ↥I) {v : ↥((S : Set α)ᶜ)} (he : f u = H.connectedComponentMk v) :
       v.1 ∈ E ∧ (u.1 = v.1 ∨ G.Adj u.1 v.1) := by
     obtain ⟨p⟩ := ConnectedComponent.exact he
@@ -147,8 +86,6 @@ private lemma separated (hconn : G.Connected)
     · exact Subtype.ext h
     · exact (hi u.2 v.2 h.ne h).elim
   have hle := Fintype.card_le_of_injective f hinj
-  change Nat.card H.ConnectedComponent ≤ S.card at ht
-  rw [Nat.card_eq_fintype_card] at ht
   have hlt : Fintype.card ↥I < Fintype.card H.ConnectedComponent := by
     refine hle.lt_of_ne fun e => ?_
     have hsur := (Fintype.bijective_iff_injective_and_card f).mpr ⟨hinj,e⟩
@@ -157,52 +94,25 @@ private lemma separated (hconn : G.Connected)
     obtain ⟨u,hu⟩ := hsur.2 (H.connectedComponentMk w)
     exact hv (hs (stay u (v := w) hu).1)
   rw [Fintype.card_coe] at hlt
-  exact hlt.trans_le ht
+  rw [← Nat.card_eq_fintype_card] at hlt
+  exact hlt
 
-omit [DecidableEq α] [Fintype α] [Nontrivial α] in
-def Path.back (p : Path G B x n) : Path G B (p.v 0) n where
-  v i := p.v (n-i)
-  inj := by
-    intro i j hi hj h
-    have := p.inj (Nat.sub_le _ _) (Nat.sub_le _ _) h
-    omega
-  mem := fun i _ => p.mem _ (Nat.sub_le _ _)
-  onto := by
-    intro y hy
-    obtain ⟨i,hi,rfl⟩ := p.onto y hy
-    exact ⟨n-i,Nat.sub_le _ _,by rw [show n-(n-i) = i by omega]⟩
-  last := by simp
-  step := by
-    intro i hi
-    rw [show n-i = n-(i+1)+1 by omega]
-    exact (p.step _ (by omega)).symm
+theorem Clustered.components (hm : Clustered G E)
+    (he : ∀ v, v ∈ E ↔ CycleSplice.starts G B v)
+    (hne : E.Nonempty) (hs : E ⊂ B) (hout : ∃ v, v ∉ B)
+    (hnb : ∀ u ∈ E, ∀ v, G.Adj u v → v ∈ B) :
+    vertexConnectivity G + 2 ≤ Nat.card (G.induce (((B \ E : Finset α) : Set α)ᶜ)).ConnectedComponent := by
+  obtain ⟨a,ha⟩ := hne
+  obtain ⟨C,hC,hac⟩ := hm.piece ha
+  obtain ⟨I,hI,hi,hsize,_⟩ := hC.independent ⟨a,hac⟩ he hout hnb hs
+  exact Nat.succ_le_of_lt (hsize.trans_lt (hm.separated hs.1 hout hnb hI hi))
 
-omit [Fintype α] [Nontrivial α] in
-private lemma isolated (hm : Sparse G E) (hi : G.IsIndepSet (I : Set α)) (hs : I ⊆ E)
-    (hc : E.card < 2*I.card) : ∃ u ∈ E, ∀ v ∈ E, ¬ G.Adj u v := by
-  by_contra! h
-  choose f hf he using h
-  have hle : I.card ≤ (E \ I).card := by
-    apply card_le_card_of_injOn (fun u => if hu : u ∈ E then f u hu else u)
-    · intro u hu
-      change u ∈ I at hu
-      simp only [dite_eq_left (hs hu),mem_coe,mem_sdiff]
-      have hx := he u (hs hu)
-      exact ⟨hf u (hs hu),fun hv => hi hu hv hx.ne hx⟩
-    · intro u hu v hv e
-      simp only [dite_eq_left (hs hu),dite_eq_left (hs hv)] at e
-      have hx := (he v (hs hv)).symm
-      rw [← e] at hx
-      exact hm _ (hf _ (hs hu)) _ (hs hu) _ (hs hv) (he _ (hs hu)).symm hx
-  have := card_sdiff_add_card_eq_card hs
-  omega
-
-theorem sparse_bound (hconn : G.Connected)
+theorem sparse_components (hconn : G.Connected)
     (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hk : 4 ≤ vertexConnectivity G)
     (hno : ¬ HasHamiltonianPath G) (he : ∀ v, v ∈ E ↔ CycleSplice.starts G B v)
     (hne : E.Nonempty) (hout : ∃ v, v ∉ B) (hnb : ∀ u ∈ E, ∀ v, G.Adj u v → v ∈ B)
     (hc : E.card ≤ vertexConnectivity G + 3) :
-    vertexConnectivity G + 2 ≤ (B \ E).card := by
+    vertexConnectivity G + 2 ≤ Nat.card (G.induce (((B \ E : Finset α) : Set α)ᶜ)).ConnectedComponent := by
   have hsub : E ⊆ B := fun u h => CycleSplice.mem ((he u).mp h)
   have hcut := CycleSplice.cut hne hsub hout hnb
   have hs : E ⊂ B := by
@@ -218,16 +128,20 @@ theorem sparse_bound (hconn : G.Connected)
     have h6 : ((E.erase u).filter (fun y => ¬ ¬ G.Adj u y)).card ≤ 1 := by omega
     exact card_le_one.mp h6 v (mem_filter.mpr ⟨mem_erase.mpr ⟨e.ne.symm,hv⟩,not_not.mpr e⟩)
       w (mem_filter.mpr ⟨mem_erase.mpr ⟨e'.ne.symm,hw⟩,not_not.mpr e'⟩)
-  obtain ⟨x,hx⟩ := hne
-  obtain ⟨n,⟨p⟩⟩ := of_start ((he x).mp hx)
-  obtain ⟨I,hsI,hi,hkI,_⟩ := representatives p he hs hm hx hnb
-  obtain ⟨a,ha,ha'⟩ := isolated hm hi hsI (by omega)
-  obtain ⟨m,⟨q⟩⟩ := of_start ((he a).mp ha)
-  obtain ⟨J,hsJ,hj,_,hlarge⟩ := representatives q.back he hs hm (q.endpoint he hs).1 hnb
-  have heq : q.back.v 0 = a := by change q.v (m-0) = a; simpa using q.last
-  have := hlarge (by rw [heq]; exact ha')
-  have := separated hconn hκ hno hm hsub hout hnb hsJ hj (by omega)
-  omega
+  have hm' : Clustered G E := fun u hu v hv w hw e f =>
+    .inl (hm _ hv _ hu _ hw e.symm f)
+  exact hm'.components he hne hs hout hnb
+
+theorem sparse_bound (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hk : 4 ≤ vertexConnectivity G)
+    (hno : ¬ HasHamiltonianPath G) (he : ∀ v, v ∈ E ↔ CycleSplice.starts G B v)
+    (hne : E.Nonempty) (hout : ∃ v, v ∉ B) (hnb : ∀ u ∈ E, ∀ v, G.Adj u v → v ∈ B)
+    (hc : E.card ≤ vertexConnectivity G + 3) :
+    vertexConnectivity G + 2 ≤ (B \ E).card := by
+  have hsub : E ⊆ B := fun u h => CycleSplice.mem ((he u).mp h)
+  have hcut := CycleSplice.cut hne hsub hout hnb
+  exact (sparse_components hconn hκ hk hno he hne hout hnb hc).trans
+    (wow199_one_tough_of_not_traceable G hconn hκ hno _ (card_pos.mp (by omega)))
 
 theorem confined_order (hconn : G.Connected)
     (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hk : 4 ≤ vertexConnectivity G)
@@ -245,14 +159,13 @@ end WOW199.Rotation
 namespace WOW199
 open SimpleGraph Finset
 
-/-- Any nontraceable WOW graph of connectivity at least four contains a
-path of order at least 2κ+4. All longest paths satisfy this lower bound. -/
-theorem wow199_long_path_of_not_traceable
+/-- A nontraceable graph has a path whose possible endpoints have
+no neighbors outside its vertex set. -/
+theorem exists_confined
     {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
-    (G : SimpleGraph α) (hconn : G.Connected)
-    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
-    (hk : 4 ≤ vertexConnectivity G) (hno : ¬ HasHamiltonianPath G) :
-    ∃ P : List α, P.Nodup ∧ P.IsChain G.Adj ∧ 2 * vertexConnectivity G + 4 ≤ P.length := by
+    (G : SimpleGraph α) (hno : ¬ HasHamiltonianPath G) :
+    ∃ B E : Finset α, (∀ v, v ∈ E ↔ CycleSplice.starts G B v) ∧
+      E.Nonempty ∧ (∃ v, v ∉ B) ∧ (∀ u ∈ E, ∀ v, G.Adj u v → v ∈ B) := by
   classical
   obtain ⟨a⟩ := (inferInstance : Nonempty α)
   have ha : CycleSplice.starts G {a} a :=
@@ -281,8 +194,21 @@ theorem wow199_long_path_of_not_traceable
   have hout : ∃ v, v ∉ B := by
     by_contra! h
     exact hno (hasHamiltonianPath_of_chain P hnd hc (fun v => (hm v).mpr (h v)))
+  exact ⟨B,E,he,hne,hout,hnb⟩
+
+/-- Any nontraceable WOW graph of connectivity at least four contains a
+path of order at least 2κ+4. All longest paths satisfy this lower bound. -/
+theorem wow199_long_path_of_not_traceable
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hk : 4 ≤ vertexConnectivity G) (hno : ¬ HasHamiltonianPath G) :
+    ∃ P : List α, P.Nodup ∧ P.IsChain G.Adj ∧ 2 * vertexConnectivity G + 4 ≤ P.length := by
+  obtain ⟨B,E,he,hne,hout,hnb⟩ := exists_confined G hno
+  obtain ⟨u,hu⟩ := hne
+  obtain ⟨P,_,hnd,hc,hm,_⟩ := (he u).mp hu
   refine ⟨P,hnd,hc,?_⟩
   rw [← List.toFinset_card_of_nodup hnd,show P.toFinset = B by ext v; simp [hm]]
-  exact Rotation.confined_order hconn hκ hk hno he hne hout hnb
+  exact Rotation.confined_order hconn hκ hk hno he ⟨u,hu⟩ hout hnb
 
 end WOW199

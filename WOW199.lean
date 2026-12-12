@@ -74,6 +74,7 @@ public import WOW199.FactorComponents
 public import WOW199.JoinBound
 public import WOW199.ApexBipartite
 public import WOW199.EndpointMatching
+public import WOW199.EndpointExterior
 public import WOW199.ThreeFactor
 
 /-!
@@ -318,6 +319,25 @@ theorem wow199_traceable_of_vertex_deletion_bipartite
     ⟨by omega, by omega, le_rfl, IndependentClosure.min_degree G, hza,hzb,hd,hc,ha,hb⟩
   exact s.traceable hconn hκ
 
+/-- A complementary traceable part of order strictly below the
+confined path bound can be joined to a Hamiltonian part. -/
+theorem wow199_traceable_of_cycle_and_path_bound
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (A B : Finset α) (hdis : Disjoint A B) (hcov : A ∪ B = Finset.univ)
+    (ha : (G.induce (A : Set α)).IsHamiltonian)
+    (hb : HasHamiltonianPath (G.induce (B : Set α)))
+    (hsize : B.card < pathOrderBound (vertexConnectivity G)) : HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_contra hno
+  obtain ⟨E,hne,_,he,hnb,_⟩ := CycleSplice.separation hconn hno A B hdis hcov ha hb
+  obtain ⟨a⟩ := ha.nonempty
+  have hout : ∃ v, v ∉ B := ⟨a.1,Finset.disjoint_left.mp hdis a.2⟩
+  have := Rotation.confined_length hconn hκ (by omega) hno he hne hout hnb
+  omega
+
 /-- A Hamiltonian part can be joined to a complementary path on up to
 2κ+3 vertices. This also covers a singleton Hamiltonian part. -/
 theorem wow199_traceable_of_cycle_and_path_extended
@@ -328,22 +348,18 @@ theorem wow199_traceable_of_cycle_and_path_extended
     (ha : (G.induce (A : Set α)).IsHamiltonian)
     (hb : HasHamiltonianPath (G.induce (B : Set α)))
     (hsize : B.card ≤ 2 * vertexConnectivity G + 3) : HasHamiltonianPath G := by
-  by_cases hk : vertexConnectivity G ≤ 3
-  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
-  by_contra hno
-  obtain ⟨E,hne,_,he,hnb,_⟩ := CycleSplice.separation hconn hno A B hdis hcov ha hb
-  obtain ⟨a⟩ := ha.nonempty
-  have hout : ∃ v, v ∉ B := ⟨a.1,Finset.disjoint_left.mp hdis a.2⟩
-  have := Rotation.confined_order hconn hκ (by omega) hno he hne hout hnb
+  apply wow199_traceable_of_cycle_and_path_bound G hconn hκ A B hdis hcov ha hb
+  have := pathOrderBound_le (vertexConnectivity G)
   omega
 
-/-- A uniform lower bound on the number of vertices on a longest path. -/
-theorem wow199_long_path
+/-- The longest path bound improves by one vertex from κ = 9
+and by a second vertex from κ = 16. -/
+theorem wow199_long_path_bound
     {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
     (G : SimpleGraph α) (hconn : G.Connected)
     (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) :
     ∃ P : List α, P.Nodup ∧ P.IsChain G.Adj ∧
-      min (Fintype.card α) (2 * vertexConnectivity G + 4) ≤ P.length := by
+      min (Fintype.card α) (pathOrderBound (vertexConnectivity G)) ≤ P.length := by
   by_cases hh : HasHamiltonianPath G
   · obtain ⟨_,_,p,hp⟩ := hh
     have hnd := hp.isPath.support_nodup
@@ -353,8 +369,49 @@ theorem wow199_long_path
   have hk : 4 ≤ vertexConnectivity G := by
     by_contra! h
     exact hh (conjecture199_of_vertexConnectivity_le_three G hconn hκ (by omega))
-  obtain ⟨P,hn,hc,hl⟩ := wow199_long_path_of_not_traceable G hconn hκ hk hh
-  exact ⟨P,hn,hc,le_trans (min_le_right _ _) hl⟩
+  obtain ⟨B,E,he,hne,hout,hnb⟩ := exists_confined G hh
+  have hlen := Rotation.confined_length hconn hκ hk hh he hne hout hnb
+  obtain ⟨u,hu⟩ := hne
+  obtain ⟨P,_,hnd,hc,hm,_⟩ := (he u).mp hu
+  refine ⟨P,hnd,hc,le_trans (min_le_right _ _) ?_⟩
+  rw [← List.toFinset_card_of_nodup hnd,show P.toFinset = B by ext v; simp [hm]]
+  exact hlen
+
+/-- A uniform lower bound on the number of vertices on a longest path. -/
+theorem wow199_long_path
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) :
+    ∃ P : List α, P.Nodup ∧ P.IsChain G.Adj ∧
+      min (Fintype.card α) (2 * vertexConnectivity G + 4) ≤ P.length := by
+  obtain ⟨P,hn,hc,hl⟩ := wow199_long_path_bound G hconn hκ
+  exact ⟨P,hn,hc,le_trans (min_le_min le_rfl (pathOrderBound_le _)) hl⟩
+
+/-- Any part not covered by the initial path must have a small
+complement or satisfy the avoidance condition. -/
+theorem wow199_traceable_of_part_avoidance_bound
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (D : α → Finset α) (p : Blocks.Partition G D) (S : Finset α) (hs : Blocks.Whole D S)
+    (ht : HasHamiltonianPath (G.induce (S : Set α)))
+    (ha : ∀ v, v ∉ S → Fintype.card α < pathOrderBound (vertexConnectivity G) + (D v).card ∨
+      Blocks.AvoidanceBound G (D v)) : HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_contra hno
+  obtain ⟨x,_,_,hx⟩ := ht
+  obtain ⟨T,E,_,hsub,hwhole,hproper,he,hne,_,hnb,_,_,hobs⟩ :=
+    Blocks.stopped p hs ⟨x.1,CycleSplice.of_walk hx⟩ hconn hκ (by omega) hno
+  obtain ⟨v,hv⟩ : ∃ v, v ∉ T := by
+    by_contra! h
+    exact hproper (Finset.eq_univ_of_forall h)
+  rcases ha v (fun h => hv (hsub h)) with h|h
+  · have hl := Rotation.confined_length hconn hκ (by omega) hno he hne ⟨v,hv⟩ hnb
+    have hu := Finset.card_le_univ (T ∪ D v)
+    rw [Finset.card_union_of_disjoint (p.disjoint hwhole hv)] at hu
+    omega
+  · exact (hobs v hv).not_bound h
 
 /-- Start with any traceable union of whole parts. Each remaining part
 either has a small complement or its non-neighbors induce a k-degenerate
@@ -367,14 +424,12 @@ theorem wow199_traceable_of_part_avoidance
     (ht : HasHamiltonianPath (G.induce (S : Set α)))
     (ha : ∀ v, v ∉ S → Fintype.card α ≤ 2 * vertexConnectivity G + 3 + (D v).card ∨
       Blocks.AvoidanceBound G (D v)) : HasHamiltonianPath G := by
-  by_cases hk : vertexConnectivity G ≤ 3
-  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
-  obtain ⟨x,_,_,hx⟩ := ht
-  apply Blocks.traceable p hs ⟨x.1,CycleSplice.of_walk hx⟩ hconn hκ (by omega)
-  intro v hv h
-  rcases ha v hv with h' | h'
-  · have := h.1; omega
-  exact h.not_bound h'
+  apply wow199_traceable_of_part_avoidance_bound G hconn hκ D p S hs ht
+  intro v hv
+  rcases ha v hv with h|h
+  · have := pathOrderBound_le (vertexConnectivity G)
+    exact .inl (by omega)
+  · exact .inr h
 
 /-- In any spanning 2-factor, exempt the cycles at both ends of one edge.
 It suffices that each other cycle has at most k+1 vertices outside it
@@ -395,6 +450,27 @@ theorem wow199_traceable_of_factor_avoidance
     (Blocks.of_factor hf h2) hconn hκ (by omega) hno e
   exact h.not_bound (Blocks.avoidance_of_card (ha w hw))
 
+/-- Test all three unions of two parts. If every cycle is short
+enough, twice the order must reach three confined path bounds
+in a counterexample. -/
+theorem wow199_traceable_of_three_cycle_factor_bound
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (F : SimpleGraph α) (hf : F ≤ G) (h2 : ∀ v, Nat.card (F.neighborSet v) = 2)
+    (hc : Nat.card F.ConnectedComponent ≤ 3)
+    (hn : 2 * Fintype.card α < 3 * pathOrderBound (vertexConnectivity G))
+    (hs : ∀ v, (Blocks.part F v).card ≤ 2 * vertexConnectivity G + 1) :
+    HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_cases h : Nat.card F.ConnectedComponent ≤ 2
+  · exact traceable_of_two_factor_le_two hconn hf h2 h
+  by_contra hno
+  rcases ThreeParts.factor_bound hconn hκ (by omega) hno hf h2 (by omega) with hl | ⟨v,hv⟩
+  · omega
+  · have := hs v; omega
+
 /-- Three cycles suffice through order 3κ+5 provided each has order
 at most 2κ+1. The cycles may have arbitrary chords and cross edges. -/
 theorem wow199_traceable_of_three_cycle_factor
@@ -406,14 +482,9 @@ theorem wow199_traceable_of_three_cycle_factor
     (hn : Fintype.card α ≤ 3 * vertexConnectivity G + 5)
     (hs : ∀ v, (Blocks.part F v).card ≤ 2 * vertexConnectivity G + 1) :
     HasHamiltonianPath G := by
-  by_cases hk : vertexConnectivity G ≤ 3
-  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
-  by_cases h : Nat.card F.ConnectedComponent ≤ 2
-  · exact traceable_of_two_factor_le_two hconn hf h2 h
-  by_contra hno
-  rcases ThreeParts.factor hconn hκ (by omega) hno hf h2 (by omega) with hl | ⟨v,hv⟩
-  · omega
-  · have := hs v; omega
+  apply wow199_traceable_of_three_cycle_factor_bound G hconn hκ F hf h2 hc _ hs
+  have := pathOrderBound_le (vertexConnectivity G)
+  omega
 
 /-- An independent set covering at least half the graph forces traceability.
 There is no upper bound on its size and no assumption on the edges outside it. -/
