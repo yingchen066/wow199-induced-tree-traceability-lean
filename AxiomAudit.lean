@@ -512,3 +512,28 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.OptimalDuo.long
 #print axioms WOW199.CriticalConditions.two_paths
 #print axioms WOW199.wow199_two_path_reduction
+
+-- A minimum-order reduction by deletions and edge contractions
+#print axioms WOW199.TreeReplacement.unique
+#print axioms WOW199.TreeReplacement.boundary
+#print axioms WOW199.TreeReplacement.replace
+#print axioms WOW199.Contract.away
+#print axioms WOW199.Contract.at_root
+#print axioms WOW199.contractEdge_tree_lift
+#print axioms WOW199.largestInducedTreeSize_contractEdge
+#print axioms WOW199.Contract.merge_edge
+#print axioms WOW199.Contract.project_compl
+#print axioms WOW199.Contract.delete_card
+#print axioms WOW199.vertexConnectivity_contractEdge
+#print axioms WOW199.Contract.open_path
+#print axioms WOW199.Contract.deletion_path
+#print axioms WOW199.Contract.deletion_bound
+#print axioms WOW199.Contract.delete_or_cut
+#print axioms WOW199.SmallerAt.vertex
+#print axioms WOW199.SmallerAt.edge
+#print axioms WOW199.TraceableWithout.optimal
+#print axioms WOW199.OptimalDuo.flanked
+#print axioms WOW199.TraceableWithout.private_neighbors
+#print axioms WOW199.wow199_minimum_order_alternative
+#print axioms WOW199.wow199_minimum_order_strict
+#print axioms WOW199.wow199_deletion_reduction

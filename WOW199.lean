@@ -78,6 +78,7 @@ public import WOW199.EndpointExterior
 public import WOW199.ThreeFactor
 public import WOW199.OuterPaths
 public import WOW199.DuoEndpoints
+public import WOW199.OmittedVertex
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -918,5 +919,79 @@ theorem wow199_two_path_reduction.{u} :
   have hb := (Nat.sub_le_sub_right ht' 2).trans (ht.trans hk)
   obtain ⟨P,Q,s,hq,hm,hp,hl⟩ := hs.two_paths hc' hb hno
   exact hno (h _ hc' hb P Q s.toPathDuo hq hm hp hl)
+
+/-- The branch of the minimum-order reduction in which no path
+can omit just one vertex. These are conditions on the original graph
+and its one-vertex deletions. -/
+structure TightDeletions {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) : Prop where
+  tight : largestInducedTreeSize G = vertexConnectivity G + 2
+  cuts : ∀ x, CommonMinCut G x x
+  connectivity : ∀ x, vertexConnectivity (G.induce ({x}ᶜ : Set α)) + 1 = vertexConnectivity G
+  tree : ∀ x, largestInducedTreeSize (G.induce ({x}ᶜ : Set α)) = largestInducedTreeSize G
+  edges : ∀ x y, G.Adj x y → CommonMinCut G x y ∨ BullEdge G x y
+
+/-- In a minimum-order counterexample either a single vertex can be
+omitted, or all deletions are tight and every edge outside common
+minimum cuts must be the central edge of an induced bull. -/
+theorem wow199_minimum_order_alternative
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬HasHamiltonianPath G) (hmin : ∀ x : α, SmallerAt x) :
+    (∃ x, TraceableWithout G x) ∨ TightDeletions G := by
+  have hs := wow199_counterexample_constraints G hc ht hn
+  have hk : 2 ≤ vertexConnectivity G := (by decide : 2 ≤ 4).trans hs.connectivity
+  have hsize : vertexConnectivity G + 2 ≤ Fintype.card α := by have := hs.order; omega
+  apply or_iff_not_imp_left.mpr
+  intro h
+  push Not at h
+  have hv (v) := (hmin v).vertex ht hk hsize (h v)
+  obtain ⟨v⟩ := (inferInstance : Nonempty α)
+  exact ⟨(hv v).2.2.2,fun x => (hv x).1,fun x => (hv x).2.1,fun x => (hv x).2.2.1,
+    fun x y e => (hmin y).edge ht hk hsize hn (h x) (h y) e⟩
+
+/-- A strict tree bound in a minimum-order counterexample forces every
+vertex deletion to be traceable. -/
+theorem wow199_minimum_order_strict
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    (hc : G.Connected) (ht : largestInducedTreeSize G < vertexConnectivity G + 2)
+    (hn : ¬HasHamiltonianPath G) (hmin : ∀ x : α, SmallerAt x) :
+    ∀ x, TraceableWithout G x := by
+  have hle : largestInducedTreeSize G - 2 ≤ vertexConnectivity G := by omega
+  have hs := wow199_counterexample_constraints G hc hle hn
+  intro x
+  by_contra h
+  have hk := hs.connectivity
+  have ho := hs.order
+  exact ht.ne ((hmin x).vertex hle (by omega) (by omega) h).2.2.2
+
+/-- A second reduction by strong induction on the number of vertices.
+All recursive instances have exactly one fewer vertex. -/
+theorem wow199_deletion_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      ((∃ x, TraceableWithout G x) ∨ TightDeletions G) → HasHamiltonianPath G) := by
+  constructor
+  · exact fun h _ _ _ _ G hc ht _ => h G hc ht
+  intro h
+  suffices aux : ∀ n : ℕ, ∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α]
+      (G : SimpleGraph α), Fintype.card α = n → G.Connected →
+        largestInducedTreeSize G - 2 ≤ vertexConnectivity G → HasHamiltonianPath G from
+    fun _ _ _ _ G => aux _ G rfl
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro α _ _ _ G he hc ht
+    by_contra hn
+    have ho := (wow199_counterexample_constraints G hc ht hn).order
+    refine hn (h _ hc ht (wow199_minimum_order_alternative hc ht hn ?_))
+    intro x
+    have hd := Contract.delete_card x
+    let : Nontrivial ↥({x}ᶜ : Set α) :=
+      Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    exact fun H => ih _ (show Fintype.card ↥({x}ᶜ : Set α) < n by omega) H rfl
 
 end WOW199
