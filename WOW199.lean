@@ -54,6 +54,13 @@ public import WOW199.AlphaK3CaseB
 public import WOW199.AlphaK3CaseACore
 public import WOW199.AlphaK3CaseA
 public import WOW199.AlphaK3Main
+public import WOW199.ComponentBudget
+public import WOW199.Expansion
+public import WOW199.MinimumCut
+public import WOW199.FactorCriterion
+public import WOW199.CycleSplice
+public import WOW199.FactorComponents
+public import WOW199.JoinBound
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -181,6 +188,20 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
      `gap ≥ +2` (`tree ≥ κ + 4`) scattering-1 separator-join & generalized Jung-split barriers
      (`connected_pi_ge_two_alpha_ge_pi_add_one`, `sc1_separatorJoin_tree_ge_kappa_add_four`,
      `generalizedJung_split_tree_ge_kappa_add_four`).
+8. Tight cuts and counterexample reduction. `WOW199.TightCut` settles every
+   nonempty cut with one more component than deleted vertices.
+   `WOW199.MinimumCut` settles equality at minimum vertex cuts for κ ≥ 4.
+   `WOW199.ComponentBudget` counts groups of deleted vertices by incidences.
+   `WOW199.Expansion` proves the independent set expansion below.
+   `WOW199.FactorCut`, `WOW199.ToughBudget` and `WOW199.FactorCriterion`
+   give all the inequalities in Tutte's 2-factor theorem for a hypothetical
+   counterexample. `WOW199.MatchingLabels`, `WOW199.FactorGadget`,
+   `WOW199.FactorParity` and `WOW199.FactorExistence` prove sufficiency
+   via perfect matching. `WOW199.CycleSplice` and `WOW199.FactorComponents`
+   join two cycles, or a cycle and a short path.
+9. Independent-set closure. `WOW199.JoinBound` uses path rotations, Hall
+   matching and a packing of vertex-disjoint triples to give a linear
+   bound in the connectivity and independence number.
 -/
 
 @[expose] public section
@@ -229,5 +250,137 @@ theorem conjecture199_of_vertexConnectivity_le_three
   · have h3 : 3 ≤ vertexConnectivity G := by omega
     have ht5 : largestInducedTreeSize G ≤ 5 := by omega
     exact largestInducedTreeSize_le_five_traceable G h3 ht5
+
+/-- Uniform order bound, combining independent-set closure with the
+traceability theorem for independence number at most κ+3. -/
+theorem wow199_traceable_of_three_card_le_seven_kappa_add_seventeen
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : 3 * Fintype.card α ≤ 7 * vertexConnectivity G + 17) :
+    HasHamiltonianPath G := by
+  by_cases ha : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
+      I.card ≤ vertexConnectivity G + 3
+  · exact wow199_traceable_of_alpha_le_kappa_add_three G hconn hκ ha
+  push Not at ha
+  obtain ⟨I,hi,hI⟩ := ha
+  exact wow199_traceable_of_independent_order G hconn hκ I hi (by omega)
+
+/-- The packing exchange improves the coefficient of connectivity from
+two to five halves. No restriction on the independence number is needed. -/
+theorem wow199_traceable_of_two_card_le_five_kappa_add_six
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : 2 * Fintype.card α ≤ 5 * vertexConnectivity G + 6) :
+    HasHamiltonianPath G := by
+  by_cases ha : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
+      I.card ≤ vertexConnectivity G + 3
+  · exact wow199_traceable_of_alpha_le_kappa_add_three G hconn hκ ha
+  push Not at ha
+  obtain ⟨I,hi,hI⟩ := ha
+  exact wow199_traceable_of_independent_order G hconn hκ I hi (by omega)
+
+/-- Necessary conditions for a counterexample to the full conjecture.
+These conditions do not assume minimality of the counterexample. -/
+structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) : Prop where
+  connectivity : 4 ≤ vertexConnectivity G
+  tree_size : 6 ≤ largestInducedTreeSize G
+  order : 2 * vertexConnectivity G + 9 ≤ Fintype.card α
+  linear_order : 7 * vertexConnectivity G + 18 ≤ 3 * Fintype.card α
+  independent_order : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
+    2 * vertexConnectivity G + 5 * I.card ≤ 3 * Fintype.card α + 2
+  exchange_order : 5 * vertexConnectivity G + 7 ≤ 2 * Fintype.card α
+  independent_exchange : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
+    3 * vertexConnectivity G + 2 * I.card ≤ 2 * Fintype.card α + 1
+  large_independent : ∃ I : Finset α, G.IsIndepSet (I : Set α) ∧ vertexConnectivity G + 4 ≤ I.card
+  no_majority : ∀ I : Finset α, G.IsIndepSet (I : Set α) → 2 * I.card ≤ Fintype.card α
+  one_tough : ∀ S : Finset α, S.Nonempty →
+    Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent ≤ S.card
+  minimum_cut : ∀ S : Finset α, S.card = vertexConnectivity G →
+    Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent < S.card
+  expansion : ∀ I S : Finset α, I.Nonempty → Disjoint I S →
+    (∀ u ∈ I, ∀ v, G.Adj u v → v ∈ S) →
+      I.card ≤ S.card ∧ (I.card = S.card → I ∪ S = Finset.univ)
+  factor_criterion : SatisfiesTwoFactorCriterion G
+  two_factor : HasTwoFactor G
+  factor_components : ∀ F : SimpleGraph α, F ≤ G → (∀ v, Nat.card (F.neighborSet v) = 2) →
+    3 ≤ Nat.card F.ConnectedComponent
+  two_parts : ∀ A B : Finset α, Disjoint A B → A ∪ B = Finset.univ →
+    (G.induce (A : Set α)).IsHamiltonian → ¬ (G.induce (B : Set α)).IsHamiltonian
+  long_complement : ∀ A B : Finset α, Disjoint A B → A ∪ B = Finset.univ →
+    (G.induce (A : Set α)).IsHamiltonian → HasHamiltonianPath (G.induce (B : Set α)) →
+      2 * vertexConnectivity G + 2 ≤ B.card
+  has_claw : ¬ IsClawFree G
+  has_P4 : ¬ IsP4Free G
+  no_universal : ¬ ∃ u : α, ∀ v : α, v ≠ u → G.Adj u v
+  not_split : ∀ K I : Finset α, ¬ IsSplitGraph G K I
+  not_bipartite : ∀ A B : Finset α, ¬ IsBipartitePartition G A B
+
+/-- Collect the bounds under the original hypotheses and failure of traceability. -/
+theorem wow199_counterexample_constraints
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hno : ¬ HasHamiltonianPath G) :
+    CounterexampleConstraints G := by
+  have hk : 4 ≤ vertexConnectivity G := by
+    by_contra! h
+    exact hno (conjecture199_of_vertexConnectivity_le_three G hconn hκ (by omega))
+  have ht := wow199_one_tough_of_not_traceable G hconn hκ hno
+  refine ⟨hk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ht, ?_, wow199_independent_expansion G hconn hκ hno,
+    wow199_one_tough_two_factor_criterion G hconn hκ hk ht,
+    wow199_one_tough_two_factor G hconn hκ hk ht,
+    fun _ hf h2 => Nat.le_of_not_lt fun h =>
+      hno (traceable_of_two_factor_le_two hconn hf h2 (by omega)),
+    fun A B hd hc ha hb => hno (traceable_of_two_hamiltonian_parts G hconn A B hd hc ha hb),
+    fun A B hd hc ha hb => Nat.le_of_not_lt fun h =>
+      hno (wow199_traceable_of_cycle_and_path G hconn hκ A B hd hc ha hb (by omega)),
+    fun h => hno (wow199_clawFree_complete G hconn hκ h),
+    fun h => hno (cograph_wow199_complete G hconn hκ h),
+    fun h => hno (conjecture199_of_universal_vertex G h hκ),
+    fun _ _ h => hno (split_wow199_complete G h hconn hκ),
+    fun _ _ h => hno (bipartite_wow199_complete G h hconn hκ)⟩
+  · by_contra! h
+    exact hno (largestInducedTreeSize_le_five_traceable G (by omega) (by omega))
+  · by_contra! h
+    exact hno (wow199_traceable_of_card_le_two_kappa_add_eight G hconn hκ (by omega))
+  · by_contra! h
+    exact hno (wow199_traceable_of_three_card_le_seven_kappa_add_seventeen G hconn hκ (by omega))
+  · intro I hi
+    by_contra! h
+    exact hno (wow199_traceable_of_independent_order G hconn hκ I hi (by omega))
+  · by_contra! h
+    exact hno (wow199_traceable_of_two_card_le_five_kappa_add_six G hconn hκ (by omega))
+  · intro I hi
+    by_contra! h
+    by_cases ha : vertexConnectivity G + 4 ≤ I.card
+    · exact hno (wow199_traceable_of_independent_order G hconn hκ I hi (by omega))
+    · exact hno (wow199_traceable_of_two_card_le_five_kappa_add_six G hconn hκ (by omega))
+  · by_contra! h
+    exact hno (wow199_traceable_of_alpha_le_kappa_add_three G hconn hκ
+      (fun I hi => by have := h I hi; omega))
+  · intro I hi
+    by_contra! h
+    exact hno (wow199_traceable_of_majority_independent G hconn hκ I hi h)
+  · intro S hs
+    have := ht S (Finset.card_pos.mp (by omega))
+    by_contra! h
+    exact hno (wow199_traceable_of_minimum_cut_equality G hκ hk S hs (by omega))
+
+/-- Under the original hypotheses either a Hamiltonian path exists or the
+graph has a spanning 2-regular subgraph. The alternatives can overlap. -/
+theorem wow199_traceable_or_two_factor
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) :
+    HasHamiltonianPath G ∨ HasTwoFactor G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact .inl (conjecture199_of_vertexConnectivity_le_three G hconn hκ hk)
+  by_cases h : HasHamiltonianPath G
+  · exact .inl h
+  exact .inr (wow199_one_tough_two_factor G hconn hκ (by omega)
+    (wow199_one_tough_of_not_traceable G hconn hκ h))
 
 end WOW199

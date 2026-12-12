@@ -16,8 +16,10 @@ theorems (the `κ ≤ 2` baseline, Routes A/B/C general-`κ` and `κ = 3` closur
 all-`κ` split-graph resolution, Stage 4 all-`κ` general non-split theory, non-split class
 resolutions, and asymptotic toughness sharpness, Stage 5 all-`κ` claw-free + Zhan–Ryjáček,
 non-uniform chordal clique-star, `|V| ≤ 2κ + 6`, quasi-split, and generalized BBV impossibility
-theorems, and Stage 6 unconditional all-`κ` `α ≤ κ + 3`, `|V| ≤ 2κ + 7`, `|V| ≤ 2κ + 8`,
-general chordal, bounded non-degree quasi-split, and structural barrier theorems) depend solely
+theorems, Stage 6 unconditional all-`κ` `α ≤ κ + 3`, `|V| ≤ 2κ + 7`, `|V| ≤ 2κ + 8`,
+general chordal, bounded non-degree quasi-split, structural barrier theorems, tight cuts,
+the 2-factor theorem via perfect matching, cycle splicing,
+independent-set closure and triple packing) depend solely
 on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 - `0 sorryAx`
 - `0 Lean.ofReduceBool` / `0 Lean.trustCompiler` (`0 native_decide`)
@@ -244,3 +246,50 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_traceable_of_alpha_le_kappa_add_three
 #print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_seven
 #print axioms WOW199.wow199_traceable_of_card_le_two_kappa_add_eight
+-- Tight cuts and minimum separators
+#print axioms WOW199.tightCut_bridge
+#print axioms WOW199.TightCut.Large.impossible
+#print axioms WOW199.scattering_one_cut_lt_two_kappa
+#print axioms WOW199.TightCut.protected_cycle
+#print axioms WOW199.TightCut.lift_cycle
+#print axioms WOW199.wow199_traceable_of_scattering_one
+#print axioms WOW199.wow199_traceable_of_minimum_cut_equality
+#print axioms WOW199.wow199_one_tough_of_not_traceable
+#print axioms WOW199.wow199_independent_expansion
+#print axioms WOW199.wow199_traceable_of_majority_independent
+-- Incidence estimates, Tutte inequalities, and cycle splicing
+#print axioms WOW199.mixed_cut_incidence_bound
+#print axioms WOW199.mixed_cut_three_incidence
+#print axioms WOW199.restore_sparse_groups
+#print axioms WOW199.grouped_component_bound
+#print axioms WOW199.factor_cut_bound
+#print axioms WOW199.restore_component_loss
+#print axioms WOW199.one_tough_grouped_component_bound
+#print axioms WOW199.wow199_one_tough_two_factor_criterion
+#print axioms WOW199.Factor.matching_of_no_reduced
+#print axioms WOW199.Factor.of_matching
+#print axioms WOW199.Factor.pattern
+#print axioms WOW199.Factor.parity_contradiction
+#print axioms WOW199.hasTwoFactor_of_criterion
+#print axioms WOW199.wow199_one_tough_two_factor
+#print axioms WOW199.two_factor_component_hamiltonian
+#print axioms WOW199.traceable_of_two_factor_le_two
+#print axioms WOW199.wow199_traceable_or_two_factor
+#print axioms WOW199.traceable_of_two_hamiltonian_parts
+#print axioms WOW199.wow199_traceable_of_cycle_and_path
+#print axioms WOW199.wow199_counterexample_constraints
+-- Independent-set path closure and disjoint triples
+#print axioms WOW199.IndependentClosure.degree_sum
+#print axioms WOW199.IndependentClosure.maximal_extension
+#print axioms WOW199.AnchoredPaths.independent_heads
+#print axioms WOW199.AnchoredPaths.anchored_cover
+#print axioms WOW199.AnchoredPaths.traceable_of_packed_join
+#print axioms WOW199.IndependentClosure.pack
+#print axioms WOW199.traceable_of_independent_degree_bounds
+#print axioms WOW199.wow199_traceable_of_independent_order
+#print axioms WOW199.wow199_traceable_of_three_card_le_seven_kappa_add_seventeen
+
+#print axioms WOW199.AnchoredPaths.movable
+#print axioms WOW199.AnchoredPaths.no_extension
+#print axioms WOW199.IndependentClosure.pack_exchange
+#print axioms WOW199.wow199_traceable_of_two_card_le_five_kappa_add_six
