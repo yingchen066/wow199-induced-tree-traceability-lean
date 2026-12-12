@@ -636,7 +636,7 @@ private lemma expand_aux_chain
 
 /-- Attach two disjoint sets of private component-leaves to the two ends of an expanded chain `W`,
 obtaining the induced-tree size lower bound `W.length + Lx.card + Ly.card ≤ largestInducedTreeSize G`. -/
-private lemma chain_with_end_leaves_le_tree
+lemma chain_with_end_leaves_le_tree
     {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) (S : Finset α)
     (W : List α) (hWne : W ≠ []) (hWS : ∀ w ∈ W, w ∈ S) (hWnd : W.Nodup)

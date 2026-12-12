@@ -955,7 +955,7 @@ theorem chordal_nonAdj_touching_sum_le
 
 /-- Helper: every component `c` of `G - S` has at least `κ(G)` neighbors in `S` whenever
 `2 ≤ c(G - S)`. -/
-private lemma cgc_kappa_le_comp_deg {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+lemma cgc_kappa_le_comp_deg {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
     (G : SimpleGraph α) (S : Finset α)
     (hsep : 2 ≤ Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent)
     (c : (G.induce ((S : Set α)ᶜ)).ConnectedComponent) :
