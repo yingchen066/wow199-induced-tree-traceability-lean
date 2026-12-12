@@ -84,7 +84,7 @@ public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
 public import WOW199.JointOrder
 public import WOW199.RowPacking
-public import WOW199.EdgeSaturation
+public import WOW199.LeafSet
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -1490,4 +1490,77 @@ theorem wow199_edge_reduction.{u} :
   obtain ⟨V,f,d,t,H,_,hc',ht',hn',hi,he⟩ := wow199_edge_counterexample G hc ht hn
   exact hn' (h H hc' ht' hi he)
 
+namespace IndependentCritical
+
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+
+theorem leaf_dominating (h : IndependentCritical G) (hc : G.Connected)
+    (hn : ¬HasHamiltonianPath G) (x : α) :
+    x ∈ leafSet G ∨ ∃ u ∈ leafSet G, G.Adj x u := by
+  by_cases hx : G.IsClique {y | G.Adj x y}
+  · exact .inl (mem_leafSet.mpr ((h.deletions x hx).leaf hc hn))
+  obtain ⟨u,_,_,e,t⟩ := h.visits.leaf_neighbor hn hx
+  exact .inr ⟨u,t.mem,e⟩
+
+/-- When the possible leaves are independent they form a maximum
+independent set of simplicial vertices. -/
+theorem independent_leaves (h : IndependentCritical G) (hc : G.Connected)
+    (hn : ¬HasHamiltonianPath G) (hi : G.IsIndepSet (leafSet G : Set α)) :
+    leafSet G = simplicialSet G ∧ (leafSet G).card = G.indepNum := by
+  have hs (x) (hx : x ∈ leafSet G) : G.IsClique {y | G.Adj x y} := by
+    by_contra he
+    obtain ⟨_,_,_,e,t⟩ := h.visits.leaf_neighbor hn he
+    exact hi hx t.mem e.ne e
+  refine ⟨Subset.antisymm (fun x hx => mem_simplicialSet.mpr (hs x hx)) ?_,
+    le_antisymm hi.card_le_indepNum (indepNum_le_of_simplicial_cover hs (h.leaf_dominating hc hn))⟩
+  intro x hx
+  exact mem_leafSet.mpr ((h.deletions x (mem_simplicialSet.mp hx)).leaf hc hn)
+
+theorem leaf_count (h : IndependentCritical G) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G) :
+    vertexConnectivity G + 4 ≤ (leafSet G).card := by
+  by_cases hi : G.IsIndepSet (leafSet G : Set α)
+  · obtain ⟨I,hi',hl⟩ := h.large_independent
+    rw [(h.independent_leaves hc hn hi).2]
+    exact hl.trans hi'.card_le_indepNum
+  by_contra! hlt
+  apply hi
+  intro x hx y hy ne e
+  obtain ⟨b,c,t⟩ := mem_leafSet.mp hx
+  obtain ⟨S,hs,hsub,hp⟩ := t.neighbors hc ht (by have := h.connectivity; omega) hn
+  have hx' : x ∉ S := fun u => (hp _ u).1.ne rfl
+  have hy' : y ∉ insert x S := fun u => (mem_insert.mp u).elim ne.symm
+    (fun v => (hp _ v).1.missing hn e)
+  have hh := card_le_card (insert_subset hy (insert_subset hx hsub))
+  rw [card_insert_of_notMem hy',card_insert_of_notMem hx'] at hh
+  omega
+
+/-- Each forbidden set is arbitrary. The three leaves also avoid all
+sets whose deletion requires at least two more paths than vertices
+deleted. Inserting any one edge between two leaves suffices. -/
+theorem leaves (h : IndependentCritical G) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G)
+    (U V W : Finset α) (hu : U.card ≤ vertexConnectivity G + 3)
+    (hv : V.card ≤ vertexConnectivity G + 1) (hw : W.card ≤ vertexConnectivity G) :
+    ∃ a b c, LeafTriple G a b c ∧ a ∉ U ∧ b ∉ V ∧ c ∉ W ∧
+      JoinEnds G a b ∧ JoinEnds G b c ∧ JoinEnds G c a ∧
+      ∀ Z : Finset α, Z.card+2 ≤ pathCoverNumber (G.induce ((Z : Set α)ᶜ)) →
+        a ∉ Z ∧ b ∉ Z ∧ c ∉ Z := by
+  have hk : 3 ≤ vertexConnectivity G := by have := h.connectivity; omega
+  have large := h.leaf_count hc ht hn
+  obtain ⟨a,ha,ha'⟩ := not_subset.mp (show ¬leafSet G ⊆ U from fun sub =>
+    (show U.card < (leafSet G).card by omega).not_ge (card_le_card sub))
+  obtain ⟨x,y,s⟩ := mem_leafSet.mp ha
+  obtain ⟨S,hs,_,hp⟩ := s.neighbors hc ht hk hn
+  obtain ⟨b,hb,hb'⟩ := not_subset.mp (show ¬S ⊆ V from fun sub =>
+    (show V.card < S.card by omega).not_ge (card_le_card sub))
+  obtain ⟨z,t⟩ := (hp b hb).2
+  obtain ⟨T,ht',hl,_⟩ := t.alternatives hc ht hk hn
+  obtain ⟨c,hc',hc''⟩ := not_subset.mp (show ¬T ⊆ W from fun sub =>
+    (show W.card < T.card by omega).not_ge (card_le_card sub))
+  have r := hl c hc'
+  refine ⟨a,b,c,r,ha',hb',hc'',r.pair,r.rotate.pair,r.rotate.rotate.pair,fun _ hZ => ?_⟩
+  exact ⟨r.pair.first.avoid hZ,r.rotate.pair.first.avoid hZ,r.rotate.rotate.pair.first.avoid hZ⟩
+
+end IndependentCritical
 end WOW199
