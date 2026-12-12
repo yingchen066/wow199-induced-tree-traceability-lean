@@ -2,6 +2,8 @@
 
 **The full conjecture remains open in this repository.** Write $k=\kappa(G)$, $n=|V(G)|$ and $i=\alpha(G)$. Under the original hypotheses, Lean now proves traceability whenever $2n\le 5k+6$ or $3n\le 7k+17$. The earlier $n\le 2k+8$ result continues to apply. The new construction uses a maximum independent set, path rotations and disjoint three-vertex paths.
 
+**Reduction to a spanning tree with three arms.** [The general conjecture is equivalent](WOW199.lean) (`wow199_three_arm_reduction`) to its restriction to graphs with three nonempty paths meeting at a common center $x$ and otherwise disjoint, together covering all vertices. One of the paths must also end next to $x$, and $x$ may be required to be the center of an induced claw. The [proof](paper/double-visits.md) first completes neighborhoods and then replaces vertices by cliques. If a counterexample exists, one exists in which **every nonsimplicial vertex** can be visited exactly twice by a spanning walk that visits all other vertices once. The new graph may have more vertices. Eliminating these walks' repeated visits remains open.
+
 **Small separating sets.** If $c(G-S)\ge s=|S|\ge2$, [`wow199_traceable_of_small_cut`](WOW199.lean) proves traceability for $3s\le4k+1$ and $2s+2<3k$ together. The [proof](paper/small-equality.md) assigns distinct entrances, counts viable exits and orders the components by a directed path. For $k\ge9$ the first inequality implies the second.
 
 **The conjecture holds whenever $c(G-S)\ge |S|\ge 2k$.** The [boundary proof](paper/boundary-cut.md) handles $c(G-S)=|S|=2k$ with arbitrary edges inside $S$ and nonuniform attachments to its components. The proof keeps all contacts of two cut vertices, finds an alternating Hamiltonian cycle and opens it so that each clique needs at most one prescribed endpoint.
@@ -35,7 +37,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
 
 together with **unconditional all-$\kappa$ general-graph traceability for $\alpha(G) \le \kappa(G) + 3$** (`WOW199.wow199_traceable_of_alpha_le_kappa_add_three`) and **$|V(G)| \le 2\kappa(G) + 8$** (`WOW199.wow199_traceable_of_card_le_two_kappa_add_seven`, `wow199_traceable_of_card_le_two_kappa_add_eight`, strictly surpassing Jung's sharp 1-tough-join threshold $2\kappa + 5$ by $3$), **Universal Toughness** (all $\kappa \ge 1$), the **General-Separator Plotkin Defect Inequality**, the **Universal Non-Clique & Weighted Branch-Weight Bounds**, **Universal-Vertex Bigalke–Jung Hamiltonicity** ($\alpha \le \kappa + 2$), **Tight Scattering-1 & Extended Balanced-Partition Traceability** (including $(\kappa = 5, |I| = 9)$ and $(\kappa = 4, |I| = 8)$ via Strict Hall Expansion), **Generalized Bauer–Broersma–Veldman Impossibility** (all $\kappa \ge 3$), the **All-$\kappa$ $m = 1$ Structural Suite & Universal $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ Barriers**, and explicit infinite sharpness families ($M_m$, $G_k$ traceable-yet-non-Hamiltonian split graphs for all $k \ge 4$, cycle-blowup graphs $C_L(t; m)$ proving Universal Toughness slope $1$ is asymptotically sharp, and $K_s - P_3$ Jung-net graphs).
 
-All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **120 files / 158,392 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **126 files / 159,559 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
@@ -125,14 +127,14 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 - `WOW199Challenge.conjecture199_of_universal_vertex`
 - `WOW199Challenge.unbounded_alpha_family`
 
-## Module Architecture (`120` Lean files, `158,392` lines total)
+## Module Architecture (`126` Lean files, `159,559` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
 | [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification ($\kappa \le 2$ baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
-| [`AxiomAudit.lean`](AxiomAudit.lean) | 452 | Kernel `#print axioms` audit across 385 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
-| [`WOW199.lean`](WOW199.lean) | 820 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
+| [`AxiomAudit.lean`](AxiomAudit.lean) | 489 | Kernel `#print axioms` audit across 420 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
+| [`WOW199.lean`](WOW199.lean) | 882 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
 | [`WOW199/TightCutBound.lean`](WOW199/TightCutBound.lean) | 560 | Size bound via two maximum rows of the component incidence matrix |
 | [`WOW199/TightCutCycle.lean`](WOW199/TightCutCycle.lean) | 185 | Alternating Hamiltonian cycle after protecting one row |
 | [`WOW199/TightCutLift.lean`](WOW199/TightCutLift.lean) | 226 | Opening the auxiliary cycle and orienting clique paths |
@@ -182,6 +184,12 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/CycleSplice.lean`](WOW199/CycleSplice.lean) | 279 | Two Hamiltonian parts and a cycle with a short complementary path |
 | [`WOW199/TightRotations.lean`](WOW199/TightRotations.lean) | 225 | Two successive prefix reversals and the common external neighborhood in the equality case |
 | [`WOW199/FixedEndpoint.lean`](WOW199/FixedEndpoint.lean) | 209 | Strict expansion for the set of partners of any fixed endpoint |
+| [`WOW199/LocalTrees.lean`](WOW199/LocalTrees.lean) | 153 | Lifting an induced tree through local completion of any neighborhood |
+| [`WOW199/RepeatWalk.lean`](WOW199/RepeatWalk.lean) | 174 | Equivalence between traceability after completion and a spanning walk allowing one repetition vertex |
+| [`WOW199/VisitWeights.lean`](WOW199/VisitWeights.lean) | 197 | Permutations of labels, exact visit counts and traceability of weighted clique blow-ups |
+| [`WOW199/CriticalVisits.lean`](WOW199/CriticalVisits.lean) | 180 | Connectivity of clique blow-ups and simultaneous reduction to exact double visits |
+| [`WOW199/ThreeArms.lean`](WOW199/ThreeArms.lean) | 241 | Spanning three-arm trees, forbidden endpoint edges and local claws |
+| [`WOW199/OuterPaths.lean`](WOW199/OuterPaths.lean) | 123 | Nested traceable sets with flexible complementary paths away from claw centers |
 | [`WOW199/EndpointPrefix.lean`](WOW199/EndpointPrefix.lean) | 289 | Varying a prefix and exposing independent endpoints with different rotations |
 | [`WOW199/EndpointDegree.lean`](WOW199/EndpointDegree.lean) | 286 | Counting exterior branches and the degrees of independent endpoints |
 | [`WOW199/EndpointExterior.lean`](WOW199/EndpointExterior.lean) | 237 | Nonadjacent exterior pairs and improved bounds on confined paths |
@@ -258,7 +266,7 @@ lake build Challenge
 lake env lean AxiomAudit.lean | diff -u AXIOM_AUDIT.log -
 ```
 
-All 385 audited headline theorems depend strictly on Lean 4's three standard logical axioms `[propext, Classical.choice, Quot.sound]` (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
+The 420 audited theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Three of them also avoid `Classical.choice` (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
 
 The seven placeholders in `Challenge.lean` belong to the original specification. They produce warnings in its separate build. `Solution.lean` proves those seven statements and the audit checks their dependencies alongside the structural theorems.
 

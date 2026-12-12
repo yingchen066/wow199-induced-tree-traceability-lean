@@ -76,6 +76,7 @@ public import WOW199.ApexBipartite
 public import WOW199.EndpointMatching
 public import WOW199.EndpointExterior
 public import WOW199.ThreeFactor
+public import WOW199.OuterPaths
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -816,5 +817,66 @@ theorem wow199_traceable_or_two_factor
   · exact .inl h
   exact .inr (wow199_one_tough_two_factor G hconn hκ (by omega)
     (wow199_one_tough_of_not_traceable G hconn hκ h))
+
+/-- Simultaneous properties obtained after extending a hypothetical
+counterexample and replacing vertices by cliques of copies. -/
+structure CriticalConditions {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) : Prop extends CounterexampleConstraints G where
+  visits : HasDoubleVisits G
+  arms : ∀ x, ¬G.IsClique {y | G.Adj x y} →
+    ∃ A B C, ThreeArms G x A B C ∧ (x :: B.reverse).IsChain G.Adj
+  nested : ∀ x, ¬G.IsClique {y | G.Adj x y} → ¬ClawCenter G x →
+    ∃ D : Finset α, x ∉ D ∧ FlexibleComplement G D ∧
+      FlexibleComplement G (insert x D) ∧ pathOrderBound (vertexConnectivity G) ≤ D.card
+
+/-- A failure on any finite type implies a failure with all the
+critical conditions, possibly on a larger finite type. -/
+theorem wow199_critical_counterexample
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) (hn : ¬HasHamiltonianPath G) :
+    ∃ (H : SimpleGraph α) (w : α → ℕ), G ≤ H ∧ (∀ v, 1 ≤ w v) ∧
+      let K := cliqueBlowup H w
+      K.Connected ∧ vertexConnectivity G ≤ vertexConnectivity K ∧
+      largestInducedTreeSize K ≤ largestInducedTreeSize G ∧
+      ¬HasHamiltonianPath K ∧ CriticalConditions K := by
+  obtain ⟨H,w,hg,hw,hk,ht',hno,hd⟩ := nontraceable_critical_blowup G hc hn
+  let : Nontrivial (Σ v, Fin (w v)) := cliqueBlowup_nontrivial hw
+  have hc' := connected_of_one_le_vertexConnectivity ((one_le_vertexConnectivity_of_connected hc).trans hk)
+  have hb : largestInducedTreeSize (cliqueBlowup H w) - 2 ≤ vertexConnectivity (cliqueBlowup H w) :=
+    (Nat.sub_le_sub_right ht' 2).trans (ht.trans hk)
+  have hs := wow199_counterexample_constraints _ hc' hb hno
+  refine ⟨H,w,hg,hw,hc',hk,ht',hno,hs,hd,fun x hx => ?_,fun x hx he => ?_⟩
+  · obtain ⟨_,hp,hc⟩ := hd x hx
+    exact ThreeArms.of_double hno hp hc
+  · obtain ⟨D,hx,h1,h2⟩ := hd.nested hno hx he
+    exact ⟨D,hx,h1,h2,h1.length hc' hb hs.connectivity hno⟩
+
+/-- It suffices to settle graphs with a spanning tree consisting of
+three nonempty arms, where the center is also adjacent to the far
+end of one arm. Even the center can be required to induce a claw
+with some three of its neighbors. -/
+theorem wow199_three_arm_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      ∀ x A B C, ClawCenter G x → ThreeArms G x A B C →
+        (x :: B.reverse).IsChain G.Adj → HasHamiltonianPath G) := by
+  constructor
+  · exact fun h _ _ _ _ G hc ht _ _ _ _ _ _ _ => h G hc ht
+  intro h α _ _ _ G hc ht
+  by_contra hn
+  obtain ⟨H,w,_,hw,hc',hk,ht',hno,hs⟩ := wow199_critical_counterexample G hc ht hn
+  let : Nontrivial (Σ v, Fin (w v)) := cliqueBlowup_nontrivial hw
+  apply hs.has_claw
+  intro x a b c hab hac hbc ha hb hc
+  by_contra he
+  have hx : ClawCenter (cliqueBlowup H w) x :=
+    ⟨a,b,c,hab,hac,hbc,ha,hb,hc,fun e => he (.inl e),
+      fun e => he (.inr (.inl e)),fun e => he (.inr (.inr e))⟩
+  obtain ⟨A,B,C,s,hr⟩ := hs.arms x (fun hq => he (.inl (hq ha hb hab)))
+  exact hno (h _ hc' ((Nat.sub_le_sub_right ht' 2).trans (ht.trans hk)) x A B C hx s hr)
 
 end WOW199
