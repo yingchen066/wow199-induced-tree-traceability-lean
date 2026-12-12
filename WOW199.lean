@@ -78,6 +78,7 @@ public import WOW199.EndpointExterior
 public import WOW199.ThreeFactor
 public import WOW199.OuterPaths
 public import WOW199.DuoEndpoints
+public import WOW199.DuoPartners
 public import WOW199.LocalDeletions
 public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
@@ -1064,6 +1065,74 @@ theorem wow199_two_path_reduction.{u} :
   have hb := (Nat.sub_le_sub_right ht' 2).trans (ht.trans hk)
   obtain ⟨P,Q,s,hq,hm,hp,hl⟩ := hs.two_paths hc' hb hno
   exact hno (h _ hc' hb P Q s.toPathDuo hq hm hp hl)
+
+/-- A two-path cover below this order can always be rearranged to miss
+at most one vertex. The induced-tree hypothesis is unnecessary here. -/
+theorem PathDuo.omits_at_most_one
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    {P Q : List α} (s : PathDuo G P Q) (hk : 4 ≤ vertexConnectivity G)
+    (hn : Fintype.card α ≤ 3 * vertexConnectivity G + 3) :
+    HasHamiltonianPath G ∨ ∃ x, TraceableWithout G x := by
+  by_cases ht : HasHamiltonianPath G
+  · exact Or.inl ht
+  obtain ⟨L,R,h⟩ := s.minimize
+  have := h.short_of_small hk hn
+  have := List.length_pos_of_ne_nil (h.nonempty ht)
+  obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp (show R.length = 1 by omega)
+  refine Or.inr ⟨x,L,h.simple,h.first,fun v => ?_⟩
+  constructor
+  · intro hv e
+    subst v
+    exact Finset.disjoint_left.mp h.disjoint (List.mem_toFinset.mpr hv) (by simp)
+  · intro he
+    exact (h.mem v).resolve_right (by simpa using he)
+
+/-- A sharper two-path formulation. In the nonsingleton cases the
+bounds on the longer path are independent of induced trees. -/
+theorem wow199_two_path_gap_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      ∀ P Q, PathDuo G P Q → Q ≠ [] → 3*Q.length+1 ≤ Fintype.card α →
+        Fintype.card α + 2*vertexConnectivity G ≤ 2*P.length →
+        pathOrderBound (vertexConnectivity G) ≤ P.length →
+        5*vertexConnectivity G + 4 ≤ 2*P.length →
+        (Q.length = 1 ∨ (Q.length = 2 ∧ 3*vertexConnectivity G + 2 ≤ P.length) ∨
+          (3 ≤ Q.length ∧ 4*vertexConnectivity G + min Q.length 5 ≤ P.length+6)) →
+        HasHamiltonianPath G) := by
+  constructor
+  · exact fun h _ _ _ _ G hc ht _ _ _ _ _ _ _ _ _ => h G hc ht
+  intro h
+  apply wow199_two_path_reduction.mpr
+  intro α _ _ _ G hc ht A B s _ hm hp hl
+  by_contra hn
+  obtain ⟨P,Q,t⟩ := s.minimize
+  have hq := t.nonempty hn
+  have := List.length_pos_of_ne_nil hq
+  have := t.short _ _ s
+  have := t.order
+  have := s.order
+  have hk := (wow199_counterexample_constraints G hc ht hn).connectivity
+  have hr : 2*Q.length ≤ P.length := by omega
+  have h₂ : Q.length = 2 → 3*vertexConnectivity G+2 ≤ P.length :=
+    fun h' => t.length_two h' hr (by omega)
+  have h₃ := (t.cover_bounds hq).2
+  apply hn
+  refine h G hc ht P Q t.toPathDuo hq (by omega) (by omega) (by omega) ?_ ?_
+  · by_cases h₁ : Q.length = 1
+    · exact wow199_longest_linear G hc ht hn (t.longest_of_one h₁ hn)
+    by_cases he : Q.length = 2
+    · have := h₂ he
+      omega
+    have := h₃ (by omega) hr
+    omega
+  · by_cases he : Q.length = 1
+    · exact Or.inl he
+    by_cases he' : Q.length = 2
+    · exact Or.inr (Or.inl ⟨he',h₂ he'⟩)
+    exact Or.inr (Or.inr ⟨by omega,h₃ (by omega) hr⟩)
 
 /-- The branch of the minimum-order reduction in which no path
 can omit just one vertex. These are conditions on the original graph

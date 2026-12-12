@@ -42,7 +42,7 @@ theorem repeated [DecidableEq α] (d : ℕ) (hd : 0 < d) (X : Finset ℕ) (f : �
   change _ ≤ Y.card
   omega
 
-private lemma pack (w : ℕ → ℕ) (hstart : m ≤ n)
+lemma pack (w : ℕ → ℕ) (hstart : m ≤ n)
     (hb : ∀ i ∈ U, m ≤ i ∧ i+w i ≤ n)
     (hgap : ∀ i ∈ U, ∀ j ∈ U, i < j → i+w i ≤ j) :
     (∑ i ∈ U, w i) + m ≤ n := by

@@ -2,6 +2,8 @@
 
 **The full conjecture remains open in this repository.** Write $k=\kappa(G)$, $n=|V(G)|$ and $i=\alpha(G)$. Under the original hypotheses, Lean now proves traceability whenever $2n\le 5k+9$ or $3n\le 7k+17$. The earlier $n\le 2k+8$ result continues to apply. The [independent-set argument](paper/independent-closure.md) now keeps every unrequested endpoint when moving disjoint three-vertex paths. Two free neighbors per affected center suffice to clear any pair outside the reserved endpoints.
 
+**Path covers and the number of missed vertices.** In any finite simple graph admitting a cover by two disjoint paths, minimize the order $m$ of the second path and put $p=n-m$. If $m\ge3$, then $n\ge4k$. If $k\ge4$ and $n\le3k+3$, [there is a path missing at most one vertex](WOW199.lean). The [proof](paper/two-paths.md) fixes one end of the shorter path and counts contacts of all possible other ends at once. It needs no induced-tree bound. For WOWII 199, [the sharper two-path reduction](WOW199.lean) retains $2p\ge5k+4$ and requires $p\ge3k+2$ for $m=2$ or $p+6\ge4k+\min(m,5)$ for $m\ge3$. The case $m=1$ remains possible.
+
 **A packing test on the original graph.** For a maximum independent set $I$, let $S=V(G)\setminus I$ and $H=\{x\in S:k+|N(x)\cap I|>|S|\}$. If $2n\le 5k+13$ or $2n\le 2k+3i+1$, [traceability follows](WOW199.lean) whenever there are $b$ vertex-disjoint three-vertex paths with ends in $I$, centers in $S\setminus H$ and $|H|+1+b\ge i$. [The proof](paper/strict-closure.md) gives a stronger completion inequality and checks all degrees in the input graph. Existence of the required packing beyond the uniform bound is open.
 
 **Using several omitted vertices at once.** Under the original hypotheses, [a longest path](WOW199.lean) has order $p\ge\min\{n,\lceil(5k+4)/2\rceil\}$. For arbitrary connected graphs, if $p<n$, $2p\le 5k+2$ and $i\le n-p+k+1$, all omitted vertices have the same $k$ neighbors. [The proof](paper/joint-replacements.md) combines replacement chains from different vertices and uses a common replacement position to insert two vertices while removing one.
@@ -51,7 +53,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
 
 together with **unconditional all-$\kappa$ general-graph traceability for $\alpha(G) \le \kappa(G) + 3$** (`WOW199.wow199_traceable_of_alpha_le_kappa_add_three`) and **$|V(G)| \le 2\kappa(G) + 8$** (`WOW199.wow199_traceable_of_card_le_two_kappa_add_seven`, `wow199_traceable_of_card_le_two_kappa_add_eight`, strictly surpassing Jung's sharp 1-tough-join threshold $2\kappa + 5$ by $3$), **Universal Toughness** (all $\kappa \ge 1$), the **General-Separator Plotkin Defect Inequality**, the **Universal Non-Clique & Weighted Branch-Weight Bounds**, **Universal-Vertex Bigalke–Jung Hamiltonicity** ($\alpha \le \kappa + 2$), **Tight Scattering-1 & Extended Balanced-Partition Traceability** (including $(\kappa = 5, |I| = 9)$ and $(\kappa = 4, |I| = 8)$ via Strict Hall Expansion), **Generalized Bauer–Broersma–Veldman Impossibility** (all $\kappa \ge 3$), the **All-$\kappa$ $m = 1$ Structural Suite & Universal $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ Barriers**, and explicit infinite sharpness families ($M_m$, $G_k$ traceable-yet-non-Hamiltonian split graphs for all $k \ge 4$, cycle-blowup graphs $C_L(t; m)$ proving Universal Toughness slope $1$ is asymptotically sharp, and $K_s - P_3$ Jung-net graphs).
 
-All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **159 files / 164,414 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **162 files / 165,082 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
@@ -141,14 +143,14 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 - `WOW199Challenge.conjecture199_of_universal_vertex`
 - `WOW199Challenge.unbounded_alpha_family`
 
-## Module Architecture (`159` Lean files, `164,414` lines total)
+## Module Architecture (`162` Lean files, `165,082` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
 | [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification ($\kappa \le 2$ baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
-| [`AxiomAudit.lean`](AxiomAudit.lean) | 647 | Kernel `#print axioms` audit across 574 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
-| [`WOW199.lean`](WOW199.lean) | 1,193 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
+| [`AxiomAudit.lean`](AxiomAudit.lean) | 667 | Kernel `#print axioms` audit across 594 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
+| [`WOW199.lean`](WOW199.lean) | 1,262 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
 | [`WOW199/TightCutBound.lean`](WOW199/TightCutBound.lean) | 560 | Size bound via two maximum rows of the component incidence matrix |
 | [`WOW199/TightCutCycle.lean`](WOW199/TightCutCycle.lean) | 185 | Alternating Hamiltonian cycle after protecting one row |
 | [`WOW199/TightCutLift.lean`](WOW199/TightCutLift.lean) | 226 | Opening the auxiliary cycle and orienting clique paths |
@@ -207,6 +209,9 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/PathDuo.lean`](WOW199/PathDuo.lean) | 152 | Two disjoint covering paths, minimization and insertions at one or two positions |
 | [`WOW199/DuoSpacing.lean`](WOW199/DuoSpacing.lean) | 113 | Shifted position sets and the additional gap before a contact |
 | [`WOW199/DuoContacts.lean`](WOW199/DuoContacts.lean) | 146 | Counting neighbors of both endpoints on each path and the internal degree sum |
+| [`WOW199/DuoBlocks.lean`](WOW199/DuoBlocks.lean) | 157 | Counting intervals shared by contacts of the two endpoints and charging gaps of one vertex |
+| [`WOW199/DuoLengths.lean`](WOW199/DuoLengths.lean) | 202 | Prefix insertion, cuts for possible starting points and the exact two-vertex bound |
+| [`WOW199/DuoPartners.lean`](WOW199/DuoPartners.lean) | 220 | Simultaneous contacts of possible first vertices with one endpoint fixed |
 | [`WOW199/DuoOrder.lean`](WOW199/DuoOrder.lean) | 136 | The cut between the margins and a long path covering at least half the graph plus its connectivity |
 | [`WOW199/DuoEndpoints.lean`](WOW199/DuoEndpoints.lean) | 98 | Confinement and forbidden chords for the same optimal pair of paths |
 | [`WOW199/DominatingHops.lean`](WOW199/DominatingHops.lean) | 109 | Woodall levels for a longest cycle when every longest cycle meets every edge |
@@ -313,7 +318,7 @@ lake build Challenge
 lake env lean AxiomAudit.lean | diff -u AXIOM_AUDIT.log -
 ```
 
-The 574 audited theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Nine avoid `Classical.choice`, including four that require no axioms (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
+The 594 audited theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Nine avoid `Classical.choice`, including four that require no axioms (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
 
 The seven placeholders in `Challenge.lean` belong to the original specification. They produce warnings in its separate build. `Solution.lean` proves those seven statements and the audit checks their dependencies alongside the structural theorems.
 
