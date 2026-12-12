@@ -220,9 +220,11 @@ lemma branch_one (ha : c ∈ compNbhd G S x) :
       exact (hab ((mem_singleton.mp ha).trans (mem_singleton.mp hb).symm)).elim))
 
 omit [Nontrivial α] in
-lemma complete (hx : x ∈ S) (hdeg : vertexConnectivity G ≤ (compNbhd G S x).card)
+lemma branch_one_complete (hx : x ∈ S)
     (ha : c ∈ compNbhd G S x) (hw : compBranchWeight G S x c ≤ 1) :
-    HasCompleteAttachment G S c := by
+    let D := {v : α | ∃ hv : v ∉ S,
+      (G.induce ((S : Set α)ᶜ)).connectedComponentMk ⟨v,hv⟩ = c}
+    G.IsClique D ∧ ∀ v ∈ D, G.Adj x v := by
   classical
   let H := G.induce ((S : Set α)ᶜ)
   let D := {v : α | ∃ hv : v ∉ S, H.connectedComponentMk ⟨v,hv⟩ = c}
@@ -268,7 +270,7 @@ lemma complete (hx : x ∈ S) (hdeg : vertexConnectivity G ≤ (compNbhd G S x).
         rw [insert_comm] at ht'
         exact hpair b.1 ⟨b.2,hbc⟩ u.1 ⟨u.2,huc⟩ hbu ht'
     exact hh p hac hxa
-  refine ⟨?_,x,hx,hdeg,hadj⟩
+  refine ⟨?_,hadj⟩
   intro a ha b hb hab
   by_contra hn
   apply hpair a ha b hb hab
@@ -286,6 +288,13 @@ lemma complete (hx : x ∈ S) (hdeg : vertexConnectivity G ≤ (compNbhd G S x).
     · exact hn e.symm
     · exact huv rfl
 
+
+omit [Nontrivial α] in
+lemma complete (hx : x ∈ S) (hdeg : vertexConnectivity G ≤ (compNbhd G S x).card)
+    (ha : c ∈ compNbhd G S x) (hw : compBranchWeight G S x c ≤ 1) :
+    HasCompleteAttachment G S c := by
+  obtain ⟨hcl,hadj⟩ := branch_one_complete hx ha hw
+  exact ⟨hcl,x,hx,hdeg,hadj⟩
 
 omit [Nontrivial α] in
 lemma branch_room (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)

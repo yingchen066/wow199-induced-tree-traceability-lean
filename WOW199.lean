@@ -63,6 +63,7 @@ public import WOW199.BoundaryCut
 public import WOW199.MaximalCut
 public import WOW199.PrivateBranches
 public import WOW199.BranchCount
+public import WOW199.MatchedCut
 public import WOW199.SmallEquality
 public import WOW199.PrescribedCycle
 public import WOW199.MinimumCut
@@ -526,6 +527,36 @@ theorem wow199_separator_paths
   by_contra! hn
   exact (Finset.mem_filter.mp hcb).2 ⟨x,hx,
     cutPart_chain_of_branch (hstable c) hx hxc (by omega)⟩
+
+/-- Starting at an arbitrary separating set in a putative counterexample,
+assign distinct contacts to the components after enlarging the set.
+Both the individual and simultaneous bounds hold at the same cut. -/
+theorem wow199_separator_matching
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hno : ¬ HasHamiltonianPath G)
+    (R : Finset α)
+    (hc : 2 ≤ Nat.card (G.induce ((R : Set α)ᶜ)).ConnectedComponent) :
+    ∃ S : Finset α, R ⊆ S ∧
+      Nat.card (G.induce ((R : Set α)ᶜ)).ConnectedComponent + S.card ≤
+        Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent + R.card ∧
+      (∀ c, NoCutVertexOn G (cutPart G S c)) ∧
+      Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent +
+        2 * Nat.card {c // ¬ HasEntrancePath G S c} ≤ S.card + 1 ∧
+      ∃ f : (G.induce ((S : Set α)ᶜ)).ConnectedComponent → α,
+        Function.Injective f ∧ (∀ c, f c ∈ cutNeighbors G S c) ∧
+        Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent +
+          Nat.card {c // ¬ EntranceFrom G S c (f c)} ≤ S.card := by
+  have hk : 2 ≤ vertexConnectivity G := by
+    by_contra! h
+    exact hno (conjecture199_of_vertexConnectivity_le_three G hconn hκ (by omega))
+  obtain ⟨S,hrs,hg,hstable⟩ := exists_stable_cut G R
+  have hs := Finset.card_le_card hrs
+  have hsep : 2 ≤ Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent := by omega
+  exact ⟨S,hrs,hg,hstable,wow199_few_inaccessible G hconn hκ hk S hsep hstable,
+    wow199_matched_stable_cut G hconn hκ hk
+      (wow199_one_tough_of_not_traceable G hconn hκ hno) S hsep hstable⟩
 
 /-- An equality cut in a counterexample must have a row touching κ+1
 components and has fewer than 4κ vertices. -/

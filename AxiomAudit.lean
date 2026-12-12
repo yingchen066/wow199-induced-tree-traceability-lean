@@ -408,3 +408,17 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_traceable_of_nonclique_equality
 #print axioms WOW199.wow199_small_equality
 #print axioms WOW199.wow199_traceable_of_small_cut
+-- Weighted bounds at arbitrary cuts and simultaneous entrances
+#print axioms WOW199.componentNeighborhood_measure
+#print axioms WOW199.graft_inducedTree
+#print axioms WOW199.private_components_weight
+#print axioms WOW199.weighted_chain_bound
+#print axioms WOW199.WeightedIncidence.count
+#print axioms WOW199.WeightedIncidence.rows
+#print axioms WOW199.wow199_weighted_incidence
+#print axioms WOW199.wow199_weighted_cut
+#print axioms WOW199.Equality.branch_one_complete
+#print axioms WOW199.wow199_nonclique_budget
+#print axioms WOW199.wow199_few_inaccessible
+#print axioms WOW199.wow199_matched_stable_cut
+#print axioms WOW199.wow199_separator_matching
