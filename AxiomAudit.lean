@@ -346,3 +346,15 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_traceable_of_balanced_independent
 #print axioms WOW199.wow199_equality_cut_of_not_traceable
 #print axioms WOW199.wow199_independent_ratio
+-- Large equality cuts and the unrestricted half-order theorem
+#print axioms WOW199.componentNeighborhood_bounds_with_bridge
+#print axioms WOW199.Overlap.bound
+#print axioms WOW199.Equality.Rows.distribute
+#print axioms WOW199.Equality.Rows.large_contra
+#print axioms WOW199.Equality.Rows.edge_contra
+#print axioms WOW199.Equality.Rows.same_pattern
+#print axioms WOW199.Equality.Rows.impossible
+#print axioms WOW199.wow199_equality_cut_size
+#print axioms WOW199.wow199_large_cut_strict
+#print axioms WOW199.wow199_traceable_of_half_independent
+#print axioms WOW199.wow199_strict_independent_expansion

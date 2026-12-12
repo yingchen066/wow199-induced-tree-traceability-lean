@@ -845,8 +845,9 @@ subset `S : Finset α`, let `M(x) = compNbhd G S x`.
 1. If `G.Adj x y ∨ (M x ∩ M y).Nonempty`, then `(M x \ M y).card + (M y \ M x).card ≤ k`.
 2. If `¬G.Adj x y` and `(M x ∩ M y).Nonempty`, then `(M x \ M y).card + (M y \ M x).card ≤ k - 1`.
 3. If `Disjoint (M x) (M y)` and every `z ∈ S` has `(M z).card ≤ m`, then
-   `(M x).card + (M y).card ≤ (k - 1) + m`. -/
-theorem componentNeighborhood_bounds
+   `(M x).card + (M y).card ≤ (k - 1) + m`. For sizes `k+1,k-1` with `m=k+1`,
+   some row of size `k+1` must meet the second row. -/
+theorem componentNeighborhood_bounds_with_bridge
     {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) (hG : G.Connected)
     {k m : ℕ} (hk1 : 1 ≤ k) (htree : largestInducedTreeSize G ≤ k + 2)
@@ -858,7 +859,9 @@ theorem componentNeighborhood_bounds
     (∀ x ∈ S, ∀ y ∈ S, x ≠ y → ¬G.Adj x y → (compNbhd G S x ∩ compNbhd G S y).Nonempty →
       (compNbhd G S x \ compNbhd G S y).card + (compNbhd G S y \ compNbhd G S x).card ≤ k - 1) ∧
     (∀ x ∈ S, ∀ y ∈ S, x ≠ y → Disjoint (compNbhd G S x) (compNbhd G S y) →
-      (compNbhd G S x).card + (compNbhd G S y).card ≤ (k - 1) + m) := by
+      (compNbhd G S x).card + (compNbhd G S y).card ≤ (k - 1) + m ∧
+      (m = k + 1 → (compNbhd G S x).card = k + 1 → (compNbhd G S y).card + 1 = k →
+        ∃ z ∈ S, (compNbhd G S z).card = k + 1 ∧ ¬ Disjoint (compNbhd G S z) (compNbhd G S y))) := by
   classical
   let H := G.induce ((S : Set α)ᶜ)
   let M (x : α) := compNbhd G S x
@@ -1045,8 +1048,10 @@ theorem componentNeighborhood_bounds
     have hs1 : M x \ M y = M x := Finset.sdiff_eq_self_of_disjoint hdisj_xy
     have hs2 : M y \ M x = M y := Finset.sdiff_eq_self_of_disjoint hdisj_xy.symm
     rw [hs1, hs2] at hsd
-    show (M x).card + (M y).card ≤ k - 1 + m
-    omega
+    show (M x).card + (M y).card ≤ k - 1 + m ∧
+      (m = k + 1 → (M x).card = k + 1 → (M y).card + 1 = k →
+        ∃ z ∈ S, (M z).card = k + 1 ∧ ¬ Disjoint (M z) (M y))
+    exact ⟨by omega, fun _ _ _ => by omega⟩
   have hr2 : 2 ≤ r := by omega
   have h1_lt : 1 < W.length := by omega
   have hr1_lt : r - 1 < W.length := by omega
@@ -1080,7 +1085,9 @@ theorem componentNeighborhood_bounds
     rw [add_comm]; exact (Finset.card_inter_add_card_sdiff (M x) (M w1)).symm
   have hsplit_y : (M y).card = (M y \ M wr1).card + (M y ∩ M wr1).card := by
     rw [add_comm]; exact (Finset.card_inter_add_card_sdiff (M y) (M wr1)).symm
-  show (M x).card + (M y).card ≤ k - 1 + m
+  show (M x).card + (M y).card ≤ k - 1 + m ∧
+      (m = k + 1 → (M x).card = k + 1 → (M y).card + 1 = k →
+        ∃ z ∈ S, (M z).card = k + 1 ∧ ¬ Disjoint (M z) (M y))
   by_cases hreq2 : r = 2
   · have hw_eq : wr1 = w1 := by simp only [wr1, w1, hreq2]
     rw [hw_eq] at hsplit_y hstep1
@@ -1092,6 +1099,19 @@ theorem componentNeighborhood_bounds
       rw [← Finset.card_union_of_disjoint hdisj_AB]
       exact Finset.card_le_card hsub
     have hw1_m : (M w1).card ≤ m := hMmax w1 (hWS w1 (List.getElem_mem h1_lt))
+    refine ⟨by omega, fun hm hdx hdy => ?_⟩
+    refine ⟨w1, hWS w1 (List.getElem_mem h1_lt), by omega, ?_⟩
+    intro hd
+    have he : W[2]'(by omega) = y := by simpa [hreq2] using hWr_eq
+    have hadj : G.Adj w1 y := by
+      rcases hWstep 1 (by omega) with ha | ⟨C, hc, hc'⟩
+      · rwa [he] at ha
+      · rw [he] at hc'
+        exact (Finset.disjoint_left.mp hd (mem_compNbhd.mpr hc)
+          (mem_compNbhd.mpr hc')).elim
+    have hh := (hsymm_pair w1 (hWS _ (List.getElem_mem h1_lt)) y hy hadj.ne
+      (Or.inl hadj)).1
+    rw [Finset.sdiff_eq_self_of_disjoint hd, Finset.sdiff_eq_self_of_disjoint hd.symm] at hh
     omega
   by_cases hreq3 : r = 3
   · have hw1_mem : w1 ∈ S := hWS w1 (List.getElem_mem h1_lt)
@@ -1125,7 +1145,7 @@ theorem componentNeighborhood_bounds
       have h2 := Finset.card_le_card hsubB
       have h3 := (hsymm_pair w1 hw1_mem wr1 hwr1_mem hw1_ne_wr1 hstep12).1
       omega
-    omega
+    exact ⟨by omega, fun _ _ _ => by omega⟩
   -- Subcase `r ≥ 4`: interior slice `W' = W[1 .. r-1]`!
   have hr4 : 4 ≤ r := by omega
   let W' : List α := (W.drop 1).take (r - 1)
@@ -1174,7 +1194,24 @@ theorem componentNeighborhood_bounds
         rw [hWr_eq]; exact mem_compNbhd.mp (Finset.mem_inter.mp hC).1
       exact (hWnc (i + 1) r (by omega) (by omega) (by omega)).2 C ⟨hCi, hCr⟩)).1
   rw [hW'len] at hstep2_tree
-  omega
+  exact ⟨by omega, fun _ _ _ => by omega⟩
+
+/-- Symmetric difference and disjoint-pair bounds, without the equality witness. -/
+theorem componentNeighborhood_bounds
+    {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) (hG : G.Connected)
+    {k m : ℕ} (hk1 : 1 ≤ k) (htree : largestInducedTreeSize G ≤ k + 2)
+    (S : Finset α)
+    (hMmax : ∀ z ∈ S, (compNbhd G S z).card ≤ m) :
+    open scoped Classical in
+    (∀ x ∈ S, ∀ y ∈ S, x ≠ y → (G.Adj x y ∨ (compNbhd G S x ∩ compNbhd G S y).Nonempty) →
+      (compNbhd G S x \ compNbhd G S y).card + (compNbhd G S y \ compNbhd G S x).card ≤ k) ∧
+    (∀ x ∈ S, ∀ y ∈ S, x ≠ y → ¬G.Adj x y → (compNbhd G S x ∩ compNbhd G S y).Nonempty →
+      (compNbhd G S x \ compNbhd G S y).card + (compNbhd G S y \ compNbhd G S x).card ≤ k - 1) ∧
+    (∀ x ∈ S, ∀ y ∈ S, x ≠ y → Disjoint (compNbhd G S x) (compNbhd G S y) →
+      (compNbhd G S x).card + (compNbhd G S y).card ≤ (k - 1) + m) := by
+  obtain ⟨h₁, h₂, h₃⟩ := componentNeighborhood_bounds_with_bridge G hG hk1 htree S hMmax
+  exact ⟨h₁, h₂, fun x hx y hy hn hd => (h₃ x hx y hy hn hd).1⟩
 
 /-! ### Main Theorem: Universal Toughness (All `κ ≥ 1`, Arbitrary Separators `S`) -/
 

@@ -57,6 +57,7 @@ public import WOW199.AlphaK3Main
 public import WOW199.ComponentBudget
 public import WOW199.Expansion
 public import WOW199.CutIncidence
+public import WOW199.EqualityCut
 public import WOW199.PrescribedCycle
 public import WOW199.MinimumCut
 public import WOW199.BalancedClosure
@@ -170,8 +171,9 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
      all-`κ` general-graph order thresholds **`|V(G)| ≤ 2κ(G) + 7`**
      (`wow199_traceable_of_card_le_two_kappa_add_seven`) and **`|V(G)| ≤ 2κ(G) + 8`**
      (`wow199_traceable_of_card_le_two_kappa_add_eight`).
-   - `WOW199.BalancedClosure` and `WOW199.BalancedIndepUpgrades`: one proof for a balanced
-     independent set of size at most 2κ (`wow199_traceable_of_balanced_independent`).
+   - `WOW199.EqualityCut`, `WOW199.BalancedClosure` and `WOW199.BalancedIndepUpgrades`:
+     traceability for any independent set covering at least half of the graph
+     (`wow199_traceable_of_half_independent`).
      The earlier special cases and order transfers are corollaries.
    - `WOW199.ChordalGeneralClosure`: General all-`κ` chordal theorems — small-cut scattering-1
      clique-star classification and traceability (`chordal_scattering_one_le_3k_div_2_traceable`),
@@ -399,6 +401,44 @@ theorem wow199_traceable_of_three_cycle_factor
   · omega
   · have := hs v; omega
 
+/-- An independent set covering at least half the graph forces traceability.
+There is no upper bound on its size and no assumption on the edges outside it. -/
+theorem wow199_traceable_of_half_independent
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (I : Finset α) (hi : G.IsIndepSet (I : Set α)) (hh : Fintype.card α ≤ 2*I.card) :
+    HasHamiltonianPath G := by
+  rcases hh.eq_or_lt with he|hgt
+  · by_cases hk : vertexConnectivity G ≤ 3
+    · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+    let S := Finset.univ \ I
+    have hc := (BalancedClosure.isolated hi (S := S) Finset.disjoint_sdiff
+      (Finset.union_sdiff_of_subset (Finset.subset_univ _))).1
+    have hs : S.card + I.card = Fintype.card α := by
+      rw [Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _),Finset.card_univ]
+    have hle := wow199_equality_cut_size G hconn hκ (by omega) S (by omega)
+    exact wow199_traceable_of_balanced_independent G hconn hκ I hi he.symm (by omega)
+  · exact wow199_traceable_of_majority_independent G hconn hκ I hi hgt
+
+/-- If there is no Hamiltonian path, every nonempty independent set has
+strictly more neighbors than vertices, even if it and its neighbors cover G. -/
+theorem wow199_strict_independent_expansion
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hno : ¬ HasHamiltonianPath G) (I S : Finset α)
+    (hne : I.Nonempty) (hd : Disjoint I S)
+    (hn : ∀ u ∈ I, ∀ v, G.Adj u v → v ∈ S) : I.card < S.card := by
+  obtain ⟨hle,he⟩ := wow199_independent_expansion G hconn hκ hno I S hne hd hn
+  refine hle.lt_of_ne fun heq => hno ?_
+  have hi : G.IsIndepSet (I : Set α) :=
+    fun u hu v hv _ ha => Finset.disjoint_left.mp hd hv (hn u hu v ha)
+  apply wow199_traceable_of_half_independent G hconn hκ I hi
+  have hc := Finset.card_union_of_disjoint hd
+  rw [he heq, Finset.card_univ] at hc
+  omega
+
 /-- An equality cut in a counterexample must have a row touching κ+1
 components and has fewer than 4κ vertices. -/
 theorem wow199_equality_cut_of_not_traceable
@@ -470,23 +510,21 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
   independent_exchange : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
     3 * vertexConnectivity G + 2 * I.card ≤ 2 * Fintype.card α + 1
   large_independent : ∃ I : Finset α, G.IsIndepSet (I : Set α) ∧ vertexConnectivity G + 4 ≤ I.card
-  no_majority : ∀ I : Finset α, G.IsIndepSet (I : Set α) → 2 * I.card ≤ Fintype.card α
+  below_half : ∀ I : Finset α, G.IsIndepSet (I : Set α) → 2 * I.card < Fintype.card α
   independent_ratio : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
     let k := vertexConnectivity G
     (k+2)*((2*k-1)*I.card) ≤ (k+2)*((k-1)*Fintype.card α) + (4*k+2)*k
-  balanced : ∀ I : Finset α, G.IsIndepSet (I : Set α) → 2*I.card = Fintype.card α →
-    2*vertexConnectivity G < I.card
   equality_cut : ∀ S : Finset α, 2 ≤ S.card →
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card →
       let k := vertexConnectivity G
-      (k+2)*S.card ≤ (4*k+2)*k ∧ ∃ x ∈ S, (compNbhd G S x).card = k+1
+      S.card ≤ 2*k ∧ ∃ x ∈ S, (compNbhd G S x).card = k+1
   one_tough : ∀ S : Finset α, S.Nonempty →
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent ≤ S.card
   minimum_cut : ∀ S : Finset α, S.card = vertexConnectivity G →
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent < S.card
   expansion : ∀ I S : Finset α, I.Nonempty → Disjoint I S →
     (∀ u ∈ I, ∀ v, G.Adj u v → v ∈ S) →
-      I.card ≤ S.card ∧ (I.card = S.card → I ∪ S = Finset.univ)
+      I.card < S.card
   factor_criterion : SatisfiesTwoFactorCriterion G
   two_factor : HasTwoFactor G
   factor_components : ∀ F : SimpleGraph α, F ≤ G → (∀ v, Nat.card (F.neighborSet v) = 2) →
@@ -523,9 +561,9 @@ theorem wow199_counterexample_constraints
   have ht := wow199_one_tough_of_not_traceable G hconn hκ hno
   refine ⟨hk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     wow199_independent_ratio G hconn hκ (by omega),
-    fun I hi he => Nat.lt_of_not_le fun h =>
-      hno (wow199_traceable_of_balanced_independent G hconn hκ I hi he h),
-    wow199_equality_cut_of_not_traceable G hconn hκ hno, ht, ?_, wow199_independent_expansion G hconn hκ hno,
+    fun S hs hc => ⟨wow199_equality_cut_size G hconn hκ hk S hc,
+      (wow199_equality_cut_of_not_traceable G hconn hκ hno S hs hc).2⟩,
+    ht, ?_, wow199_strict_independent_expansion G hconn hκ hno,
     wow199_one_tough_two_factor_criterion G hconn hκ hk ht,
     wow199_one_tough_two_factor G hconn hκ hk ht,
     fun _ hf h2 => Nat.le_of_not_lt fun h =>
@@ -564,7 +602,7 @@ theorem wow199_counterexample_constraints
       (fun I hi => by have := h I hi; omega))
   · intro I hi
     by_contra! h
-    exact hno (wow199_traceable_of_majority_independent G hconn hκ I hi h)
+    exact hno (wow199_traceable_of_half_independent G hconn hκ I hi h)
   · intro S hs
     have := ht S (Finset.card_pos.mp (by omega))
     by_contra! h
