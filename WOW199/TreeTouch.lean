@@ -30,7 +30,7 @@ theorem rooted_half (hc : (G.induce (C : Set α)).Connected) (hs : T ⊆ C)
   obtain ⟨W,hw,hl,hW⟩ := ToTree.attach ht hs hx h hm
   exact ⟨W,hw,by omega,hW⟩
 
-private lemma glue_at (ha : (G.induce ((insert x A : Finset α) : Set α)).IsTree)
+lemma glue_at (ha : (G.induce ((insert x A : Finset α) : Set α)).IsTree)
     (hb : (G.induce ((insert x B : Finset α) : Set α)).IsTree)
     (ha' : x ∉ A) (hb' : x ∉ B)
     (hne : ∀ a ∈ A, ∀ b ∈ B, ¬G.Adj a b) :

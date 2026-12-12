@@ -22,7 +22,7 @@ variable {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {x y : α}
 
 namespace Contract
 
-private lemma project (hc : G.Connected) (f : α → β) (hs : Function.Surjective f)
+lemma project (hc : G.Connected) (f : α → β) (hs : Function.Surjective f)
     (he : ∀ a b, G.Adj a b → f a = f b ∨ H.Adj (f a) (f b)) : H.Connected := by
   let : Nonempty β := hc.nonempty.map f
   have aux : ∀ {a b}, G.Walk a b → H.Reachable (f a) (f b) := by

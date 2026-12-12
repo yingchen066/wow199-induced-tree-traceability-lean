@@ -84,6 +84,7 @@ public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
 public import WOW199.JointOrder
 public import WOW199.RowPacking
+public import WOW199.RegionSeparation
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -1214,17 +1215,50 @@ theorem wow199_local_minimum
   exact ((cases' x).resolve_left (fun h => hne ⟨x,h⟩)).resolve_left
     (fun ⟨y,_,hy⟩ => hne ⟨y,hy⟩)
 
-/-- In the case without a traceable deletion, every neighborhood
-complement may be required to contain a four-cycle. -/
-theorem wow199_local_deletion_reduction.{u} :
+/-- In a cut that requires too many paths, each nonsingleton
+component would itself violate the induced-tree inequality in the
+opposite direction. The obstruction concerns the path cover number,
+which can be larger than the number of components. -/
+def CutRestriction {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph α) : Prop :=
+  ∀ W : Finset α, ∀ c d : (G.induce ((W : Set α)ᶜ)).ConnectedComponent,
+    c ≠ d → 2 ≤ (cutPart G W c).card →
+    W.card + 2 ≤ pathCoverNumber (G.induce ((W : Set α)ᶜ)) →
+    let H := G.induce (cutPart G W c : Set α)
+    3 ≤ pathCoverNumber H ∧ vertexConnectivity H + 3 ≤ largestInducedTreeSize H ∧
+      largestInducedTreeSize H + 2 ≤ 2 * pathCoverNumber H
+
+theorem wow199_region_minimum
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (ih : ∀ U : Finset α, U.card < Fintype.card α → 1 < U.card →
+      ∀ H : SimpleGraph ↥(U : Set α), H.Connected →
+        largestInducedTreeSize H - 2 ≤ vertexConnectivity H → HasHamiltonianPath H) :
+    RegionPaths G ∧ CutRestriction G := by
+  have h := RegionPaths.of_smaller hc ht ih
+  refine ⟨h,?_⟩
+  intro W c d hne hl hgap H
+  obtain ⟨hn,hp,_,htree⟩ := h.component_barrier W c d hne hl hgap
+  obtain ⟨S,_,s,_⟩ := Region.of_component G W c d hne
+  obtain ⟨v,hv⟩ := s.outside
+  have hless : (cutPart G W c).card < Fintype.card α := by
+    rw [← Finset.card_univ]
+    exact Finset.card_lt_card ⟨Finset.subset_univ _,fun he =>
+      hv (Finset.mem_union_left _ (he (Finset.mem_univ v)))⟩
+  have bad : ¬largestInducedTreeSize H - 2 ≤ vertexConnectivity H :=
+    fun h' => hn (ih _ hless hl H s.connected h')
+  exact ⟨hp,by omega,htree⟩
+
+/-- All region replacements and the restrictions at individual
+vertices hold simultaneously in the smaller class of graphs. -/
+theorem wow199_region_reduction.{u} :
     (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
       G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
       HasHamiltonianPath G) ↔
     (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
       G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
-      LocalDeletions G → HasHamiltonianPath G) := by
+      LocalDeletions G → RegionPaths G → CutRestriction G → HasHamiltonianPath G) := by
   constructor
-  · exact fun h _ _ _ _ G hc ht _ => h G hc ht
+  · exact fun h _ _ _ _ G hc ht _ _ _ => h G hc ht
   intro h
   suffices aux : ∀ n : ℕ, ∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α]
       (G : SimpleGraph α), Fintype.card α = n → G.Connected →
@@ -1238,12 +1272,34 @@ theorem wow199_local_deletion_reduction.{u} :
     have ho := (wow199_counterexample_constraints G hc ht hn).order
     suffices hm : ∀ x : α, SmallerAt x by
       obtain ⟨H,_,hc',ht',hn',ha⟩ := wow199_local_minimum hc ht hn hm
-      exact hn' (h H hc' ht' ha)
+      have hi : ∀ U : Finset α, U.card < Fintype.card α → 1 < U.card →
+          ∀ K : SimpleGraph ↥(U : Set α), K.Connected →
+            largestInducedTreeSize K - 2 ≤ vertexConnectivity K → HasHamiltonianPath K := by
+        intro U hu hh K
+        have hu' : Fintype.card ↥(U : Set α) = U.card := Fintype.card_coe _
+        let : Nontrivial ↥(U : Set α) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+        exact ih _ (show Fintype.card ↥(U : Set α) < n by omega) K rfl
+      obtain ⟨hr,hcut⟩ := wow199_region_minimum hc' ht' hi
+      exact hn' (h H hc' ht' ha hr hcut)
     intro x
     have hd := Contract.delete_card x
     let : Nontrivial ↥({x}ᶜ : Set α) :=
       Fintype.one_lt_card_iff_nontrivial.mp (by omega)
     exact fun H => ih _ (show Fintype.card ↥({x}ᶜ : Set α) < n by omega) H rfl
+
+/-- In the case without a traceable deletion, every neighborhood
+complement may be required to contain a four-cycle. -/
+theorem wow199_local_deletion_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      LocalDeletions G → HasHamiltonianPath G) := by
+  refine ⟨fun h _ _ _ _ G hc ht _ => h G hc ht,fun h => ?_⟩
+  apply wow199_region_reduction.mpr
+  intro α _ _ _ G hc ht hl _ _
+  exact h G hc ht hl
 
 /-- A second reduction by strong induction on the number of vertices.
 All recursive instances have exactly one fewer vertex. -/

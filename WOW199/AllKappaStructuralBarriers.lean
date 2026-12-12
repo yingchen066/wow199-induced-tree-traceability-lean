@@ -2036,7 +2036,7 @@ private lemma exists_trivial_pathCover {β : Type*} [Fintype β] (H : SimpleGrap
   · intro v; rw [hflat]; exact Finset.mem_toList.mpr (Finset.mem_univ v)
   · simp [P, L]
 
-private lemma pathCoverNumber_spec {β : Type*} [Fintype β] (H : SimpleGraph β) :
+lemma pathCoverNumber_spec {β : Type*} [Fintype β] (H : SimpleGraph β) :
     (∃ P : List (List β), IsPathCover H P ∧ P.length = pathCoverNumber H) ∧
     (∀ Q : List (List β), IsPathCover H Q → pathCoverNumber H ≤ Q.length) := by
   classical
