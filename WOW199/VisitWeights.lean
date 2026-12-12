@@ -109,6 +109,39 @@ private lemma remove_stays (a : α) (L : List α)
         rw [List.count_cons (b := a) (l := b :: L)]
         exact Nat.add_le_add_right (hn y) _)
 
+omit [Fintype α] in
+/-- Removing consecutive duplicate entries cannot eliminate the one
+extra occurrence in a nontraceable graph. -/
+theorem strict_double (z : α) (hno : ¬HasHamiltonianPath G)
+    {P : List α} (hc' : P.IsChain (fun a b => a = b ∨ G.Adj a b))
+    (hm : ∀ v, v ∈ P) (hn' : ∀ v, P.count v = if z = v then 2 else 1) :
+    ∃ Q : List α, Q.IsChain G.Adj ∧ ∀ v, Q.count v = if z = v then 2 else 1 := by
+  obtain ⟨a,Q,rfl⟩ := List.exists_cons_of_ne_nil (show P ≠ [] from fun h => by
+    have := hm z
+    simp [h] at this)
+  obtain ⟨R,hcR,hmR,hnR⟩ := remove_stays _ _ hc'
+  have ha (y) : y ∈ a :: R := hmR y (hm y)
+  have h1 (y) (h : z ≠ y) : (a :: R).count y = 1 := by
+    have hi := (hnR y).trans_eq (hn' y)
+    rw [ite_eq_right h] at hi
+    exact Nat.le_antisymm hi (List.count_pos_iff.mpr (ha y))
+  refine ⟨a :: R,hcR,fun v => ?_⟩
+  by_cases hv : z = v
+  · subst v
+    simp only [↓reduceIte]
+    have hi := (hnR z).trans_eq (hn' z)
+    simp only [↓reduceIte] at hi
+    by_contra h
+    let : Nonempty α := ⟨z⟩
+    refine hno (hasHamiltonianPath_of_chain (a :: R) (List.nodup_iff_count_le_one.mpr ?_) hcR ha)
+    intro y
+    by_cases hy : z = y
+    · subst y; omega
+    · exact (h1 y hy).le
+  · rw [ite_eq_right hv]
+    exact h1 v hv
+
+
 /-- One extra visit in the projected walk gives one repeated vertex in
 the blow-up. It may be prescribed to be any member of the relevant clique. -/
 theorem extra_visit (z : Σ v, Fin (w v)) (hno : ¬HasHamiltonianPath (cliqueBlowup G w))
@@ -128,31 +161,7 @@ theorem extra_visit (z : Σ v, Fin (w v)) (hno : ¬HasHamiltonianPath (cliqueBlo
   have hn' (v) : P.count v = if z = v then 2 else 1 := by
     rw [hp.count_eq,List.count_cons,List.Nodup.count (nodup_toList _)]
     by_cases h : z = v <;> simp [h]
-  obtain ⟨a,Q,rfl⟩ := List.exists_cons_of_ne_nil (show P ≠ [] from fun h => by
-    have := hm z
-    simp [h] at this)
-  obtain ⟨R,hcR,hmR,hnR⟩ := remove_stays _ _ hc'
-  have ha (y) : y ∈ a :: R := hmR y (hm y)
-  have h1 (y) (h : z ≠ y) : (a :: R).count y = 1 := by
-    have hi := (hnR y).trans_eq (hn' y)
-    rw [ite_eq_right h] at hi
-    exact Nat.le_antisymm hi (List.count_pos_iff.mpr (ha y))
-  refine ⟨a :: R,hcR,fun v => ?_⟩
-  by_cases hv : z = v
-  · subst v
-    simp only [↓reduceIte]
-    have hi := (hnR z).trans_eq (hn' z)
-    simp only [↓reduceIte] at hi
-    by_contra h
-    let : Nonempty (Σ v, Fin (w v)) := ⟨z⟩
-    refine hno (hasHamiltonianPath_of_chain (a :: R) (List.nodup_iff_count_le_one.mpr ?_) hcR ha)
-    intro y
-    by_cases hy : z = y
-    · subst y; omega
-    · exact (h1 y hy).le
-  · rw [ite_eq_right hv]
-    exact h1 v hv
-
+  exact strict_double z hno hc' hm hn'
 
 omit [Fintype α] in
 theorem increment (h : VisitWeights G w) {x : α} (hx : 1 ≤ w x) :

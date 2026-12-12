@@ -84,7 +84,7 @@ public import WOW199.ForestBudget
 public import WOW199.OutsideOrder
 public import WOW199.JointOrder
 public import WOW199.RowPacking
-public import WOW199.RegionSeparation
+public import WOW199.DuoCut
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -978,6 +978,17 @@ structure CriticalConditions {α : Type*} [Fintype α] [DecidableEq α]
     ∃ D : Finset α, x ∉ D ∧ FlexibleComplement G D ∧
       FlexibleComplement G (insert x D) ∧ pathOrderBound (vertexConnectivity G) ≤ D.card
 
+theorem critical_of_visits
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬HasHamiltonianPath G) (hd : HasDoubleVisits G) : CriticalConditions G := by
+  have hs := wow199_counterexample_constraints G hc ht hn
+  refine ⟨hs,hd,fun x hx => ?_,fun x hx he => ?_⟩
+  · obtain ⟨_,hp,hc'⟩ := hd x hx
+    exact ThreeArms.of_double hn hp hc'
+  · obtain ⟨D,hx,h1,h2⟩ := hd.nested hn hx he
+    exact ⟨D,hx,h1,h2,h1.length hc ht hs.connectivity hn⟩
+
 /-- A failure on any finite type implies a failure with all the
 critical conditions, possibly on a larger finite type. -/
 theorem wow199_critical_counterexample
@@ -994,12 +1005,7 @@ theorem wow199_critical_counterexample
   have hc' := connected_of_one_le_vertexConnectivity ((one_le_vertexConnectivity_of_connected hc).trans hk)
   have hb : largestInducedTreeSize (cliqueBlowup H w) - 2 ≤ vertexConnectivity (cliqueBlowup H w) :=
     (Nat.sub_le_sub_right ht' 2).trans (ht.trans hk)
-  have hs := wow199_counterexample_constraints _ hc' hb hno
-  refine ⟨H,w,hg,hw,hc',hk,ht',hno,hs,hd,fun x hx => ?_,fun x hx he => ?_⟩
-  · obtain ⟨_,hp,hc⟩ := hd x hx
-    exact ThreeArms.of_double hno hp hc
-  · obtain ⟨D,hx,h1,h2⟩ := hd.nested hno hx he
-    exact ⟨D,hx,h1,h2,h1.length hc' hb hs.connectivity hno⟩
+  exact ⟨H,w,hg,hw,hc',hk,ht',hno,critical_of_visits hc' hb hno hd⟩
 
 /-- It suffices to settle graphs with a spanning tree consisting of
 three nonempty arms, where the center is also adjacent to the far
@@ -1314,5 +1320,131 @@ theorem wow199_deletion_reduction.{u} :
   apply wow199_local_deletion_reduction.mpr
   intro α _ _ _ G hc ht hl
   exact h G hc ht (hl.alternative.imp_right And.left)
+
+open Finset
+open scoped Classical
+
+/-- All of these conditions refer to the same graph. A region and a
+smaller replacement are tested by their independence numbers, so no
+order minimality is needed after a clique blow-up. -/
+structure IndependentCritical {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) : Prop extends CriticalConditions G where
+  simplicial : IndependentSimplicial G
+  deletions : ∀ x, G.IsClique {v | G.Adj x v} → TraceableWithout G x
+  regions : IndepRegions G
+  pieces : ∀ C S : Finset α, Region G C S → 2 ≤ C.card →
+    let D := G.induce (C : Set α)
+    largestInducedTreeSize D - 2 ≤ vertexConnectivity D → HasHamiltonianPath D
+  cuts : CutRestriction G
+
+theorem wow199_independent_minimum
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α] {G : SimpleGraph α}
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬HasHamiltonianPath G) (hv : HasDoubleVisits G)
+    (hs : ∀ x, G.IsClique {v | G.Adj x v} → HasHamiltonianPath (G.induce ({x}ᶜ : Set α)))
+    (ih : ∀ U : Finset α, 1 < U.card → ∀ H : SimpleGraph ↥(U : Set α),
+      H.indepNum < G.indepNum → H.Connected →
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H → HasHamiltonianPath H) :
+    IndependentCritical G := by
+  have h := critical_of_visits hc ht hn hv
+  have ho := h.order
+  have hi := independent_simplicial_of_deletions hc (by omega) hn hs
+  have hr := IndepRegions.of_smaller hc ht ih
+  refine ⟨h,hi,fun x hx => Contract.deletion_path (hs x hx),hr,
+    fun C _ s hl => ih C hl _ s.indep_lt s.connected,?_⟩
+  intro W c d hne hl hg D
+  obtain ⟨S,hw,s,hd⟩ := Region.of_component G W c d hne
+  obtain ⟨hno,h3,hup⟩ := hr.component s hv.walks hi hw hd hl hg
+  have hbad : ¬largestInducedTreeSize D - 2 ≤ vertexConnectivity D :=
+    fun e => hno (ih _ hl D s.indep_lt s.connected e)
+  exact ⟨h3,by omega,hup⟩
+
+/-- Minimize the independence number among all counterexamples.
+Then minimize the order only among counterexamples admitting the
+prescribed double visits. Deleting a simplicial vertex preserves
+those visits unless the deletion is already traceable. -/
+theorem wow199_independent_counterexample.{u}
+    {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α)
+    (hc : G.Connected) (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : ¬HasHamiltonianPath G) :
+    ∃ (β : Type u) (_ : Fintype β) (_ : DecidableEq β) (_ : Nontrivial β) (H : SimpleGraph β),
+      H.indepNum ≤ G.indepNum ∧ H.Connected ∧
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧
+        ¬HasHamiltonianPath H ∧ IndependentCritical H := by
+  let P := fun a => ∃ (V : Type u) (_ : Fintype V) (_ : DecidableEq V) (_ : Nontrivial V)
+    (H : SimpleGraph V), H.indepNum = a ∧ H.Connected ∧
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧ ¬HasHamiltonianPath H
+  have hp : ∃ a, P a := ⟨_,α,_,_,inferInstance,G,rfl,hc,ht,hn⟩
+  let a := Nat.find hp
+  have ha : a ≤ G.indepNum := Nat.find_min' hp ⟨α,_,_,inferInstance,G,rfl,hc,ht,hn⟩
+  let Q := fun n => ∃ (V : Type u) (_ : Fintype V) (_ : DecidableEq V) (_ : Nontrivial V)
+    (H : SimpleGraph V), Fintype.card V = n ∧ H.indepNum ≤ a ∧ H.Connected ∧
+      largestInducedTreeSize H - 2 ≤ vertexConnectivity H ∧
+      ¬HasHamiltonianPath H ∧ HasDoubleVisits H
+  have hq : ∃ n, Q n := by
+    obtain ⟨V,f,d,t,H,he,hcH,htH,hnH⟩ := Nat.find_spec hp
+    obtain ⟨K,w,hle,hw,hk,hl,hno,hd⟩ := nontraceable_critical_blowup H hcH hnH
+    let : Nontrivial (Σ v, Fin (w v)) := cliqueBlowup_nontrivial hw
+    exact ⟨_,(Σ v, Fin (w v)),_,_,inferInstance,cliqueBlowup K w,rfl,(indepNum_cliqueBlowup_le hle w).trans_eq he,
+      connected_of_one_le_vertexConnectivity ((one_le_vertexConnectivity_of_connected hcH).trans hk),
+      (Nat.sub_le_sub_right hl _).trans (htH.trans hk),hno,hd⟩
+  obtain ⟨V,f,d,t,H,he,hi,hcH,htH,hnH,hd⟩ := Nat.find_spec hq
+  refine ⟨V,f,d,t,H,hi.trans ha,hcH,htH,hnH,
+    wow199_independent_minimum hcH htH hnH hd ?_ ?_⟩
+  · have ho := (wow199_counterexample_constraints H hcH htH hnH).order
+    apply hd.simplicial_path htH (one_le_vertexConnectivity_of_connected hcH) (by omega)
+    intro x K hcK htK hiK hvK
+    have hdel := Contract.delete_card x
+    let : Nontrivial ↥({x}ᶜ : Set V) :=
+      Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    by_contra hnK
+    exact Nat.find_min hq (show Fintype.card ↥({x}ᶜ : Set V) < Nat.find hq by omega)
+      ⟨↥({x}ᶜ : Set V),_,_,inferInstance,K,rfl,hiK.trans hi,hcK,htK,hnK,hvK⟩
+  · intro U hu K hiK hcK htK
+    have heU : Fintype.card ↥(U : Set V) = U.card := Fintype.card_coe _
+    let : Nontrivial ↥(U : Set V) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    by_contra hnK
+    exact Nat.find_min hp (hiK.trans_le hi) ⟨↥(U : Set V),_,_,inferInstance,K,rfl,hcK,htK,hnK⟩
+
+/-- Vertices that can never be endpoints of two-path covers must
+have three pairwise nonadjacent neighbors that can all be endpoints. -/
+theorem IndependentCritical.ends
+    {α : Type*} [Fintype α] [DecidableEq α] {G : SimpleGraph α}
+    (h : IndependentCritical G) (x : α) (hx : ¬DuoEnd G x) :
+    ∃ a b c, DuoEnd G a ∧ DuoEnd G b ∧ DuoEnd G c ∧
+      a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ G.Adj x a ∧ G.Adj x b ∧ G.Adj x c ∧
+      ¬G.Adj a b ∧ ¬G.Adj a c ∧ ¬G.Adj b c := by
+  obtain ⟨_,_,_,s,_⟩ := h.arms x (fun hs => hx (h.deletions x hs).endpoint)
+  exact s.claw_endpoints hx
+
+/-- A single choice of three leaves avoids every set that requires
+too many paths after deletion, even if its complement is connected. -/
+theorem IndependentCritical.cut_claw
+    {α : Type*} [Fintype α] [DecidableEq α] {G : SimpleGraph α}
+    (h : IndependentCritical G) {W : Finset α}
+    (hg : W.card+2 ≤ pathCoverNumber (G.induce ((W : Set α)ᶜ))) {x : α} (hx : x ∈ W) :
+    pathCoverNumber (G.induce ((W : Set α)ᶜ)) = W.card+2 ∧
+    ∃ a b c, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ G.Adj x a ∧ G.Adj x b ∧ G.Adj x c ∧
+      ¬G.Adj a b ∧ ¬G.Adj a c ∧ ¬G.Adj b c ∧
+      ∀ Z : Finset α, Z.card+2 ≤ pathCoverNumber (G.induce ((Z : Set α)ᶜ)) →
+        a ∉ Z ∧ b ∉ Z ∧ c ∉ Z := by
+  obtain ⟨a,b,c,ha,hb,hc,hab,hac,hbc,ea,eb,ec,h1,h2,h3⟩ := h.ends x (fun e => e.avoid hg hx)
+  obtain ⟨A,B,s⟩ := ha
+  exact ⟨le_antisymm (s.cut W) hg,a,b,c,hab,hac,hbc,ea,eb,ec,h1,h2,h3,
+    fun _ hz => ⟨DuoEnd.avoid ⟨A,B,s⟩ hz,hb.avoid hz,hc.avoid hz⟩⟩
+
+/-- One reduction retaining both the critical walks (hence the
+two-path cover) and the restrictions on components after cuts. -/
+theorem wow199_independent_reduction.{u} :
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      HasHamiltonianPath G) ↔
+    (∀ {α : Type u} [Fintype α] [DecidableEq α] [Nontrivial α] (G : SimpleGraph α),
+      G.Connected → largestInducedTreeSize G - 2 ≤ vertexConnectivity G →
+      IndependentCritical G → HasHamiltonianPath G) := by
+  refine ⟨fun h _ _ _ _ G hc ht _ => h G hc ht,fun h α _ _ _ G hc ht => ?_⟩
+  by_contra hn
+  obtain ⟨V,f,d,t,H,_,hc',ht',hn',hi⟩ := wow199_independent_counterexample G hc ht hn
+  exact hn' (h H hc' ht' hi)
 
 end WOW199

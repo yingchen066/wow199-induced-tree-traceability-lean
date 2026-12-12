@@ -20,25 +20,32 @@ open scoped Classical
 
 variable {α : Type*} [DecidableEq α] {G : SimpleGraph α} {C S U W : Finset α}
 
-private lemma split_one (s : Region G C S) (hw : S ⊆ W)
+omit [DecidableEq α] in
+private lemma split_one (ds : Disjoint C S) (hw : S ⊆ W)
     {L : List α} (hc : L.IsChain (frame G C S).Adj)
     (hn : ∀ v ∈ L, v ∉ W) (hm : ∃ v ∈ L, v ∈ C) :
     ∃ v ∈ C, L = [v] := by
   obtain ⟨v,hv,hvc⟩ := hm
+  have mark {u} (e : (frame G C S).Adj v u) : u ∈ S := by
+    rcases e.2 with h|h|h|h
+    · exact (h.1 hvc).elim
+    · exact h.2
+    · exact h.2
+    · exact (disjoint_left.mp ds hvc h.1).elim
   obtain ⟨A,B,rfl⟩ := List.append_of_mem hv
   have ha : A = [] := by
     by_contra h
     have he := (List.isChain_append.mp hc).2.2 _ (List.getLast?_eq_some_getLast h)
       v (by simp)
-    exact hn _ (List.mem_append_left _ (List.getLast_mem h)) (hw ((s.marker hvc).mp he.symm))
+    exact hn _ (List.mem_append_left _ (List.getLast_mem h)) (hw (mark he.symm))
   subst A
   cases B with
   | nil => exact ⟨_,hvc,rfl⟩
   | cons b B =>
     have e : (frame G C S).Adj v b := (List.isChain_cons_cons.mp hc).1
-    exact (hn b (by simp) (hw ((s.marker hvc).mp e))).elim
+    exact (hn b (by simp) (hw (mark e))).elim
 
-private lemma split_path (s : Region G C S) (hw : S ⊆ W) (hd : Disjoint C W)
+private lemma split_path (ds : Disjoint C S) (hw : S ⊆ W) (hd : Disjoint C W)
     (L : List α) (hc : L.IsChain (frame G C S).Adj) :
     let A := ((↑(C ∪ W) : Set α)ᶜ)
     ∃ P : List (List ↥A), (∀ R ∈ P, R ≠ [] ∧ R.IsChain (G.induce A).Adj) ∧
@@ -63,7 +70,7 @@ private lemma split_path (s : Region G C S) (hw : S ⊆ W) (hd : Disjoint C W)
     have hn : L.filter (fun v => decide (v ∈ W)) = [] :=
       List.filter_eq_nil_iff.mpr (by intro v hv; simp [h v hv])
     by_cases h' : ∃ v ∈ L, v ∈ C
-    · obtain ⟨v,hv,rfl⟩ := s.split_one hw hc h h'
+    · obtain ⟨v,hv,rfl⟩ := split_one ds hw hc h h'
       exact ⟨[],by simp,by simp [hv],by simp [hv,hn]⟩
     push Not at h'
     have all (v : α) (hv : v ∈ L) : v ∈ A := fun hh =>
@@ -112,7 +119,7 @@ theorem path_cover (s : Region G C S) (hu : ∀ v ∉ C, v ∈ U)
     unfold L
     rw [List.mem_map]
     exact ⟨by rintro ⟨a,_,rfl⟩; exact a.2,fun h => ⟨⟨v,h⟩,hp.mem_support _,rfl⟩⟩
-  obtain ⟨P,hP,he,hl⟩ := s.split_path hw hd L hc
+  obtain ⟨P,hP,he,hl⟩ := split_path s.apart hw hd L hc
   rw [count_part hn hm C,count_part hn hm W] at hl
   have hpc : IsPathCover (G.induce ((↑(C ∪ W) : Set α)ᶜ)) P := by
     refine ⟨hP,List.Nodup.of_map Subtype.val (by rw [he]; exact hn.filter _),?_⟩
@@ -128,5 +135,48 @@ theorem path_cover (s : Region G C S) (hu : ∀ v ∉ C, v ∈ U)
     Nat.sInf_le ⟨P,hpc,rfl⟩
   have hc' : (U ∩ W).card ≤ W.card := card_le_card inter_subset_right
   omega
+
+omit [Fintype α] in
+/-- Cutting a path at a set of designated vertices preserves the
+order of the surviving vertices within the concatenated pieces. -/
+theorem pieces {L : List α} (hc : L.IsChain G.Adj) (W : Finset α) :
+    ∃ P : List (List ↥((W : Set α)ᶜ)),
+      (∀ R ∈ P, R ≠ [] ∧ R.IsChain (G.induce ((W : Set α)ᶜ)).Adj) ∧
+      P.flatten.map Subtype.val = L.filter (fun v => decide (v ∉ W)) ∧
+      P.length ≤ (L.filter (fun v => decide (v ∈ W))).length+1 := by
+  have hf : L.IsChain (frame G ∅ ∅).Adj :=
+    hc.imp fun _ _ e => ⟨e.ne,.inl ⟨by simp,by simp,e⟩⟩
+  have aux := split_path (by simp) (empty_subset W) (by simp) L hf
+  dsimp only at aux
+  rw [Finset.empty_union] at aux
+  obtain ⟨P,hP,he,hl⟩ := aux
+  exact ⟨P,hP,he,by omega⟩
+
+/-- The original list may also arise by concatenating several paths. -/
+theorem cover_of_pieces {L : List α} (hn : L.Nodup)
+    (hm : ∀ v ∉ W, v ∈ L) {P : List (List ↥((W : Set α)ᶜ))}
+    (hp : ∀ R ∈ P, R ≠ [] ∧ R.IsChain (G.induce ((W : Set α)ᶜ)).Adj)
+    (he : P.flatten.map Subtype.val = L.filter (fun v => decide (v ∉ W))) :
+    pathCoverNumber (G.induce ((W : Set α)ᶜ)) ≤ P.length := by
+  apply (pathCoverNumber_spec _).2
+  refine ⟨hp,List.Nodup.of_map Subtype.val (by rw [he]; exact hn.filter _),?_⟩
+  intro v
+  have h : v.val ∈ P.flatten.map Subtype.val := by
+    rw [he]
+    exact List.mem_filter.mpr ⟨hm _ v.2,decide_eq_true v.2⟩
+  obtain ⟨u,hu,e⟩ := List.mem_map.mp h
+  exact Subtype.ext e ▸ hu
+
+/-- Deleting a set of vertices from a graph with a spanning path
+leaves a cover with at most one more path than vertices deleted. -/
+theorem cover_after_deletion (hp : HasHamiltonianPath G) (W : Finset α) :
+    pathCoverNumber (G.induce ((W : Set α)ᶜ)) ≤ W.card + 1 := by
+  obtain ⟨_,_,p,ht⟩ := hp
+  obtain ⟨P,hP,he,hl⟩ := pieces p.isChain_adj_support W
+  have hn := ht.isPath.support_nodup
+  have h := cover_of_pieces hn (fun _ _ => ht.mem_support _) hP he
+  rw [count_part (U := univ) hn (fun v => iff_of_true (ht.mem_support v) (mem_univ v)) W,
+    univ_inter] at hl
+  exact h.trans hl
 
 end WOW199.Region
