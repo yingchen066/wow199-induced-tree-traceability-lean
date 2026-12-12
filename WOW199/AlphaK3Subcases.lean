@@ -4739,7 +4739,7 @@ private lemma ak3_isTree_P4 {α : Type*} [DecidableEq α] {G : SimpleGraph α}
     · exact (hnad hau).elim)
 
 /-- Spanning chain of a clique starting at a prescribed vertex `a ∈ S`. -/
-private lemma ak3_clique_ham_start {α : Type*} [DecidableEq α] {G : SimpleGraph α}
+lemma ak3_clique_ham_start {α : Type*} [DecidableEq α] {G : SimpleGraph α}
     {S : Finset α} (hclq : G.IsClique (S : Set α)) {a : α} (ha : a ∈ S) :
     ∃ (L : List α) (hL : L ≠ []), L.Nodup ∧ L.IsChain G.Adj ∧ (∀ v, v ∈ L ↔ v ∈ S) ∧ L.head hL = a := by
   obtain ⟨t, htnd, htch, htmem⟩ := chain_of_clique (S.erase a)

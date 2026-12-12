@@ -63,6 +63,7 @@ public import WOW199.BoundaryCut
 public import WOW199.MaximalCut
 public import WOW199.PrivateBranches
 public import WOW199.BranchCount
+public import WOW199.SmallEquality
 public import WOW199.PrescribedCycle
 public import WOW199.MinimumCut
 public import WOW199.BalancedClosure
@@ -208,6 +209,8 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
    `WOW199.BoundaryCut` proves traceability whenever c(G−S) = |S| = 2κ.
    `WOW199.MaximalCut` and `WOW199.BranchCount` give an extension of
    every separating set controlling the components without an accessible path.
+   `WOW199.SmallEquality` uses a matching of entrances and a directed
+   path on the cut to settle 3|S| ≤ 4κ+1 and 2|S|+2 < 3κ simultaneously.
    `WOW199.ComponentBudget` counts groups of deleted vertices by incidences.
    `WOW199.Expansion` proves the independent set expansion below.
    `WOW199.FactorCut`, `WOW199.ToughBudget` and `WOW199.FactorCriterion`
@@ -463,6 +466,22 @@ theorem wow199_traceable_of_large_cut
   by_contra hno
   exact hc.not_gt (wow199_strict_of_large_cut_of_not_traceable G hconn hκ (by omega) S hno hs)
 
+/-- If deleting s ≥ 2 vertices leaves at least s components, the small
+cut range follows by matching the entrances and ordering the exits. -/
+theorem wow199_traceable_of_small_cut
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (S : Finset α) (hs : 2 ≤ S.card)
+    (hc : S.card ≤ Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent)
+    (hn : 3*S.card ≤ 4*vertexConnectivity G+1)
+    (hm : 2*S.card+2 < 3*vertexConnectivity G) : HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_contra hno
+  have ht := wow199_one_tough_of_not_traceable G hconn hκ hno S (Finset.card_pos.mp (by omega))
+  exact hno (wow199_small_equality G hconn hκ (by omega) S hs (le_antisymm ht hc) hn hm)
+
 /-- A spanning path inside a single component, accessible from some vertex
 of the cut. No choice of entrances in other components is implied. -/
 def HasEntrancePath {α : Type*} [Fintype α] [DecidableEq α]
@@ -587,6 +606,9 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent = S.card →
       let k := vertexConnectivity G
       S.card < 2*k ∧ ∃ x ∈ S, (compNbhd G S x).card = k+1
+  small_cut : ∀ S : Finset α, 2 ≤ S.card →
+    3*S.card ≤ 4*vertexConnectivity G+1 → 2*S.card+2 < 3*vertexConnectivity G →
+      Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent < S.card
   one_tough : ∀ S : Finset α, S.Nonempty →
     Nat.card (G.induce ((S : Set α)ᶜ)).ConnectedComponent ≤ S.card
   minimum_cut : ∀ S : Finset α, S.card = vertexConnectivity G →
@@ -632,6 +654,8 @@ theorem wow199_counterexample_constraints
     wow199_independent_ratio G hconn hκ (by omega),
     fun S hs hc => ⟨lt_of_not_ge fun h => hno (wow199_traceable_of_large_cut G hconn hκ S h hc.ge),
       (wow199_equality_cut_of_not_traceable G hconn hκ hno S hs hc).2⟩,
+    fun S hs hn hm => lt_of_not_ge fun hc =>
+      hno (wow199_traceable_of_small_cut G hconn hκ S hs hc hn hm),
     ht, ?_, wow199_strict_independent_expansion G hconn hκ hno,
     wow199_one_tough_two_factor_criterion G hconn hκ hk ht,
     wow199_one_tough_two_factor G hconn hκ hk ht,
