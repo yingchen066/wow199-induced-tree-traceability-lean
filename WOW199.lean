@@ -79,6 +79,7 @@ public import WOW199.ThreeFactor
 public import WOW199.OuterPaths
 public import WOW199.DuoEndpoints
 public import WOW199.OmittedVertex
+public import WOW199.ForestBudget
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -721,6 +722,10 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
   expansion : ∀ I S : Finset α, I.Nonempty → Disjoint I S →
     (∀ u ∈ I, ∀ v, G.Adj u v → v ∈ S) →
       I.card < S.card
+  feedback : ∀ S : Finset α, ∀ [Fintype (G.induce ((S : Set α)ᶜ)).ConnectedComponent],
+    (G.induce ((S : Set α)ᶜ)).IsAcyclic →
+      Fintype.card α + (Finset.univ.filter fun c => (cutPart G S c).card % 2 = 1).card ≤
+        3*S.card + 2
   factor_criterion : SatisfiesTwoFactorCriterion G
   two_factor : HasTwoFactor G
   factor_components : ∀ F : SimpleGraph α, F ≤ G → (∀ v, Nat.card (F.neighborSet v) = 2) →
@@ -762,6 +767,9 @@ theorem wow199_counterexample_constraints
     fun S hs hn hm => lt_of_not_ge fun hc =>
       hno (wow199_traceable_of_small_cut G hconn hκ S hs hc hn hm),
     ht, ?_, wow199_strict_independent_expansion G hconn hκ hno,
+    wow199_feedback_bound G hconn hκ (by omega) (by
+      by_contra! h
+      exact hno (wow199_traceable_of_card_le_two_kappa_add_eight G hconn hκ (by omega))),
     wow199_one_tough_two_factor_criterion G hconn hκ hk ht,
     wow199_one_tough_two_factor G hconn hκ hk ht,
     fun _ hf h2 => Nat.le_of_not_lt fun h =>
@@ -805,6 +813,40 @@ theorem wow199_counterexample_constraints
     have := ht S (Finset.card_pos.mp (by omega))
     by_contra! h
     exact hno (wow199_traceable_of_minimum_cut_equality G hκ hk S hs (by omega))
+
+/-- Deleting s vertices to leave a forest with o odd components suffices
+for traceability if n+o exceeds 3s+2. -/
+theorem wow199_traceable_of_feedback
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (S : Finset α) [Fintype (G.induce ((S : Set α)ᶜ)).ConnectedComponent]
+    (ha : (G.induce ((S : Set α)ᶜ)).IsAcyclic)
+    (hb : 3*S.card + 2 < Fintype.card α +
+      (Finset.univ.filter fun c => (cutPart G S c).card % 2 = 1).card) :
+    HasHamiltonianPath G := by
+  by_contra hn
+  exact hb.not_ge ((wow199_counterexample_constraints G hc ht hn).feedback S ha)
+
+/-- A version not requiring a component count. -/
+theorem wow199_traceable_of_large_forest
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hc : G.Connected)
+    (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (F : Finset α) (ha : (G.induce (F : Set α)).IsAcyclic)
+    (hb : 2 * Fintype.card α + 2 < 3*F.card) :
+    HasHamiltonianPath G := by
+  classical
+  let H := G.induce ((Fᶜ : Finset α) : Set α)ᶜ
+  let : Finite H.ConnectedComponent := Finite.of_surjective H.connectedComponentMk Quot.exists_rep
+  let : Fintype H.ConnectedComponent := Fintype.ofFinite _
+  apply wow199_traceable_of_feedback G hc ht Fᶜ
+  · rw [show ((Fᶜ : Finset α) : Set α)ᶜ = (F : Set α) by
+      ext v
+      rw [Set.mem_compl_iff,Finset.mem_coe,Finset.mem_compl,Finset.mem_coe,not_not]]
+    exact ha
+  · have := Finset.card_compl_add_card F
+    omega
 
 /-- Under the original hypotheses either a Hamiltonian path exists or the
 graph has a spanning 2-regular subgraph. The alternatives can overlap. -/

@@ -2,6 +2,8 @@
 
 **The full conjecture remains open in this repository.** Write $k=\kappa(G)$, $n=|V(G)|$ and $i=\alpha(G)$. Under the original hypotheses, Lean now proves traceability whenever $2n\le 5k+6$ or $3n\le 7k+17$. The earlier $n\le 2k+8$ result continues to apply. The new construction uses a maximum independent set, path rotations and disjoint three-vertex paths.
 
+**Maximum induced trees touch.** In every finite connected graph, two maximum induced trees intersect or have an edge between them. The [proof](paper/tree-contact.md) gives a bound for any two disjoint induced trees without a joining edge. Under the WOW hypotheses with $k\ge2$, deleting $s$ vertices to leave at least two components gives $\sum_C\lceil t(C)/2\rceil\le s+1$. For any putative counterexample, deleting $s$ vertices to leave a forest with $o$ odd components forces $n+o\le3s+2$. In particular [`wow199_traceable_of_large_forest`](WOW199.lean) settles the conjecture if some induced forest has order $f$ with $3f>2n+2$.
+
 **Deletion and contraction.** An [independent reduction](paper/deletion-contraction.md) by induction on the order gives two cases. A minimum-order counterexample either admits a path omitting one vertex or satisfies $t(G)=k+2$, $t(G-x)=t(G)$ and $\kappa(G-x)=k-1$ for every $x$. In the latter case each edge lies in a common minimum vertex cut or joins the degree-three vertices of an induced bull. The [Lean theorem](WOW199.lean) is `wow199_deletion_reduction`. Both cases remain open.
 
 **Reduction to joining two paths.** [`wow199_two_path_reduction`](WOW199.lean) reduces the full conjecture to graphs covered by two disjoint paths of orders $p,m$ with $1\le m$, $3m+1\le n$, $2p\ge n+2k$ and $p\ge L(k)$, where $L$ is given below. The [proof](paper/two-paths.md) selects a minimum second path and counts gaps between the positions where its endpoints could be inserted. The first three bounds hold in every nontraceable graph with a spanning tree consisting of three arms. They leave open whether the two paths can always be joined under the induced tree hypothesis.
@@ -41,7 +43,7 @@ Machine-checked Lean 4 (`v4.36.0` + Mathlib4 `fc4f59e5`) formalization of origin
 
 together with **unconditional all-$\kappa$ general-graph traceability for $\alpha(G) \le \kappa(G) + 3$** (`WOW199.wow199_traceable_of_alpha_le_kappa_add_three`) and **$|V(G)| \le 2\kappa(G) + 8$** (`WOW199.wow199_traceable_of_card_le_two_kappa_add_seven`, `wow199_traceable_of_card_le_two_kappa_add_eight`, strictly surpassing Jung's sharp 1-tough-join threshold $2\kappa + 5$ by $3$), **Universal Toughness** (all $\kappa \ge 1$), the **General-Separator Plotkin Defect Inequality**, the **Universal Non-Clique & Weighted Branch-Weight Bounds**, **Universal-Vertex Bigalke–Jung Hamiltonicity** ($\alpha \le \kappa + 2$), **Tight Scattering-1 & Extended Balanced-Partition Traceability** (including $(\kappa = 5, |I| = 9)$ and $(\kappa = 4, |I| = 8)$ via Strict Hall Expansion), **Generalized Bauer–Broersma–Veldman Impossibility** (all $\kappa \ge 3$), the **All-$\kappa$ $m = 1$ Structural Suite & Universal $\operatorname{sc} \le 1$ $\operatorname{tree} \ge \kappa + 4$ Barriers**, and explicit infinite sharpness families ($M_m$, $G_k$ traceable-yet-non-Hamiltonian split graphs for all $k \ge 4$, cycle-blowup graphs $C_L(t; m)$ proving Universal Toughness slope $1$ is asymptotically sharp, and $K_s - P_3$ Jung-net graphs).
 
-All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **137 files / 161,118 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
+All definitions match `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean` and `FormalConjecturesForMathlib/Combinatorics/SimpleGraph/{Connectivity,LargestInducedTree}.lean` from [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) verbatim, compiled across **142 files / 161,782 lines** with `0 sorry` outside `Challenge.lean`, `0` custom axioms, `0 native_decide`, `0 maxHeartbeats` overrides, and `0` compiler warnings.
 
 ## Target Conjecture & Scope Disclosure
 
@@ -131,14 +133,14 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 - `WOW199Challenge.conjecture199_of_universal_vertex`
 - `WOW199Challenge.unbounded_alpha_family`
 
-## Module Architecture (`137` Lean files, `161,118` lines total)
+## Module Architecture (`142` Lean files, `161,782` lines total)
 
 | File | Lines | Role |
 |---|---:|---|
 | [`Challenge.lean`](Challenge.lean) | 150 | Self-contained Mathlib-only Palomar v0.4 specification ($\kappa \le 2$ baseline) |
 | [`Solution.lean`](Solution.lean) | 128 | Discharges all 7 headline theorems of `Challenge.lean` from `WOW199` |
-| [`AxiomAudit.lean`](AxiomAudit.lean) | 539 | Kernel `#print axioms` audit across 466 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
-| [`WOW199.lean`](WOW199.lean) | 997 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
+| [`AxiomAudit.lean`](AxiomAudit.lean) | 560 | Kernel `#print axioms` audit across 487 exported theorems (logged in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)) |
+| [`WOW199.lean`](WOW199.lean) | 1,039 | Top-level exports, low-connectivity results and `wow199_counterexample_constraints` |
 | [`WOW199/TightCutBound.lean`](WOW199/TightCutBound.lean) | 560 | Size bound via two maximum rows of the component incidence matrix |
 | [`WOW199/TightCutCycle.lean`](WOW199/TightCutCycle.lean) | 185 | Alternating Hamiltonian cycle after protecting one row |
 | [`WOW199/TightCutLift.lean`](WOW199/TightCutLift.lean) | 226 | Opening the auxiliary cycle and orienting clique paths |
@@ -199,6 +201,11 @@ All seven original Palomar-compared theorems remain untouched in [`Challenge.lea
 | [`WOW199/DuoContacts.lean`](WOW199/DuoContacts.lean) | 146 | Counting neighbors of both endpoints on each path and the internal degree sum |
 | [`WOW199/DuoOrder.lean`](WOW199/DuoOrder.lean) | 136 | The cut between the margins and a long path covering at least half the graph plus its connectivity |
 | [`WOW199/DuoEndpoints.lean`](WOW199/DuoEndpoints.lean) | 98 | Confinement and forbidden chords for the same optimal pair of paths |
+| [`WOW199/RootPartition.lean`](WOW199/RootPartition.lean) | 116 | Color a tree so each color class induces a tree with the new root |
+| [`WOW199/ReachTree.lean`](WOW199/ReachTree.lean) | 135 | Retain half of a tree and all preceding internal vertices on a shortest route |
+| [`WOW199/TreeTouch.lean`](WOW199/TreeTouch.lean) | 124 | Two maximum induced trees in a connected graph intersect or have a joining edge |
+| [`WOW199/ComponentTrees.lean`](WOW199/ComponentTrees.lean) | 137 | Sum of half the maximum tree orders rounded up in separated components |
+| [`WOW199/ForestBudget.lean`](WOW199/ForestBudget.lean) | 89 | Feedback vertex sets and odd components of induced forests |
 | [`WOW199/TreeReplacement.lean`](WOW199/TreeReplacement.lean) | 118 | Replace a tree root by an induced tree with unique branch attachments |
 | [`WOW199/BullContraction.lean`](WOW199/BullContraction.lean) | 162 | An increase in induced tree order after edge contraction requires an induced bull |
 | [`WOW199/ContractionCut.lean`](WOW199/ContractionCut.lean) | 141 | Lift a cut through contraction to a cut containing both endpoints |
@@ -281,7 +288,7 @@ lake build Challenge
 lake env lean AxiomAudit.lean | diff -u AXIOM_AUDIT.log -
 ```
 
-The 466 audited theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Five avoid `Classical.choice`, including two that require no axioms (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
+The 487 audited theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Five avoid `Classical.choice`, including two that require no axioms (recorded verbatim in [`AXIOM_AUDIT.log`](AXIOM_AUDIT.log)).
 
 The seven placeholders in `Challenge.lean` belong to the original specification. They produce warnings in its separate build. `Solution.lean` proves those seven statements and the audit checks their dependencies alongside the structural theorems.
 
