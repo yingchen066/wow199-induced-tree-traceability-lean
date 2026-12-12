@@ -358,3 +358,7 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_large_cut_strict
 #print axioms WOW199.wow199_traceable_of_half_independent
 #print axioms WOW199.wow199_strict_independent_expansion
+-- Structure of the remaining equality cuts
+#print axioms WOW199.wow199_equality_cut_pair
+#print axioms WOW199.wow199_equality_cut_branch
+#print axioms WOW199.wow199_equality_cut_attachments

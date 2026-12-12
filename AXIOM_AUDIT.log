@@ -305,3 +305,6 @@
 'WOW199.wow199_large_cut_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WOW199.wow199_traceable_of_half_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WOW199.wow199_strict_independent_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.wow199_equality_cut_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.wow199_equality_cut_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.wow199_equality_cut_attachments' depends on axioms: [propext, Classical.choice, Quot.sound]

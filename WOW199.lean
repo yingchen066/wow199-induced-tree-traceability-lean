@@ -58,6 +58,7 @@ public import WOW199.ComponentBudget
 public import WOW199.Expansion
 public import WOW199.CutIncidence
 public import WOW199.EqualityCut
+public import WOW199.EqualityPair
 public import WOW199.PrescribedCycle
 public import WOW199.MinimumCut
 public import WOW199.BalancedClosure
@@ -198,6 +199,8 @@ theorem (`WOW199.BigalkeJung`), and the complete `κ = 3` (`tree(G) ≤ 5`) stru
 8. Tight cuts and counterexample reduction. `WOW199.TightCut` settles every
    nonempty cut with one more component than deleted vertices.
    `WOW199.MinimumCut` settles equality at minimum vertex cuts for κ ≥ 4.
+   `WOW199.EqualityPair` proves that all but at most one component of any
+   equality cut are cliques with a complete attachment in a row of degree at least κ.
    `WOW199.ComponentBudget` counts groups of deleted vertices by incidences.
    `WOW199.Expansion` proves the independent set expansion below.
    `WOW199.FactorCut`, `WOW199.ToughBudget` and `WOW199.FactorCriterion`
