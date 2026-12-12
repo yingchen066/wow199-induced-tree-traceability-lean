@@ -63,6 +63,7 @@ public import WOW199.FactorComponents
 public import WOW199.JoinBound
 public import WOW199.ApexBipartite
 public import WOW199.EndpointMatching
+public import WOW199.ThreeFactor
 
 /-!
 # Written on the Wall II — Conjecture 199: Main Assembly
@@ -337,6 +338,65 @@ theorem wow199_long_path
   obtain ⟨P,hn,hc,hl⟩ := wow199_long_path_of_not_traceable G hconn hκ hk hh
   exact ⟨P,hn,hc,le_trans (min_le_right _ _) hl⟩
 
+/-- Start with any traceable union of whole parts. Each remaining part
+either has a small complement or its non-neighbors induce a k-degenerate
+graph in the complement. There is no bound on the number of parts. -/
+theorem wow199_traceable_of_part_avoidance
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (D : α → Finset α) (p : Blocks.Partition G D) (S : Finset α) (hs : Blocks.Whole D S)
+    (ht : HasHamiltonianPath (G.induce (S : Set α)))
+    (ha : ∀ v, v ∉ S → Fintype.card α ≤ 2 * vertexConnectivity G + 3 + (D v).card ∨
+      Blocks.AvoidanceBound G (D v)) : HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  obtain ⟨x,_,_,hx⟩ := ht
+  apply Blocks.traceable p hs ⟨x.1,CycleSplice.of_walk hx⟩ hconn hκ (by omega)
+  intro v hv h
+  rcases ha v hv with h' | h'
+  · have := h.1; omega
+  exact h.not_bound h'
+
+/-- In any spanning 2-factor, exempt the cycles at both ends of one edge.
+It suffices that each other cycle has at most k+1 vertices outside it
+that have no neighbor on that cycle. -/
+theorem wow199_traceable_of_factor_avoidance
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (F : SimpleGraph α) (hf : F ≤ G) (h2 : ∀ v, Nat.card (F.neighborSet v) = 2)
+    (u v : α) (e : G.Adj u v)
+    (ha : ∀ w, w ∉ Blocks.part F u ∪ Blocks.part F v →
+      (Blocks.avoiding G (Blocks.part F w)).card ≤ vertexConnectivity G + 1) :
+    HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_contra hno
+  obtain ⟨w,hw,h⟩ := Blocks.obstruction_away_from_edge
+    (Blocks.of_factor hf h2) hconn hκ (by omega) hno e
+  exact h.not_bound (Blocks.avoidance_of_card (ha w hw))
+
+/-- Three cycles suffice through order 3κ+5 provided each has order
+at most 2κ+1. The cycles may have arbitrary chords and cross edges. -/
+theorem wow199_traceable_of_three_cycle_factor
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (F : SimpleGraph α) (hf : F ≤ G) (h2 : ∀ v, Nat.card (F.neighborSet v) = 2)
+    (hc : Nat.card F.ConnectedComponent ≤ 3)
+    (hn : Fintype.card α ≤ 3 * vertexConnectivity G + 5)
+    (hs : ∀ v, (Blocks.part F v).card ≤ 2 * vertexConnectivity G + 1) :
+    HasHamiltonianPath G := by
+  by_cases hk : vertexConnectivity G ≤ 3
+  · exact conjecture199_of_vertexConnectivity_le_three G hconn hκ hk
+  by_cases h : Nat.card F.ConnectedComponent ≤ 2
+  · exact traceable_of_two_factor_le_two hconn hf h2 h
+  by_contra hno
+  rcases ThreeParts.factor hconn hκ (by omega) hno hf h2 (by omega) with hl | ⟨v,hv⟩
+  · omega
+  · have := hs v; omega
+
 /-- Necessary conditions for a counterexample to the full conjecture.
 These conditions do not assume minimality of the counterexample. -/
 structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
@@ -363,6 +423,12 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
   two_factor : HasTwoFactor G
   factor_components : ∀ F : SimpleGraph α, F ≤ G → (∀ v, Nat.card (F.neighborSet v) = 2) →
     3 ≤ Nat.card F.ConnectedComponent
+  factor_obstruction : ∀ F : SimpleGraph α, F ≤ G → (∀ v, Nat.card (F.neighborSet v) = 2) →
+    ∀ u v, G.Adj u v → ∃ w, w ∉ Blocks.part F u ∪ Blocks.part F v ∧
+      Blocks.Obstruction G (Blocks.part F w)
+  three_cycles : ∀ F : SimpleGraph α, F ≤ G → (∀ v, Nat.card (F.neighborSet v) = 2) →
+    Nat.card F.ConnectedComponent = 3 → 3 * vertexConnectivity G + 6 ≤ Fintype.card α ∨
+      ∃ v, 2 * vertexConnectivity G + 2 ≤ (Blocks.part F v).card
   two_parts : ∀ A B : Finset α, Disjoint A B → A ∪ B = Finset.univ →
     (G.induce (A : Set α)).IsHamiltonian → ¬ (G.induce (B : Set α)).IsHamiltonian
   long_complement : ∀ A B : Finset α, Disjoint A B → A ∪ B = Finset.univ →
@@ -392,6 +458,9 @@ theorem wow199_counterexample_constraints
     wow199_one_tough_two_factor G hconn hκ hk ht,
     fun _ hf h2 => Nat.le_of_not_lt fun h =>
       hno (traceable_of_two_factor_le_two hconn hf h2 (by omega)),
+    fun _ hf h2 _ _ e => Blocks.obstruction_away_from_edge
+      (Blocks.of_factor hf h2) hconn hκ hk hno e,
+    fun _ hf h2 hc => ThreeParts.factor hconn hκ hk hno hf h2 hc,
     fun A B hd hc ha hb => hno (traceable_of_two_hamiltonian_parts G hconn A B hd hc ha hb),
     fun A B hd hc ha hb => Nat.le_of_not_lt fun h =>
       hno (wow199_traceable_of_cycle_and_path_extended G hconn hκ A B hd hc ha hb (by omega)),

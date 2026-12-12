@@ -46,7 +46,7 @@ lemma of_walk {x y : ↥(B : Set α)}
     · exact fun hv => ⟨⟨v,hv⟩,h.mem_support _,rfl⟩
   · exact (p.map e).head_support
 
-private lemma cycle (h : (G.induce (B : Set α)).IsHamiltonian) (x : α) (hx : x ∈ B) :
+lemma cycle (h : (G.induce (B : Set α)).IsHamiltonian) (x : α) (hx : x ∈ B) :
     starts G B x := by
   let v : ↥(B : Set α) := ⟨x,hx⟩
   rcases subsingleton_or_nontrivial ↥(B : Set α) with h1 | h2

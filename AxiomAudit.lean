@@ -313,3 +313,21 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.wow199_long_path_of_not_traceable
 #print axioms WOW199.wow199_long_path
 #print axioms WOW199.wow199_traceable_of_cycle_and_path_extended
+-- Growing paths through a partition and three-cycle factors
+#print axioms WOW199.Blocks.Grows.invariant
+#print axioms WOW199.Blocks.maximal
+#print axioms WOW199.Blocks.stopped
+#print axioms WOW199.Blocks.Obstruction.many
+#print axioms WOW199.Blocks.traceable
+#print axioms WOW199.Blocks.obstruction_away_from_edge
+#print axioms WOW199.Blocks.of_factor
+#print axioms WOW199.ThreeParts.Chain.no_chord
+#print axioms WOW199.ThreeParts.Chain.common
+#print axioms WOW199.ThreeParts.Chain.isolated
+#print axioms WOW199.ThreeParts.Chain.middle_bound
+#print axioms WOW199.ThreeParts.alternative
+#print axioms WOW199.ThreeParts.order
+#print axioms WOW199.ThreeParts.factor
+#print axioms WOW199.wow199_traceable_of_part_avoidance
+#print axioms WOW199.wow199_traceable_of_factor_avoidance
+#print axioms WOW199.wow199_traceable_of_three_cycle_factor
