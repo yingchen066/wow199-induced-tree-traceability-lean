@@ -564,5 +564,7 @@
 'WOW199.DominatingLongest.successor_union' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WOW199.LongestChain.alternatives' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WOW199.wow199_longest_alternatives' depends on axioms: [propext, Classical.choice, Quot.sound]
-'WOW199.wow199_longest_common_neighborhood' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.LongestChain.common_neighborhood' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.wow199_longest_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WOW199.wow199_traceable_of_two_card_le_five_kappa_add_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WOW199.wow199_long_path_linear' depends on axioms: [propext, Classical.choice, Quot.sound]

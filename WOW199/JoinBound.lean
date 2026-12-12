@@ -10,7 +10,7 @@ public import WOW199.ExchangeBound
 
 For a maximum independent set I of size i, write s = n-i = k+r = i+c.
 Assume minimum degree at least k and at most k+1 neighbors in I at
-each vertex outside I. If k ≥ r+2c+3, or k ≥ 2r+2 and i ≥ k+4, path
+each vertex outside I. If k ≥ r+2c+3, or k+1 ≥ 2r and i ≥ k+4, path
 closure produces a complete join with enough disjoint triples on the
 other side to span the graph.
 -/
@@ -221,7 +221,7 @@ theorem traceable_of_independent_degree_bounds (G : SimpleGraph α) (hconn : G.C
     (hu : ∀ x ∉ I, (I.filter (G.Adj x)).card ≤ k+1)
     (hbal : 2*I.card ≤ Fintype.card α)
     (hn : 3*Fintype.card α + 3 ≤ 2*k+5*I.card ∨
-      (k+4 ≤ I.card ∧ 2*Fintype.card α + 2 ≤ 3*k + 2*I.card)) : HasHamiltonianPath G := by
+      (k+4 ≤ I.card ∧ 2*Fintype.card α ≤ 3*k + 2*I.card + 1)) : HasHamiltonianPath G := by
   classical
   let S := univ \ I
   have hdis : Disjoint I S := disjoint_sdiff
@@ -240,7 +240,7 @@ theorem traceable_of_independent_degree_bounds (G : SimpleGraph α) (hconn : G.C
   let c := S.card-I.card
   have hs : S.card = k+r := by unfold r; omega
   have hc : S.card = I.card+c := by unfold c; omega
-  have hk : r+2*c+3 ≤ k ∨ (k+4 ≤ I.card ∧ 2*r+2 ≤ k) := by omega
+  have hk : r+2*c+3 ≤ k ∨ (k+4 ≤ I.card ∧ 2*r ≤ k+1) := by omega
   by_contra hno
   obtain ⟨D,hgd,hdi,hnoD,hclosed⟩ := IndependentClosure.maximal_extension hno I S hi hcov
   have hD (x) : k ≤ (univ.filter (D.Adj x)).card :=
@@ -280,7 +280,7 @@ theorem wow199_traceable_of_independent_order (G : SimpleGraph α) (hconn : G.Co
     (J : Finset α) (hind : G.IsIndepSet (J : Set α))
     (hn : 3*Fintype.card α + 3 ≤ 2*vertexConnectivity G + 5*J.card ∨
       (vertexConnectivity G + 4 ≤ J.card ∧
-        2*Fintype.card α + 2 ≤ 3*vertexConnectivity G + 2*J.card)) :
+        2*Fintype.card α ≤ 3*vertexConnectivity G + 2*J.card + 1)) :
     HasHamiltonianPath G := by
   classical
   obtain ⟨I,hI,hm⟩ := exists_max_image (univ.filter fun A : Finset α =>

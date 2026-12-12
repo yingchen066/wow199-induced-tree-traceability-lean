@@ -2,9 +2,9 @@
 
 设 $G$ 为至少有两个顶点的有限连通简单图，$k=\kappa(G)$，$n=|V(G)|$。设最长路 $P$ 有 $p$ 个顶点，路外有 $q=n-p$ 个顶点，称为漏点。在 $t(G)\le k+2$ 下，
 
-$$ p\ge\min\{n,\lceil(5k+1)/2\rceil\}. $$
+$$ p\ge\min\{n,\lceil(5k+4)/2\rceil\}. $$
 
-[Lean 定理](../WOW199.lean) `wow199_long_path_linear` 同时保留了此前的[分段下界](endpoint-weight.md)。如果 $p<n$ 且 $2p\le 5k+2$，所有漏点的邻域相同，恰有 $k$ 个顶点。下面证明这两条结论。它们仍允许 $p<n$。
+[Lean 定理](../WOW199.lean) `wow199_long_path_linear` 同时保留了此前的[分段下界](endpoint-weight.md)。下面的替换论证对任意连通图成立，最后一步才会用到诱导树的上界。结论仍允许 $p<n$。
 
 ## 1. 路和圈
 
@@ -58,6 +58,6 @@ $$x,\ L,\ y,\ \operatorname{reverse}(R),\ x$$
 * $i=q+|S|+1$ 且 $|S|\ge k$。
 * $i\ge 6k+4+q-2p$。
 
-至此尚未使用诱导树上界。假设 $t(G)\le k+2$，由 $p<n$ 及[反例中的独立集界](independent-closure.md)，有 $3k+2i\le 2n+1$。第一种情况给出 $2p\ge 3k+2|S|+1\ge 5k+1$，第二种情况给出 $6p\ge 15k+7$。两式都蕴含所需的最长路下界。
+至此尚未使用诱导树上界。例如，若 $\alpha(G)\le q+k+1$ 且 $2p\le 5k+2$，第二种情况不可能，第一种情况给出 $|S|=k$。每个漏点至少有 $k$ 个邻点，全在 $S$ 中，所以它们有共同邻域 $S$。见 [LongestChain.common_neighborhood](../WOW199/JointOrder.lean)。
 
-当 $2p\le 5k+2$ 时只能是第一种情况，且 $|S|=k$。每个漏点至少有 $k$ 个邻点，全在 $S$ 中，所以它们有共同邻域 $S$。见 [wow199_longest_common_neighborhood](../WOW199.lean)。要推出原猜想，仍需排除这种结构以及更长但未覆盖全图的路径。
+现在假设 $t(G)\le k+2$。由 $p<n$ 及[改进的独立集界](independent-closure.md)，有 $3k+2i+2\le 2n$。第一种情况给出 $2p\ge 3k+2|S|+4\ge 5k+4$，第二种情况给出 $6p\ge 15k+10$，故也有 $2p\ge 5k+4$。至此得到所需的最长路下界。要证明原猜想，还需排除更长但未覆盖全图的路径。

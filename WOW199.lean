@@ -296,11 +296,11 @@ theorem wow199_traceable_of_three_card_le_seven_kappa_add_seventeen
 
 /-- The packing exchange improves the coefficient of connectivity from
 two to five halves. No restriction on the independence number is needed. -/
-theorem wow199_traceable_of_two_card_le_five_kappa_add_six
+theorem wow199_traceable_of_two_card_le_five_kappa_add_nine
     {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
     (G : SimpleGraph α) (hconn : G.Connected)
     (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
-    (hn : 2 * Fintype.card α ≤ 5 * vertexConnectivity G + 6) :
+    (hn : 2 * Fintype.card α ≤ 5 * vertexConnectivity G + 9) :
     HasHamiltonianPath G := by
   by_cases ha : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
       I.card ≤ vertexConnectivity G + 3
@@ -308,6 +308,15 @@ theorem wow199_traceable_of_two_card_le_five_kappa_add_six
   push Not at ha
   obtain ⟨I,hi,hI⟩ := ha
   exact wow199_traceable_of_independent_order G hconn hκ I hi (by omega)
+
+/-- The earlier order bound follows from the two-neighbor exchange. -/
+theorem wow199_traceable_of_two_card_le_five_kappa_add_six
+    {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
+    (G : SimpleGraph α) (hconn : G.Connected)
+    (hκ : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
+    (hn : 2 * Fintype.card α ≤ 5 * vertexConnectivity G + 6) :
+    HasHamiltonianPath G := by
+  exact wow199_traceable_of_two_card_le_five_kappa_add_nine G hconn hκ (by omega)
 
 /-- A bipartition after deleting a single arbitrary vertex suffices.
 The deleted vertex can have neighbors on both sides. -/
@@ -702,9 +711,9 @@ structure CounterexampleConstraints {α : Type*} [Fintype α] [DecidableEq α]
   linear_order : 7 * vertexConnectivity G + 18 ≤ 3 * Fintype.card α
   independent_order : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
     2 * vertexConnectivity G + 5 * I.card ≤ 3 * Fintype.card α + 2
-  exchange_order : 5 * vertexConnectivity G + 7 ≤ 2 * Fintype.card α
+  exchange_order : 5 * vertexConnectivity G + 10 ≤ 2 * Fintype.card α
   independent_exchange : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
-    3 * vertexConnectivity G + 2 * I.card ≤ 2 * Fintype.card α + 1
+    3 * vertexConnectivity G + 2 * I.card + 2 ≤ 2 * Fintype.card α
   large_independent : ∃ I : Finset α, G.IsIndepSet (I : Set α) ∧ vertexConnectivity G + 4 ≤ I.card
   below_half : ∀ I : Finset α, G.IsIndepSet (I : Set α) → 2 * I.card < Fintype.card α
   independent_ratio : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
@@ -799,12 +808,12 @@ theorem wow199_counterexample_constraints
     by_contra! h
     exact hno (wow199_traceable_of_independent_order G hconn hκ I hi (by omega))
   · by_contra! h
-    exact hno (wow199_traceable_of_two_card_le_five_kappa_add_six G hconn hκ (by omega))
+    exact hno (wow199_traceable_of_two_card_le_five_kappa_add_nine G hconn hκ (by omega))
   · intro I hi
     by_contra! h
     by_cases ha : vertexConnectivity G + 4 ≤ I.card
     · exact hno (wow199_traceable_of_independent_order G hconn hκ I hi (by omega))
-    · exact hno (wow199_traceable_of_two_card_le_five_kappa_add_six G hconn hκ (by omega))
+    · exact hno (wow199_traceable_of_two_card_le_five_kappa_add_nine G hconn hκ (by omega))
   · by_contra! h
     exact hno (wow199_traceable_of_alpha_le_kappa_add_three G hconn hκ
       (fun I hi => by have := h I hi; omega))
@@ -826,10 +835,10 @@ theorem wow199_longest_alternatives
     (hp : P.length ≤ 3 * vertexConnectivity G + 1) :
     (∃ S : Finset α, (∀ u, u ∈ S ↔ ∃ x ∉ P, G.Adj x u) ∧
         vertexConnectivity G ≤ S.card ∧
-        3 * vertexConnectivity G + 2 * S.card + 1 ≤ 2 * P.length ∧
+        3 * vertexConnectivity G + 2 * S.card + 4 ≤ 2 * P.length ∧
         2 * S.card + Fintype.card α + 3 ≤ 2 * P.length ∧
         2 * vertexConnectivity G + 5 * S.card + 2 * Fintype.card α + 3 ≤ 5 * P.length) ∨
-      (15 * vertexConnectivity G + 7 ≤ 6 * P.length ∧
+      (15 * vertexConnectivity G + 10 ≤ 6 * P.length ∧
         12 * vertexConnectivity G + Fintype.card α + 9 ≤ 6 * P.length ∧
         32 * vertexConnectivity G + 2 * Fintype.card α + 18 ≤ 15 * P.length) := by
   have hs := wow199_counterexample_constraints G hc ht hn
@@ -841,28 +850,19 @@ theorem wow199_longest_alternatives
   · exact Or.inl ⟨S,hS,hk,by omega,by omega,by omega⟩
   · exact Or.inr ⟨by omega,by omega,by omega⟩
 
-/-- The two smallest possible values of 2p - 5κ force all omitted
-vertices to have exactly the same κ neighbors. -/
-theorem wow199_longest_common_neighborhood
+/-- The order of every longest path in a counterexample. -/
+theorem wow199_longest_linear
     {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
     (G : SimpleGraph α) (hc : G.Connected)
     (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G)
-    (hn : ¬ HasHamiltonianPath G) {P : List α} (s : LongestChain G P)
-    (hp : 2 * P.length ≤ 5 * vertexConnectivity G + 2) :
-    ∃ S : Finset α, S.card = vertexConnectivity G ∧
-      ∀ x ∉ P, ∀ u, G.Adj x u ↔ u ∈ S := by
-  classical
+    (hn : ¬ HasHamiltonianPath G) {P : List α} (s : LongestChain G P) :
+    5 * vertexConnectivity G + 4 ≤ 2 * P.length := by
+  have := (wow199_counterexample_constraints G hc ht hn).connectivity
+  by_contra! h
   rcases wow199_longest_alternatives G hc ht hn s (by omega) with
-    ⟨S,hs,hk,hu,_⟩ | ⟨h,_⟩
-  · have he : S.card = vertexConnectivity G := by omega
-    refine ⟨S,he,fun x hx u => ?_⟩
-    have hsub : Finset.univ.filter (G.Adj x) ⊆ S := fun v hv =>
-      (hs v).mpr ⟨x,hx,(Finset.mem_filter.mp hv).2⟩
-    rw [← Finset.eq_of_subset_of_card_le hsub (he.le.trans (IndependentClosure.min_degree G x))]
-    simp
-  · omega
+    ⟨S,_,hS,hs,_⟩ | ⟨h',_⟩ <;> omega
 
-/-- A path of order at least ⌈(5κ+1)/2⌉, or a spanning path if the
+/-- A path of order at least ⌈(5κ+4)/2⌉, or a spanning path if the
 graph has fewer vertices. The earlier bound L(κ) is retained for small κ. -/
 theorem wow199_long_path_linear
     {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
@@ -870,7 +870,7 @@ theorem wow199_long_path_linear
     (ht : largestInducedTreeSize G - 2 ≤ vertexConnectivity G) :
     ∃ P : List α, P.Nodup ∧ P.IsChain G.Adj ∧
       min (Fintype.card α) (max (pathOrderBound (vertexConnectivity G))
-        ((5 * vertexConnectivity G + 2) / 2)) ≤ P.length := by
+        ((5 * vertexConnectivity G + 5) / 2)) ≤ P.length := by
   obtain ⟨P,s⟩ := exists_longest_chain G
   refine ⟨P,s.simple,s.chain,?_⟩
   by_cases hn : HasHamiltonianPath G
@@ -882,10 +882,7 @@ theorem wow199_long_path_linear
     exact Finset.card_le_card (fun v _ => List.mem_toFinset.mpr (hp.mem_support v))
   obtain ⟨Q,hq,hc',hl⟩ := wow199_long_path_bound G hc ht
   have ha := hl.trans (s.longest Q hq hc')
-  have hb : 5 * vertexConnectivity G + 1 ≤ 2 * P.length := by
-    by_contra! h
-    rcases wow199_longest_alternatives G hc ht hn s (by omega) with
-      ⟨S,_,hS,hs,_⟩ | ⟨h',_⟩ <;> omega
+  have hb := wow199_longest_linear G hc ht hn s
   omega
 
 /-- Deleting s vertices to leave a forest with o odd components suffices

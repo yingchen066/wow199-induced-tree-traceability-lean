@@ -629,5 +629,7 @@ on standard Lean 4 logical axioms (`[propext, Classical.choice, Quot.sound]`):
 #print axioms WOW199.DominatingLongest.successor_union
 #print axioms WOW199.LongestChain.alternatives
 #print axioms WOW199.wow199_longest_alternatives
-#print axioms WOW199.wow199_longest_common_neighborhood
+#print axioms WOW199.LongestChain.common_neighborhood
+#print axioms WOW199.wow199_longest_linear
+#print axioms WOW199.wow199_traceable_of_two_card_le_five_kappa_add_nine
 #print axioms WOW199.wow199_long_path_linear

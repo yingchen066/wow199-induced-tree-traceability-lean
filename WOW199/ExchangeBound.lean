@@ -10,7 +10,7 @@ public import WOW199.PackingExchange
 
 Use all anchors for one incidence count, then only unused anchors for a
 second count. The latter limits the number of weak centers. These bounds
-force the required packing when 2r+2 ≤ k and the independence number
+force the required packing when 2r ≤ k+1 and the independence number
 is at least k+4.
 -/
 
@@ -21,70 +21,63 @@ namespace IndependentClosure
 
 private lemma centers_le {i k r c h b w : ℕ}
     (hs : h+b+w = k+r) (hi : i+c = k+r)
-    (hk : 2*r+2 ≤ k) (hw : c+2 ≤ w)
+    (hk : 2*r ≤ k+1) (hw : c+2 ≤ w)
     (hinc : i*k ≤ h*(k+1)+b*r+w*r) :
     b ≤ c := by
   by_contra! h
   have hl : 2*c+3 ≤ b+w := by omega
   have h₁ : (2*c+3)*(k+1)+(b+w)*r ≤ (b+w)*(k+1)+(2*c+3)*r := by
-    nlinarith [Nat.mul_le_mul hl (show r ≤ k+1 by omega)]
+    nlinarith only [hl,show r ≤ k+1 by omega]
   have h₂ := congrArg (fun z => z*k) (hi.trans hs.symm)
-  have h₃ := Nat.mul_le_mul_left c hk
-  nlinarith
+  have h₃ := Nat.mul_le_mul_left (c+2) hk
+  linarith only [hinc,h₁,h₂,h₃,hs]
 
-/-- Here b=p+u counts used centers, p strong and u weak. The f unused
-anchors have at least k neighbors each. -/
+/-- With f unused anchors, every weak center and every unused center
+has at most one neighbor among them. -/
 private lemma weak_bound {i k r c h b w a p u f : ℕ}
     (hs : h+b+w = k+r) (hi : i+c = k+r)
-    (hk : 2*r+2 ≤ k) (hw : c+2 ≤ w) (ha : i = k+a) (ha4 : 4 ≤ a)
+    (hk : 2*r ≤ k+1) (hw : c+2 ≤ w) (ha : i = k+a) (ha4 : 4 ≤ a)
     (hb : b ≤ c) (hp : b = p+u) (hf : f+2*b = i)
-    (hinc : f*k ≤ (h+p)*f+3*u+w) :
-    u < a ∨ 2*u+8*(u-a)+2 ≤ p := by
-  by_cases hlt : u < a
-  · exact Or.inl hlt
-  right
-  have hf' : 3*a+2*(c-b)+2 ≤ f := by omega
-  have h1 : f*(u+2) ≤ f*a + 3*u+c+2 := by
+    (hinc : f*k ≤ (h+p)*f+u+w) (t : ℕ) (ht : u+1 = a+t) :
+    u+8*t ≤ p := by
+  have hf' : 11 ≤ f := by omega
+  have h1 : f*(t+1) ≤ r+1+t := by
     have hh : (c+2)*f+w ≤ w*f+c+2 := by
       nlinarith only [hw,show 1 ≤ f by omega]
-    have he := congrArg (fun z => z*f) (show h+p+u+w = k+a+c by omega)
-    linarith only [hh,he,hinc]
-  have h2 : 14*u + f*a ≤ f*u + 14*a := by
-    nlinarith only [show 14 ≤ f by omega,show a ≤ u by omega]
-  rw [Nat.mul_add] at h1
+    have he := congrArg (fun z => z*f) (show h+p+t+1+w = k+c+2 by omega)
+    linarith only [hh,he,hinc,show u+c+2 = r+1+t by omega]
+  rw [Nat.mul_add,mul_one] at h1
+  have := Nat.mul_le_mul_right t hf'
   omega
 
 private lemma after_exchange {i k r c h b w a p u f d : ℕ}
     (hs : h+b+w = k+r) (hi : i+c = k+r)
-    (hk : 2*r+2 ≤ k) (hw : c+2 ≤ w) (ha : i = k+a) (ha4 : 4 ≤ a)
+    (hk : 2*r ≤ k+1) (hw : c+2 ≤ w) (ha : i = k+a) (ha4 : 4 ≤ a)
     (hp : b = p+u) (hf : f+2*b = i) (hd : d ≤ r) (hd' : d ≤ 2*u+1)
     (hall : i*k ≤ h*(k+1)+b*r+w*r)
-    (hfree : f*k ≤ (h+p)*f+3*u+w)
-    (href : i*k ≤ h*(k+1)+p*r+u*(2*b+3)+w*d) :
+    (hfree : f*k ≤ (h+p)*f+u+w)
+    (href : i*k ≤ h*(k+1)+p*r+u*(2*b+1)+w*d) :
     False := by
   have hb := centers_le hs hi hk hw hall
   have h1 : (c+2)*(k+1) + w*d ≤ w*(k+1) + (c+2)*d := by
     nlinarith only [hw,show d ≤ k+1 by omega]
-  have h2 : (r+3)*p+r+2+2*a*u ≤ (2*b+4)*u := by
+  have h2 : r*p+r+2*a*u ≤ (2*b+5)*u+1 := by
     have he := congrArg (fun z => z*k) (hi.trans hs.symm)
     have hpu := congrArg (fun z => z*k) hp
     have h3 := Nat.mul_le_mul_left (c+2) hd'
     have h4 := Nat.mul_le_mul_left (p+u+1) hk
     have h5 := congrArg (fun z => z*u) (show r = a+c by omega)
-    linarith only [he,hpu,h3,h4,h5,h1,href,hp,hk,hs]
+    linarith only [he,hpu,h3,h4,h5,h1,href,hp,hs]
   have hpu := congrArg (fun z => z*u) hp
-  rcases weak_bound hs hi hk hw ha ha4 hb hp hf hfree with h | h
+  by_cases h : u+2 ≤ a
   · linarith only [hpu,h2,Nat.mul_le_mul_left p (show 2*u ≤ r by omega),
-      Nat.mul_le_mul_left u (show 2*u+2 ≤ 2*a by omega),show 2*u ≤ r by omega]
-  · have hua : a ≤ u := by
-      by_contra! hh
-      linarith only [hpu,h2,Nat.mul_le_mul_left p (show 2*u ≤ r by omega),
-        Nat.mul_le_mul_left u (show 2*u+2 ≤ 2*a by omega),show 2*u ≤ r by omega]
-    have h3 := Nat.mul_le_mul (show u ≤ p by omega)
-      (show 2*(u-a)+4 ≤ r+3-2*u by omega)
-    have h4 := congrArg (fun z => z*p) (show r+3-2*u+2*u = r+3 by omega)
-    have h5 := congrArg (fun z => z*u) (show u-a+a = u by omega)
-    linarith only [h3,h4,h5,hpu,h2]
+      Nat.mul_le_mul_left u h,show u+2 ≤ r by omega]
+  let t := u+1-a
+  have ht : u+1 = a+t := by unfold t; omega
+  have he := weak_bound hs hi hk hw ha ha4 hb hp hf hfree t ht
+  have h3 : u*(2*t+3) ≤ p*(r-2*u) := Nat.mul_le_mul (by omega) (by omega)
+  have h4 := congrArg (fun z => z*p) (show r-2*u+2*u = r by omega)
+  linarith only [hpu,h2,h3,h4,congrArg (fun z => z*u) ht,show 2 ≤ r by omega]
 
 variable {α : Type*} [DecidableEq α] {G : SimpleGraph α}
   {I S L R T : Finset α} {k r c : ℕ}
@@ -108,7 +101,7 @@ private lemma grow (hs : S.card = k+r) (hc : S.card = I.card+c)
     (hl : L ⊆ S) (hr : ∀ x ∈ L, (I.filter (G.Adj x)).card ≤ r)
     (hu : ∀ x ∈ S, (I.filter (G.Adj x)).card ≤ k+1)
     (hinc : ∀ F ⊆ I, F.card*k ≤ ∑ x ∈ S, (F.filter (G.Adj x)).card)
-    (hk : 2*r+2 ≤ k) (hi : k+4 ≤ I.card)
+    (hk : 2*r ≤ k+1) (hi : k+4 ≤ I.card)
     (p : Packed G R T) (hR : R ⊆ L) (hT : T ⊆ I)
     (hw : c+2 ≤ (L \ R).card) :
     ∃ R' T', Packed G R' T' ∧ R' ⊆ L ∧ T' ⊆ I ∧ R'.card = R.card+1 := by
@@ -119,8 +112,8 @@ private lemma grow (hs : S.card = k+r) (hc : S.card = I.card+c)
   have hU : U ⊆ R := filter_subset _ _
   have hsize : F.card + 2*R.card = I.card := by
     rw [← p.size]; exact card_sdiff_add_card_eq_card hT
-  have hsub (x) (hx : x ∈ U) : (F.filter (G.Adj x)).card ≤ 3 := (mem_filter.mp hx).2
-  have ht (x) (hx : x ∈ U) : (I.filter (G.Adj x)).card ≤ 2*R.card+3 := by
+  have hsub (x) (hx : x ∈ U) : (F.filter (G.Adj x)).card ≤ 1 := (mem_filter.mp hx).2
+  have ht (x) (hx : x ∈ U) : (I.filter (G.Adj x)).card ≤ 2*R.card+1 := by
     have hss : I.filter (G.Adj x) ⊆ T ∪ F.filter (G.Adj x) := by
       intro v hv
       obtain ⟨hvi,he⟩ := mem_filter.mp hv
@@ -158,7 +151,7 @@ theorem pack_exchange (hs : S.card = k+r) (hc : S.card = I.card+c)
     (hl : L ⊆ S) (hr : ∀ x ∈ L, (I.filter (G.Adj x)).card ≤ r)
     (hu : ∀ x ∈ S, (I.filter (G.Adj x)).card ≤ k+1)
     (hinc : ∀ F ⊆ I, F.card*k ≤ ∑ x ∈ S, (F.filter (G.Adj x)).card)
-    (hk : 2*r+2 ≤ k) (hi : k+4 ≤ I.card) (q : ℕ) (hq : c+q+1 ≤ L.card) :
+    (hk : 2*r ≤ k+1) (hi : k+4 ≤ I.card) (q : ℕ) (hq : c+q+1 ≤ L.card) :
     ∃ R T, Packed G R T ∧ R ⊆ L ∧ T ⊆ I ∧ R.card = q := by
   classical
   induction q with

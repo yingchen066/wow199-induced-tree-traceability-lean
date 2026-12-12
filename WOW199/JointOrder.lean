@@ -83,4 +83,23 @@ theorem alternatives (s : LongestChain G P) (hc : G.Connected) (hn : ¬HasHamilt
     obtain ⟨I,hi,hI⟩ := (joinK1_indepSet_proj hd.pool_independent (by omega)).2
     exact ⟨I,hI,Or.inr (by omega)⟩
 
+/-- A small independence number forces the omitted vertices to be
+false twins. This statement does not use any induced-tree hypothesis. -/
+theorem common_neighborhood (s : LongestChain G P) (hc : G.Connected)
+    (hn : ¬HasHamiltonianPath G) (hp : 2 * P.length ≤ 5 * vertexConnectivity G + 2)
+    (ha : ∀ I : Finset α, G.IsIndepSet (I : Set α) →
+      I.card + P.length ≤ Fintype.card α + vertexConnectivity G + 1) :
+    ∃ S : Finset α, S.card = vertexConnectivity G ∧
+      ∀ x ∉ P, ∀ u, G.Adj x u ↔ u ∈ S := by
+  obtain ⟨I,hi,h⟩ := s.alternatives hc hn (by omega)
+  have := ha I hi
+  rcases h with ⟨S,hs,hk,hu⟩ | h
+  · have he : S.card = vertexConnectivity G := by omega
+    refine ⟨S,he,fun x hx u => ?_⟩
+    have hsub : univ.filter (G.Adj x) ⊆ S := fun v hv =>
+      (hs v).mpr ⟨x,hx,(mem_filter.mp hv).2⟩
+    rw [← eq_of_subset_of_card_le hsub (he.le.trans (IndependentClosure.min_degree G x))]
+    simp
+  · omega
+
 end WOW199.LongestChain

@@ -8,8 +8,8 @@ public import WOW199.PairPacking
 /-!
 # Moving triples to unused anchors
 
-Reserve the endpoints of triples whose centers have at most three
-neighbors among unused anchors. Any other pair of anchors can be
+Reserve the endpoints of triples whose centers have at most one
+neighbor among unused anchors. Any other pair of anchors can be
 freed, by relocating at most two triples.
 -/
 
@@ -36,15 +36,15 @@ private lemma hit {a b : α} (A T : Finset α) (ha : a ∉ T) (hb : b ∉ T)
   · exact aux b (by tauto) hb (by simp)
 
 open scoped Classical in
-/-- A weak center cannot be moved by the four-neighbor argument. -/
+/-- A weak center has fewer than two free neighbors. -/
 noncomputable def weak (G : SimpleGraph α) (F R : Finset α) : Finset α :=
-  R.filter fun x => (F.filter (G.Adj x)).card ≤ 3
+  R.filter fun x => (F.filter (G.Adj x)).card ≤ 1
 
 theorem movable (p : Packed G R T) (F : Finset α) (hd : Disjoint T F) :
     ∃ B ⊆ T, B.card = 2 * (weak G F R).card ∧
       ∀ A : Finset α, A.card ≤ 2 → Disjoint A B →
         ∃ T', Packed G R T' ∧ T' ⊆ T ∪ F ∧ Disjoint A T' ∧
-          (T' ∩ F).card ≤ 2*(A ∩ T).card := by
+          (T' ∩ F).card ≤ (A ∩ T).card := by
   classical
   induction p with
   | empty => exact ⟨∅,Subset.rfl,by simp [weak],fun _ _ _ =>
@@ -53,7 +53,7 @@ theorem movable (p : Packed G R T) (F : Finset α) (hd : Disjoint T F) :
     obtain ⟨haf,hdf⟩ := disjoint_insert_left.mp hd
     obtain ⟨hbf,hdt⟩ := disjoint_insert_left.mp hdf
     obtain ⟨B,hB,hsize,hmove⟩ := ih hdt
-    let D := if (F.filter (G.Adj x)).card ≤ 3 then insert a (insert b B) else B
+    let D := if (F.filter (G.Adj x)).card ≤ 1 then insert a (insert b B) else B
     have hBD : B ⊆ D := by unfold D; split <;> grind
     refine ⟨D,?_,?_,?_⟩
     · unfold D; split <;> grind
@@ -81,43 +81,62 @@ theorem movable (p : Packed G R T) (F : Finset α) (hd : Disjoint T F) :
       · have he : insert a (insert b T') ∩ F = T' ∩ F := by
           ext v; simp only [mem_insert,mem_inter]; grind
         rw [he]
-        exact htc.trans (Nat.mul_le_mul_left _ (card_le_card (by
-          intro v hv; simp only [mem_insert,mem_inter] at *; tauto)))
-    have hbig : 4 ≤ (F.filter (G.Adj x)).card := by
+        exact htc.trans (card_le_card (by
+          intro v hv; simp only [mem_insert,mem_inter] at *; tauto))
+    have hbig : 2 ≤ (F.filter (G.Adj x)).card := by
       by_contra! h
       have he : D = insert a (insert b B) := ite_eq_left (by omega)
       rw [he,disjoint_insert_right,disjoint_insert_right] at hAD
       exact hkeep ⟨hAD.1,hAD.2.1⟩
     have hhit := hit A T ha hb hkeep
     let U := (T' ∩ F) ∪ (A ∩ F)
-    have hU : U.card ≤ 2 := by
+    let W := F.filter (G.Adj x) \ U
+    have hcount : (A ∩ insert a (insert b T)).card ≤ W.card + (A ∩ T).card := by
       have hs : (A ∩ insert a (insert b T)) ∪ (A ∩ F) ⊆ A := union_subset
         inter_subset_left inter_subset_left
       have hh := card_le_card hs
       rw [card_union_of_disjoint (hd.mono inter_subset_right inter_subset_right)] at hh
-      have := card_union_le (T' ∩ F) (A ∩ F)
-      unfold U
-      omega
-    have htwo : 1 < ((F.filter (G.Adj x)) \ U).card := by
+      have hU : U.card ≤ (T' ∩ F).card + (A ∩ F).card := card_union_le _ _
       have := card_sdiff_add_card_inter (F.filter (G.Adj x)) U
       have := card_le_card (inter_subset_right (s₁ := F.filter (G.Adj x)) (s₂ := U))
+      unfold W
       omega
-    obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp htwo
     have fresh (v) (hv : v ∈ F.filter (G.Adj x) \ U) :
         v ∉ T' ∧ v ∉ A ∧ v ∈ F ∧ G.Adj x v := by
       obtain ⟨h1,h2⟩ := mem_sdiff.mp hv
       obtain ⟨h3,h4⟩ := mem_filter.mp h1
       exact ⟨fun e => h2 (mem_union_left _ (mem_inter.mpr ⟨e,h3⟩)),
         fun e => h2 (mem_union_right _ (mem_inter.mpr ⟨e,h3⟩)),h3,h4⟩
-    obtain ⟨hit',hia,hif,hix⟩ := fresh i hi
-    obtain ⟨hjt',hja,hjf,hjx⟩ := fresh j hj
-    refine ⟨_,pt.add hx hit' hjt' hij hix hjx,insert_subset (mem_union_right _ hif)
-      (insert_subset (mem_union_right _ hjf) hsub),?_,?_⟩
-    · exact disjoint_insert_right.mpr ⟨hia,disjoint_insert_right.mpr ⟨hja,hdt'⟩⟩
-    · rw [insert_inter_of_mem hif,insert_inter_of_mem hjf]
-      have := card_insert_le i (insert j (T' ∩ F))
-      have := card_insert_le j (T' ∩ F)
-      omega
+    have hsol (u : α) (hu : u ∈ insert a (insert b T)) (huA : u ∉ A)
+        (hut : u ∉ T') (huf : u ∉ F) (ex : G.Adj x u) :
+        ∃ Q, Packed G (insert x R) Q ∧ Q ⊆ insert a (insert b T) ∪ F ∧ Disjoint A Q ∧
+          (Q ∩ F).card ≤ (A ∩ insert a (insert b T)).card := by
+      obtain ⟨i,hi⟩ := card_pos.mp (show 0 < W.card by omega)
+      obtain ⟨hit',hia,hif,hix⟩ := fresh i hi
+      have hui : u ≠ i := fun h => huf (h ▸ hif)
+      refine ⟨_,pt.add hx hut hit' hui ex hix,insert_subset (mem_union_left _ hu)
+        (insert_subset (mem_union_right _ hif) hsub),?_,?_⟩
+      · exact disjoint_insert_right.mpr ⟨huA,disjoint_insert_right.mpr ⟨hia,hdt'⟩⟩
+      · rw [insert_inter_of_notMem huf,insert_inter_of_mem hif]
+        exact (card_insert_le _ _).trans (by omega)
+    by_cases h₁ : a ∈ A
+    · by_cases h₂ : b ∈ A
+      · have hh : (A ∩ insert a (insert b T)).card = (A ∩ T).card + 2 := by
+          rw [inter_comm,insert_inter_of_mem h₁,insert_inter_of_mem h₂,
+            card_insert_of_notMem (by simp [hab,ha]),card_insert_of_notMem (by simp [hb]),
+            inter_comm]
+        obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp (show 1 < W.card by omega)
+        obtain ⟨hit',hia,hif,hix⟩ := fresh i hi
+        obtain ⟨hjt',hja,hjf,hjx⟩ := fresh j hj
+        refine ⟨_,pt.add hx hit' hjt' hij hix hjx,insert_subset (mem_union_right _ hif)
+          (insert_subset (mem_union_right _ hjf) hsub),?_,?_⟩
+        · exact disjoint_insert_right.mpr ⟨hia,disjoint_insert_right.mpr ⟨hja,hdt'⟩⟩
+        · rw [insert_inter_of_mem hif,insert_inter_of_mem hjf]
+          have := card_insert_le i (insert j (T' ∩ F))
+          have := card_insert_le j (T' ∩ F)
+          omega
+      · exact hsol b (by simp) h₂ (fun h => (mem_union.mp (ht' h)).elim hb hbf) hbf e₂
+    · exact hsol a (by simp) h₁ (fun h => (mem_union.mp (ht' h)).elim ha haf) haf e₁
 
 open scoped Classical in
 /-- A packing that cannot grow by one imposes two simultaneous degree

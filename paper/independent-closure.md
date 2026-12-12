@@ -11,11 +11,11 @@
 | 充分条件 | Lean 定理 |
 |---|---|
 | $3n+3\le 2k+5i$ | [`wow199_traceable_of_independent_order`](../WOW199/JoinBound.lean) |
-| $i\ge k+4$ 且 $2n+2\le 3k+2i$ | 同上 |
+| $i\ge k+4$ 且 $2n\le 3k+2i+1$ | 同上 |
 | $3n\le 7k+17$ | [`wow199_traceable_of_three_card_le_seven_kappa_add_seventeen`](../WOW199.lean) |
-| $2n\le 5k+6$ | [`wow199_traceable_of_two_card_le_five_kappa_add_six`](../WOW199.lean) |
+| $2n\le 5k+9$ | [`wow199_traceable_of_two_card_le_five_kappa_add_nine`](../WOW199.lean) |
 
-前两行允许用任意一个已知独立集的大小代替 $i$。最后两行用已有的 $i\le k+3$ 定理处理小独立数，再将 $i\ge k+4$ 代入前两行。旧界 $n\le 2k+8$ 继续有效，例如 $k=20$ 时，新旧两界分别覆盖到 53 和 48 个顶点。
+前两行允许用任意一个已知独立集的大小代替 $i$。最后两行用已有的 $i\le k+3$ 定理处理小独立数，再将 $i\ge k+4$ 代入前两行。旧界 $n\le 2k+8$ 继续有效，例如 $k=20$ 时，新旧两界分别覆盖到 54 和 48 个顶点。
 
 若 $2i>n$，由[割集定理](tight-cuts.md)已经得到结论。其余情形取最大独立集 $I$，写 $S=V(G)\setminus I$，并记
 
@@ -23,7 +23,7 @@ $$s=|S|=k+r=i+c,\qquad c,r\ge 0.$$
 
 从这里到第 5 节只使用最小度至少为 $k$，以及每个 $x\in S$ 至多有 $k+1$ 个邻点落在 $I$。后一条由诱导星直接得到。相应的独立定理是 [`traceable_of_independent_degree_bounds`](../WOW199/JoinBound.lean)。证明使用的两组数值条件分别为
 
-$$ k\ge r+2c+3,\qquad\text{或}\qquad k\ge 2r+2\ \text{且}\ i\ge k+4. $$
+$$ k\ge r+2c+3,\qquad\text{或}\qquad k+1\ge 2r\ \text{且}\ i\ge k+4. $$
 
 ## 1. 保持 $I$ 独立的补边
 
@@ -63,41 +63,45 @@ $$ (k-r-2c-3)b+k-r\le 0.$$
 
 这排除了 $k\ge r+2c+3$ 下的一切停滞。见 [`IndependentClosure.pack`](../WOW199/JoinBound.lean)。
 
-## 4. 移动已占用的端点
+## 4. 每腾出一个端点只用一个新点
 
-对应 [PackingExchange](../WOW199/PackingExchange.lean)。现在允许改动已经选出的三点路径。记 $F=I\setminus T$，$f=|F|=i-2b$。把 $R$ 中在 $F$ 内有至多三个邻点的中心组成集合 $U$，记 $u=|U|$，$p=b-u$。暂时保留 $U$ 对应的 $2u$ 个端点，记作 $B$。
+见 [PackingExchange](../WOW199/PackingExchange.lean)。记 $F=I\setminus T$，$f=|F|=i-2b$，把 $R$ 中在 $F$ 内至多有一个邻点的中心组成集合 $U$，记 $u=|U|$，$p=b-u$。暂时保留 $U$ 对应的 $2u$ 个端点，记作 $B$。
 
-任意两个不在 $B$ 内的端点都可同时腾出。若二者分别被两条路径使用，两条路径的中心都在 $F$ 内有至少四个邻点。先选两个给第一条，第二条仍有至少两个可用。若只有一条路径需要移动，则还要避开指定的另一个点，四个候选仍够用。Lean 中的 `movable` 对大小至多为二的集合 $A$ 证明，调整后占用的原空闲端点至多 $2|A\cap T|$ 个。
+对任意 $A\subseteq I\setminus B$，$|A|\le2$，可以重新安排这 $b$ 条路径，使其端点完全避开 $A$，占用的原空闲点至多为 $|A\cap T|$ 个。只替换落在 $A$ 中的已用端点。每个受影响的中心至少有两个空闲邻点。
 
-因此，若根本不存在 $b+1$ 条不交路径，则 $L\setminus R$ 中每个点在 $I\setminus B$ 中至多有一个邻点，故其在 $I$ 中度数至多为 $d=\min(r,2u+1)$。特别地，它在 $F$ 中度数至多为 1。
+- 若只需替换一个端点，另一个指定点最多占掉一个空闲邻点。
+- 若需替换同一条路径的两个端点，任取两个空闲邻点即可。
+- 若需替换两条路径各自的一个端点，先给第一条路径选一点，第二条仍有至少一个可用的点。
+
+若无法选出 $b+1$ 条路径，$L\setminus R$ 中每个点在 $I\setminus B$ 中至多有一个邻点，否则同时腾出两个就可以多接一条。因此每个未使用的中心在 $I$ 中的度数至多为 $d=\min(r,2u+1)$，在 $F$ 中的度数至多为 1。
 
 ## 5. 用空闲列限制 $u$
 
-对应 [ExchangeBound](../WOW199/ExchangeBound.lean)。设 $k\ge 2r+2$，$a=i-k\ge4$，于是 $r=a+c$。对全部列、空闲列、再对全部列分别计数，得到
+见 [ExchangeBound](../WOW199/ExchangeBound.lean)。设 $k+1\ge 2r$，$a=i-k\ge4$，于是 $r=a+c$。对全部列、空闲列、再对全部列分别计数，得到
 
 $$
 \begin{aligned}
 ik&\le h(k+1)+br+wr,\\
-fk&\le (h+p)f+3u+w,\\
-ik&\le h(k+1)+pr+u(2b+3)+wd.
+fk&\le (h+p)f+u+w,\\
+ik&\le h(k+1)+pr+u(2b+1)+wd.
 \end{aligned}
 $$
 
-第三式用到 $U$ 中每行至多接触 $2b$ 个已使用端点和三个空闲端点。
+第一式推出 $b\le c$。否则 $b+w\ge 2c+3$，需要 $(2c+3)(k+1-r)\le kc+k+r$，即 $(c+2)(k+1-2r)+1\le0$，矛盾。故 $f\ge3a-1\ge11$。
 
-第一式推出 $b\le c$。否则 $b+w\ge 2c+3$，需要 $(2c+3)(k+1-r)\le kc+k+r$，与 $k\ge2r+2$ 矛盾。故 $f\ge 3a+2(c-b)+2\ge14$。
+第三式用 $d\le r$、$w\ge c+2$ 将 $w$ 换成 $c+2$，同时补到 $h$ 中，再用 $d\le 2u+1$ 和 $k+1\ge2r$，得到
 
-第二式结合 $w\ge c+2$ 得 $f(u+2)\le fa+3u+c+2$。若 $u\ge a$，用 $f(u-a)\ge14(u-a)$ 和上述 $f$ 的下界，得到
+$$rp+r+2au\le (2b+5)u+1. \tag{2}$$
 
-$$p\ge2u+8(u-a)+2.$$
+若 $u+2\le a$，则 $r=a+c\ge 2u+2$。代入 $b=p+u$，(2) 给出 $r\le u+1$，矛盾。其余情况写 $u+1=a+t$，$t\ge0$。由第二式和 $w\ge c+2$ 有
 
-与第 3 节一样，在第三式中先用 $d\le r$ 消去 $w$，再用 $d\le2u+1$ 和 $k\ge2r+2$，得到
+$$ f(t+1)\le r+1+t. $$
 
-$$ (r+3)p+r+2+2au\le(2b+4)u. $$
+利用 $f=k+a-2b\ge 2r+1-a-2p-2t$ 和 $f\ge11$，得到 $2p\ge c+8t$。结合 $c\ge p+u$ 得 $p\ge u+8t$。所以 $r-2u\ge p+1-t\ge 2t+3$，进而
 
-若 $u<a$，由 $2u\le r$，$2u+2\le2a$ 和 $b=p+u$ 立即矛盾。若 $u\ge a$，上面的 $p$ 下界和 $r=a+c\ge a+b$ 推出 $p\ge u$ 及 $r+3-2u\ge2(u-a)+4$。因而 $(r+3-2u)p\ge(2(u-a)+4)u$，同样矛盾。
+$$p(r-2u)\ge u(2t+3).$$
 
-因此每次都可以重新选出多一条的路径组。达到 $q$ 后应用第 2 节，证明第二个界。
+这与 (2) 中的 $p(r-2u)+r\le u(2t+3)+1$ 矛盾。于是每一步均可多选一条路径。选到 $q$ 条后应用第 2 节，证明第二个界。
 
 ## 6. 剩余问题
 
